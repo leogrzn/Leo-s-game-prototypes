@@ -27,11 +27,14 @@ const GAME = {
   last: 0,
   init() {
     initRenderer(); buildWorld(); resetGame(); initMarkers(); UI.init(); this.bindInput();
+    const inp = document.getElementById('pname'); inp.value = PLAYER_NAME; inp.addEventListener('input', () => { document.getElementById('nameErr').hidden = true; inp.closest('.namebox').classList.remove('err'); });
+    if (PLAYER_NAME) document.getElementById('heroName').textContent = PLAYER_NAME; else setTimeout(() => inp.focus(), 50);
     this.camFocus = new THREE.Vector3(0, 0, -8);
     document.getElementById('loading').remove();
     requestAnimationFrame(t => this.loop(t));
   },
   action(a) {
+    if ((a === 'play' || a === 'tutorial') && !this.checkName()) return;
     if (a === 'play') this.start(!TUT.seen());
     else if (a === 'tutorial') this.start(true);
     else if (a === 'restart') this.start(false);
@@ -42,11 +45,20 @@ const GAME = {
     SFX.init(); resetGame(); G.state = 'playing'; TUT.stop(); this.setFocusLost(false);
     UI.show(null); document.getElementById('hud').hidden = false;
     document.getElementById('feed').innerHTML = ''; UI.feed = []; UI.threats = [];
-    UI.msg('Hold the mine! First raid incoming soon.', 'info');
+    UI.msg(`Hold the mine, ${PLAYER_NAME}! First raid incoming soon.`, 'info');
     UI.msg(`Click shoots · Shift+click selects and gives orders · ${keyLabel('build')} to build.`, 'info');
     if (tutorial) { UI.banner('Tutorial', 'The first raid waits until you are done'); TUT.start(); }
     else UI.banner('Hold the mine', `First raid in ${fmtTime(CFG.firstWave)}`);
     R.renderer.domElement.focus();
+  },
+  checkName() {
+    const inp = document.getElementById('pname'), box = inp.closest('.namebox'), err = document.getElementById('nameErr');
+    PLAYER_NAME = inp.value.trim().slice(0, 16);
+    if (!PLAYER_NAME) { box.classList.remove('err'); void box.offsetWidth; box.classList.add('err'); err.hidden = false; inp.focus(); SFX.play('deny'); return false; }
+    box.classList.remove('err'); err.hidden = true;
+    try { localStorage.setItem('htm-name', PLAYER_NAME); } catch (e) {}
+    document.getElementById('heroName').textContent = PLAYER_NAME;
+    return true;
   },
   setFocusLost(on) {
     G.focusLost = on;
@@ -103,12 +115,13 @@ const GAME = {
     addEventListener('focus', () => this.setFocusLost(false));
     document.addEventListener('mousedown', e => {
       if (G.focusLost) { this.setFocusLost(false); e.preventDefault(); }
-      if (!e.target.closest('input,.book')) setTimeout(() => cv.focus({ preventScroll: true }), 0);
+      if (!e.target.closest('input,.book,.namebox') && G.state !== 'menu') setTimeout(() => cv.focus({ preventScroll: true }), 0);
     }, true);
     document.addEventListener('visibilitychange', () => { if (document.hidden) { INPUT.keys.clear(); INPUT.fire = false; } });
     addEventListener('keyup', e => { INPUT.keys.delete(e.code); if (e.key === 'Meta') INPUT.keys.clear(); });
     addEventListener('keydown', e => {
       const c = e.code;
+      if (e.target.matches && e.target.matches('input')) { if (e.key === 'Enter' && e.target.id === 'pname') this.action('play'); return; }
       if (c === 'Tab' || c === 'Space' || c.startsWith('Arrow')) e.preventDefault();
       if (c === 'Escape' || c === BIND.pause) {
         if (G.state === 'playing' && c === 'Escape' && G.build) { setBuild(null); return; }

@@ -13,7 +13,8 @@ const CFG = {
   buildRange: 14, rallyRadius: 16, rallyDuration: 8, rallyMult: 1.7, rallyCooldown: 30,
   soldierSpeed: 4.5, soldierDetect: 26, soldierLeash: 16,
   mine: { cost: [450, 1000], health: [1200, 1800, 2600], dig: [1, 1.35, 1.8], maxMiners: [6, 9, 12] },
-  soldier: { cost: [120, 250], health: [100, 150, 215], damage: [12, 17, 24], fire: [0.6, 0.5, 0.4], spread: [5, 3.5, 2], range: [20, 22, 25] },
+  // level III soldier carries a machine gun: lighter bullets, fired much faster
+  soldier: { cost: [120, 250], health: [100, 150, 215], damage: [12, 17, 13], fire: [0.6, 0.5, 0.15], spread: [5, 3.5, 4], range: [20, 22, 25], weapon: ['Rifle', 'Assault rifle', 'Machine gun'] },
   tower: { cost: [200, 420], health: [320, 500, 760], damage: [18, 25, 34], range: [28, 33, 39], fire: [0.45, 0.4, 0.33], spread: 3 },
   miner: { cost: [60, 130], dig: [1, 1.4, 1.9], walk: [3.5, 4.3, 5.2], health: [60, 75, 95] },
   barricade: { cost: [40, 100], health: [260, 550, 950], width: [1, 1.25, 1.5] },
@@ -61,6 +62,9 @@ const srnd = () => { _seed = (_seed * 16807) % 2147483647; return (_seed - 1) / 
 const srange = (a, b) => a + srnd() * (b - a);
 
 // ===== Settings (kept per viewer) =====
+let PLAYER_NAME = '';
+try { PLAYER_NAME = localStorage.getItem('htm-name') || ''; } catch (e) {}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const SETTINGS = { layout: 'qwerty', volume: 0.6, shake: true, dmgNumbers: true, bars: 'damaged', ui: 1 };
 try { Object.assign(SETTINGS, JSON.parse(localStorage.getItem('htm-settings') || '{}')); } catch (e) {}
 function saveSettings() { try { localStorage.setItem('htm-settings', JSON.stringify(SETTINGS)); } catch (e) {} }

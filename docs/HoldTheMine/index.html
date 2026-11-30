@@ -139,6 +139,13 @@ body.tutorial #alert{top:250px}
 #focusMsg[hidden]{display:none}
 #focusMsg .plate{padding:16px 26px;display:grid;gap:4px;text-align:center;font-size:16px}
 #focusMsg b{font-size:24px;color:var(--gold2)}
+/* name */
+.namebox{display:grid;gap:6px;font:800 15px 'Alegreya Sans';color:var(--gold2);text-shadow:0 1px 2px #000}
+.namebox input{height:50px;padding:0 16px;border-radius:10px;border:2px solid #120f0b;background:radial-gradient(ellipse at 30% 20%,#f7e7bf,var(--parch) 60%,var(--parch2));color:var(--brown);font:800 20px 'Alegreya Sans';box-shadow:0 0 0 2px var(--gold),inset 0 2px 4px rgba(0,0,0,.25);outline:none;user-select:text;-webkit-user-select:text}
+.namebox input:focus{box-shadow:0 0 0 3px var(--gold2),0 0 16px rgba(246,210,122,.6),inset 0 2px 4px rgba(0,0,0,.25)}
+.namebox.err input{box-shadow:0 0 0 3px #e0533e,inset 0 2px 4px rgba(0,0,0,.25);animation:nshake .35s}
+@keyframes nshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#nameErr{margin:-4px 0 0;color:#ff8a7a;font:800 14px 'Alegreya Sans';text-shadow:0 1px 2px #000}
 /* menus */
 .screen{position:fixed;inset:0;display:none;z-index:10}
 .screen.on{display:block}
@@ -178,7 +185,7 @@ body.tutorial #alert{top:250px}
   <div id="hero" class="plate">
     <div id="portrait"><svg viewBox="0 0 40 40" width="46" height="46"><rect x="12" y="6" width="16" height="15" rx="2" fill="#f2c79b"/><rect x="10" y="3" width="20" height="6" rx="2" fill="#1d3f8a"/><rect x="15" y="12" width="3" height="4" fill="#1e1e22"/><rect x="22" y="12" width="3" height="4" fill="#1e1e22"/><rect x="9" y="22" width="22" height="16" rx="2" fill="#2f6fe4"/><rect x="9" y="26" width="22" height="3" fill="#1d3f8a"/></svg></div>
     <div class="rows">
-      <div class="name sc">Commander</div>
+      <div class="name sc" id="heroName">Commander</div>
       <div class="bar hp"><i id="hpFill"></i><b id="hpTxt"></b></div>
       <div class="bar blue" style="height:12px"><i id="ammoFill"></i><b id="ammoTxt" style="font-size:11px"></b></div>
     </div>
@@ -209,6 +216,8 @@ body.tutorial #alert{top:250px}
   <div class="menuCol">
     <h1 class="logo">Hold the Mine<small>Defend the gold. Feed the camp. Survive 10 raids.</small></h1>
     <p style="margin:-4px 0 4px;font-size:14px;color:var(--muted);text-shadow:0 1px 2px #000">Played with keyboard and mouse.</p>
+    <label class="namebox" for="pname"><span>Your name, commander</span><input id="pname" maxlength="16" placeholder="Type your name" autocomplete="off" spellcheck="false"></label>
+    <p id="nameErr" role="alert" hidden>Enter your name to start.</p>
     <button class="btn mbtn" data-act="play">Start the defence</button>
     <button class="btn blue mbtn" data-act="tutorial">Play the tutorial</button>
     <button class="btn blue mbtn" data-book="how">How to play</button>

@@ -186,7 +186,7 @@ const UI = {
     let status = '', stats = [];
     const rate = v => (1 / v).toFixed(1) + '/s';
     switch (e.kind) {
-      case 'soldier': status = e.mode === 'auto' ? (e.task === 'fight' ? 'Fighting raiders' : e.task === 'respond' ? 'Running to help — the camp is under attack' : 'Patrolling around his post') : e.mode === 'move' ? 'Moving to his new post' : 'Holding his post'; stats = [['Damage', e.dmg], ['Fire rate', rate(e.interval)], ['Range', e.range], ['Spread', e.spread + '°']]; break;
+      case 'soldier': status = e.mode === 'auto' ? (e.task === 'fight' ? 'Fighting raiders' : e.task === 'respond' ? 'Running to help — the camp is under attack' : 'Patrolling around his post') : e.mode === 'move' ? 'Moving to his new post' : 'Holding his post'; stats = [['Gun', CFG.soldier.weapon[e.level - 1]], ['Damage', e.dmg], ['Fire rate', rate(e.interval)], ['Range', e.range]]; break;
       case 'tower': status = e.target ? 'Engaging a raider' : 'Watching for raiders'; stats = [['Damage', e.dmg], ['Fire rate', rate(e.interval)], ['Range', e.range], ['Gunner', 'Hold']]; break;
       case 'miner': status = { toPile: 'Walking to the ore', dig: 'Digging', ret: e.carried > 0 ? `Carrying ${e.carried.toFixed(0)} gold` : 'Returning', hide: 'Taking cover' }[e.state]; stats = [['Dig speed', '×' + e.dig], ['Walk speed', e.walk], ['Gold / trip', (CFG.goldPerTrip * digMult()).toFixed(1)], ['Morale', '×' + digMult().toFixed(2)]]; break;
       case 'barricade': status = 'Stops raiders and absorbs their fire'; stats = [['Width', '×' + CFG.barricade.width[e.level - 1]], ['Blocks', 'Bullets']]; break;
@@ -207,7 +207,7 @@ const UI = {
   showEnd(won, reason) {
     $('#endTitle').textContent = won ? 'Victory' : 'The mine has fallen';
     $('#endTitle').style.background = won ? 'linear-gradient(180deg,#d9a441,#8a5a10)' : '';
-    $('#endWhy').textContent = won ? 'All 10 raids repelled. The gold keeps flowing.' : reason;
+    $('#endWhy').textContent = won ? `Well done, ${PLAYER_NAME || 'Commander'}. All 10 raids repelled — the gold keeps flowing.` : `${PLAYER_NAME || 'Commander'}, ${reason.charAt(0).toLowerCase() + reason.slice(1)}`;
     const st = [['Waves survived', won ? CFG.totalWaves : Math.max(0, G.wave - 1)], ['Raiders defeated', G.kills], ['Gold shipped', '$' + G.goldShipped], ['Time held', fmtTime(G.time)]];
     $('#endStats').innerHTML = st.map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('');
     this.show('end'); document.getElementById('hud').hidden = true;
@@ -270,7 +270,7 @@ const TUT = {
     const K = a => `<kbd data-key="${a}">${keyLabel(a)}</kbd>`;
     const soldier = () => ENTS.filter(e => !e.dead && e.kind === 'soldier').sort((a, b) => dist(a, G.player) - dist(b, G.player))[0];
     return [
-      { t: 'Move around', b: `Walk with ${K('up')} ${K('left')} ${K('down')} ${K('right')}. The camera follows you.`, done: () => dist(G.player, this.from) > 3.5 },
+      { t: `Welcome, ${esc(PLAYER_NAME || 'Commander')}`, b: `You run this gold mine and fight for it. First, walk with ${K('up')} ${K('left')} ${K('down')} ${K('right')}. The camera follows you.`, done: () => dist(G.player, this.from) > 3.5 },
       { t: 'Shoot', b: `Hold the <b>click</b> to fire at the gold aim circle. ${K('reload')} reloads. Fire a few shots.`, done: () => G.shots >= 5 },
       { t: 'Select a soldier', b: `Hold <kbd>Shift</kbd> and click one of your green soldiers, or click him in the squad list on the left.`, done: () => G.sel && G.sel.kind === 'soldier', glow: '#squad', pin: soldier },
       { t: 'Give him an order', b: `Point somewhere and press ${K('order')} (or Shift+click the ground). He walks there and holds that spot. ${K('release')} lets him patrol on his own again.`, done: () => ENTS.some(e => !e.dead && e.kind === 'soldier' && e.mode !== 'auto'), pin: () => G.sel },

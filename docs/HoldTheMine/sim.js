@@ -87,10 +87,10 @@ function tryUpgrade(e) {
   if (e.level >= 3) { UI.msg(`${DISPLAY[e.kind]} is already at maximum level.`, 'warn'); SFX.play('deny'); return false; }
   const cost = upgradeCost(e);
   if (!spend(cost, `the ${DISPLAY[e.kind].toLowerCase()} upgrade`)) return false;
-  e.level++; applyLevel(e); if (e.kind === 'barricade' || e.kind === 'tower' || e.kind === 'mine') NAV.dirty = true;
+  e.level++; applyLevel(e, e.kind === 'soldier' || e.kind === 'miner' || e.kind === 'tower'); if (e.kind === 'barricade' || e.kind === 'tower' || e.kind === 'mine') NAV.dirty = true;
   FX.upgrade(e.x, e.z, e.kind === 'mine' ? 6 : e.kind === 'tower' ? 2.5 : e.kind === 'barricade' ? 2 : 1.2);
   SFX.play('upgrade');
-  UI.msg(`${DISPLAY[e.kind]} upgraded to level ${roman(e.level)}! (-$${cost})`, 'good');
+  UI.msg(`${DISPLAY[e.kind]} upgraded to level ${roman(e.level)}${e.kind === 'soldier' && e.level === 3 ? ' — machine gun!' : ''} (-$${cost})${e.kind === 'soldier' || e.kind === 'miner' || e.kind === 'tower' ? ' · fully healed' : ''}`, 'good');
   return true;
 }
 function describeNext(e) {
@@ -98,9 +98,9 @@ function describeNext(e) {
   const f = (v, d = 0) => (+v).toFixed(d);
   switch (e.kind) {
     case 'mine': { const m = CFG.mine; return `Health ${m.health[a]}→${m.health[b]} · Dig speed ×${m.dig[a]}→×${m.dig[b]} · Miner slots ${m.maxMiners[a]}→${m.maxMiners[b]}`; }
-    case 'soldier': { const s = CFG.soldier; return `Health ${s.health[a]}→${s.health[b]} · Damage ${s.damage[a]}→${s.damage[b]} · Accuracy +${f((1 - s.spread[b] / s.spread[a]) * 100)}% · Better rifle`; }
-    case 'tower': { const s = CFG.tower; return `Range ${s.range[a]}→${s.range[b]} · Damage ${s.damage[a]}→${s.damage[b]} · Health ${s.health[a]}→${s.health[b]}`; }
-    case 'miner': { const s = CFG.miner; return `Dig speed ×${s.dig[a]}→×${s.dig[b]} · Walk speed ${f(s.walk[a], 1)}→${f(s.walk[b], 1)} · Health ${s.health[a]}→${s.health[b]}`; }
+    case 'soldier': { const s = CFG.soldier; return b === 2 ? `${s.weapon[2]}: ${s.damage[2]} damage × ${f(1 / s.fire[2], 1)} shots/s (was ${f(s.damage[1] / s.fire[1])}/s, now ${f(s.damage[2] / s.fire[2])}/s) · Health ${s.health[a]}→${s.health[b]} · Healed to full` : `Health ${s.health[a]}→${s.health[b]} · Damage ${s.damage[a]}→${s.damage[b]} · Accuracy +${f((1 - s.spread[b] / s.spread[a]) * 100)}% · ${s.weapon[b]} · Healed to full`; }
+    case 'tower': { const s = CFG.tower; return `Range ${s.range[a]}→${s.range[b]} · Damage ${s.damage[a]}→${s.damage[b]} · Health ${s.health[a]}→${s.health[b]} · Repaired to full`; }
+    case 'miner': { const s = CFG.miner; return `Dig speed ×${s.dig[a]}→×${s.dig[b]} · Walk speed ${f(s.walk[a], 1)}→${f(s.walk[b], 1)} · Health ${s.health[a]}→${s.health[b]} · Healed to full`; }
     case 'barricade': { const s = CFG.barricade; return `Health ${s.health[a]}→${s.health[b]} · Width ×${s.width[a]}→×${s.width[b]}`; }
   }
   return '';

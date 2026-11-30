@@ -72,9 +72,18 @@ function buildSoldier() {
   box(L[3], 0, 2.22, -0.02, 0.68, 0.3, 0.68, 'SteelDark'); box(L[3], 0, 1.94, 0.28, 0.54, 0.16, 0.05, 'Visor');
   box(L[3], 0, 1.2, 0, 0.9, 0.72, 0.56, 'SteelDark'); box(L[3], 0, 1.35, 0.285, 0.6, 0.08, 0.02, 'Hazard');
   box(L[3], -0.54, 1.6, 0, 0.36, 0.18, 0.52, 'SteelDark'); box(L[3], 0.54, 1.6, 0, 0.36, 0.18, 0.52, 'SteelDark'); box(L[3], 0, 0.78, 0, 0.84, 0.12, 0.5, 'Black');
-  box(G[3], 0, 0, 0.4, 0.16, 0.2, 1.35, 'SteelDark'); box(G[3], 0, 0.17, 0.25, 0.09, 0.1, 0.45, 'Black'); box(G[3], 0, -0.2, 0.25, 0.14, 0.26, 0.26, 'Black'); box(G[3], 0, -0.06, -0.2, 0.12, 0.24, 0.4, 'SteelDark');
+  // level III: belt-fed machine gun (long ribbed barrel, box receiver, ammo can + belt, bipod)
+  box(G[3], 0, 0.02, 0.1, 0.22, 0.24, 0.7, 'SteelDark');
+  box(G[3], 0, 0.06, 0.85, 0.11, 0.11, 1.1, 'Black');
+  for (let i = 0; i < 5; i++) box(G[3], 0, 0.06, 0.55 + i * 0.12, 0.16, 0.16, 0.05, 'SteelDark', null, false);
+  box(G[3], 0, 0.06, 1.42, 0.15, 0.15, 0.1, 'SteelDark', null, false);
+  box(G[3], 0, 0.17, 0.05, 0.16, 0.06, 0.4, 'Black', null, false);
+  box(G[3], -0.2, -0.12, 0.1, 0.22, 0.26, 0.34, 'OliveDark');
+  for (let i = 0; i < 4; i++) box(G[3], -0.12, -0.02 - i * 0.04, 0.02 + i * 0.07, 0.05, 0.05, 0.05, 'Hazard', null, false);
+  box(G[3], 0, -0.1, -0.35, 0.12, 0.22, 0.4, 'SteelDark');
+  box(G[3], -0.08, -0.2, 1.2, 0.03, 0.35, 0.03, 'Black', [20, 0, 15], false); box(G[3], 0.08, -0.2, 1.2, 0.03, 0.35, 0.03, 'Black', [20, 0, -15], false);
   c.muzzle.position.z = -0.95;
-  c.setLevel = l => { showLevel(L, l); showLevel(G, l); c.muzzle.position.z = -[0, 0.78, 0.95, 1.08][l]; };
+  c.setLevel = l => { showLevel(L, l); showLevel(G, l); c.muzzle.position.z = -[0, 0.78, 0.95, 1.5][l]; };
   c.setLevel(1);
   // rally marker
   c.rally = box(c.model, 0, 2.95, 0, 0.3, 0.3, 0.3, '#fff27a', [0, 45, 0], false);
