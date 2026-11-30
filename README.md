@@ -12,27 +12,26 @@ An isometric tower defense / management game made in Unity 6. You are the soldie
 
 Use a desktop browser with keyboard and mouse. Click inside the game once so it gets keyboard focus.
 
+The original Unity WebGL build is still online at **https://leogrzn.github.io/Leo-s-game-prototypes/HoldTheMine-unity/**.
+
 ### Controls
 
 | Input | Action |
 |---|---|
-| WASD | Move |
-| Mouse / Left click | Aim / shoot |
+| WASD (ZQSD on AZERTY) | Move |
+| Left click | Shoot |
 | R | Reload |
-| 1 / 2 / 3 | Build a barricade / soldier / tower. Left click places it near you, right click cancels, mouse wheel rotates |
-| 4 | Order food (it arrives on the next food truck) |
-| 5 | Hire a miner |
-| Left click a unit or building | Select it: info panel, upgrade button |
-| Right click the ground | Send the selected soldier there; he holds that position |
-| X | Release the selected soldier back to autonomous mode |
-| U | Upgrade the selection (up to level III) |
-| M | Select the gold mine |
-| Q | Rally nearby troops (faster fire, morale boost, cooldown) |
-| F | Send nearby soldiers to the mouse position |
-| Tab | Shop / management panel |
-| Esc | Cancel build, deselect, or pause |
-
-In the browser, Esc also leaves full screen. If Tab moves the page focus instead of opening the shop, click the game first.
+| Shift + click | Select a unit / give an order |
+| T | Send the selected soldier |
+| E | Build (press again for the next building) |
+| 1 / 2 / 3 | Pick a building |
+| F | Order food |
+| G | Hire a miner |
+| V | Upgrade |
+| X | Release a soldier |
+| H | Select the mine |
+| Tab | Next soldier |
+| Esc | Pause |
 
 ### Open the project in Unity 6
 
@@ -45,14 +44,14 @@ Useful things in the project:
 
 - `Assets/Config/GameConfig.asset` holds every balance value: prices, health, damage, wave sizes, truck timings, morale effects and upgrade levels.
 - **Hold the Mine → Build Game** regenerates the materials, prefabs, scene, NavMesh and UI from `Assets/Scripts/Editor/HoldTheMineBuilder*.cs`. It keeps your config and overwrites the scene.
-- **Hold the Mine → Build WebGL** makes a browser build in `HoldTheMine/Builds/WebGL` with compression disabled, which GitHub Pages needs. The published build is in `docs/HoldTheMine/`.
+- **Hold the Mine → Build WebGL** makes a browser build in `HoldTheMine/Builds/WebGL` with compression disabled, which GitHub Pages needs. The published Unity build is in `docs/HoldTheMine-unity/`.
 
 To make the web build from the command line with the [Unity CLI](https://unity.com/):
 
 ```bash
 unity build HoldTheMine --target WebGL \
   --execute-method HoldTheMine.EditorTools.WebGLBuild.Build \
-  --output docs/HoldTheMine --allow-dirty-build
+  --output docs/HoldTheMine-unity --allow-dirty-build
 ```
 
 ## One-Way Ticket
@@ -86,5 +85,6 @@ Use a desktop browser with keyboard and mouse. Click inside the game so the mous
 |---|---|
 | `HoldTheMine/` | Unity 6 project for Hold the Mine |
 | `docs/` | GitHub Pages site (served from `main` / `docs`), home page `docs/index.html` |
-| `docs/HoldTheMine/` | WebGL build of Hold the Mine |
+| `docs/HoldTheMine/` | Hold the Mine, browser version (Three.js) |
+| `docs/HoldTheMine-unity/` | Original Unity WebGL build of Hold the Mine |
 | `docs/OneWayTicket/` | One-Way Ticket, a single-page web game (Three.js) |

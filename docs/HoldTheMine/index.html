@@ -1,150 +1,272 @@
 <!DOCTYPE html>
-<html lang="en-us">
-  <head>
-    <meta charset="utf-8">
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>Unity Web Player | Hold the Mine</title>
-    <link rel="shortcut icon" href="TemplateData/favicon.ico">
-    <link rel="stylesheet" href="TemplateData/style.css">
-  </head>
-  <body>
-    <div id="unity-container" class="unity-desktop">
-      <div id="unity-fullscreen-container">
-        <canvas id="unity-canvas" width="1280" height="720" tabindex="-1"></canvas>
-        <div id="unity-loading-container">
-          <div id="unity-loading-bar">
-            <div id="unity-logo"></div>
-            <div id="unity-progress-bar-empty">
-              <div id="unity-progress-bar-full"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div id="unity-warning"> </div>
-      <div id="unity-footer">
-        <div id="unity-logo-title-footer"></div>
-        <div id="unity-fullscreen-button"></div>
-        <div id="unity-build-title">Hold the Mine</div>
-      </div>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hold the Mine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@700;800;900&family=Alegreya+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: storybook war-camp — painted, warm, a little heroic; short orders
+IDEA: a Rogue Legacy 2 style HUD: navy enamel plates with gold rims, parchment cards for details
+PICTURE: the live isometric mine itself, full screen; UI hugs the corners
+COLOUR and TYPE: navy #1c2340 plates, gold rim #d9a441, parchment #efd9a7, red/blue/green bars; Alegreya SC + Alegreya Sans
+LAYOUT: hero plate top-left, wave ribbon top-centre, treasury + minimap top-right, squad left, hotbar bottom-centre, card bottom-right */
+:root{color-scheme:dark;--navy:#1c2340;--navy2:#27315a;--navy3:#323e70;--ink:#f4ead2;--muted:#b9b2a0;--gold:#d9a441;--gold2:#f6d27a;--gold3:#7a5320;--parch:#efd9a7;--parch2:#dcbd80;--brown:#3a2614;--red:#d8383a;--blue:#3fa7ff;--green:#69c34b;--ui:1}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#15120d;color:var(--ink);font:500 16px/1.4 'Alegreya Sans',system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+#game{position:fixed;inset:0}
+#game canvas{display:block;width:100%;height:100%}
+#hud{position:fixed;inset:0;pointer-events:none;font-size:calc(15px*var(--ui))}
+#hud .pe,#hud button{pointer-events:auto}
+.sc{font-family:'Alegreya SC',Georgia,serif;font-weight:800;letter-spacing:.02em}
+/* plates */
+.plate{position:relative;background:linear-gradient(180deg,var(--navy3),var(--navy) 70%);border:2px solid var(--gold);border-radius:10px;box-shadow:0 0 0 2px #120f0b,inset 0 0 0 2px rgba(0,0,0,.35),inset 0 2px 0 3px rgba(255,255,255,.05),0 8px 18px rgba(0,0,0,.45)}
+.plate::before,.plate::after{content:"";position:absolute;width:9px;height:9px;background:var(--gold2);border:2px solid var(--gold3);transform:rotate(45deg);top:-6px}
+.plate::before{left:12px}.plate::after{right:12px}
+.parch{background:radial-gradient(ellipse at 30% 20%,#f7e7bf,var(--parch) 55%,var(--parch2));color:var(--brown);border:2px solid var(--gold3);border-radius:8px;box-shadow:0 0 0 2px var(--gold),0 0 0 4px #120f0b,0 10px 22px rgba(0,0,0,.5)}
+.bar{position:relative;height:16px;background:#0d0f1c;border:2px solid #0a0a0a;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px var(--gold3)}
+.bar>i{position:absolute;inset:0 auto 0 0;display:block;border-radius:3px;transition:width .15s}
+.bar>i::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.35),transparent 55%)}
+.bar>b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 12px 'Alegreya Sans';color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}
+.hp>i{background:linear-gradient(180deg,#ff5a52,var(--red))}
+.blue>i{background:linear-gradient(180deg,#7cc6ff,#2b7fd6)}
+.goldbar>i{background:linear-gradient(180deg,#ffe089,#d39a24)}
+kbd{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border-radius:5px;background:linear-gradient(180deg,#fff5d6,#e4c47e);color:#2b1c0c;font:800 12px 'Alegreya Sans';box-shadow:0 2px 0 #7a5320,0 0 0 1px #3a2614;white-space:nowrap}
+.ico{width:22px;height:22px;flex:none}
+/* hero plate */
+#hero{position:absolute;left:14px;top:14px;display:flex;gap:10px;align-items:center;padding:8px 14px 8px 8px;width:310px}
+#portrait{width:64px;height:64px;border-radius:50%;flex:none;background:radial-gradient(circle at 50% 40%,#3b5ec6,#1d2b5c);border:3px solid var(--gold);box-shadow:0 0 0 2px #120f0b,inset 0 -6px 10px rgba(0,0,0,.4);display:grid;place-items:center}
+#hero .rows{flex:1;display:grid;gap:5px}
+#hero .name{font-size:18px;line-height:1;color:var(--gold2)}
+.mini{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+#rallyChip{display:inline-flex;gap:5px;align-items:center}
+/* wave ribbon */
+#wave{position:absolute;left:50%;top:10px;transform:translateX(-50%);text-align:center;min-width:300px}
+.ribbon{position:relative;display:inline-block;padding:7px 46px 9px;background:linear-gradient(180deg,#b8312c,#7e1c1a);color:#fff3d6;border-top:2px solid #f2a48d;border-bottom:3px solid #4a0f0e;clip-path:polygon(0 0,100% 0,calc(100% - 18px) 50%,100% 100%,0 100%,18px 50%);font-size:24px;line-height:1;text-shadow:0 2px 0 #4a0f0e}
+#waveSub{margin-top:6px;display:inline-block;padding:4px 14px;font-size:15px}
+#waveSub b{color:var(--gold2)}
+/* treasury */
+#res{position:absolute;right:14px;top:14px;width:270px;padding:10px 12px;display:grid;gap:7px}
+.rrow{display:flex;align-items:center;gap:8px}
+.rrow .v{margin-left:auto;font:800 18px 'Alegreya Sans';color:#fff}
+.rrow .s{font-size:12px;color:var(--muted);white-space:nowrap}
+#mmWrap{position:absolute;right:14px;top:var(--mmTop,212px);padding:6px;width:270px}
+#mm{display:block;width:100%;aspect-ratio:1;border-radius:6px;background:#2a2a20}
+#trucks{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:5px 2px 0}
+/* squad */
+#squad{position:absolute;left:14px;top:112px;width:200px;padding:8px;display:grid;gap:5px;max-height:calc(100vh - 330px);overflow:auto}
+#squad h4{margin:0 0 2px;font-size:15px;color:var(--gold2);display:flex;justify-content:space-between;align-items:center}
+.card{display:grid;grid-template-columns:30px 1fr;gap:6px;align-items:center;padding:4px 6px;border-radius:7px;background:rgba(255,255,255,.04);border:1px solid rgba(217,164,65,.25);cursor:pointer;color:var(--ink);font:inherit;text-align:left}
+.card:hover{border-color:var(--gold);background:rgba(255,255,255,.09)}
+.card.sel{border-color:var(--gold2);background:rgba(246,210,122,.16);box-shadow:0 0 0 1px var(--gold2)}
+.card .face{width:30px;height:30px;border-radius:6px;background:#4e9a3e;border:2px solid #1a1a12;display:grid;place-items:center;font:800 12px 'Alegreya SC';color:#fff}
+.card .t{display:flex;justify-content:space-between;font-size:13px;font-weight:800}
+.card .tag{font-size:11px;padding:0 5px;border-radius:4px;background:#3a4a2a;color:#d8f0c0}
+.card .tag.hold{background:#5a3b10;color:#ffd890}
+.card .tag.move{background:#2a3a6a;color:#c8dcff}
+.card .bar{height:7px;border-width:1px;margin-top:3px}
+/* feed */
+#feed{position:absolute;left:14px;bottom:110px;width:380px;display:flex;flex-direction:column;gap:4px}
+.msg{padding:5px 10px;border-radius:6px;background:rgba(18,16,28,.78);border-left:4px solid var(--gold);font-size:14px;animation:msgin .25s ease-out;transition:opacity .6s}
+.msg.good{border-color:var(--green)}.msg.warn{border-color:#f0b43a}.msg.bad{border-color:var(--red);background:rgba(60,12,12,.82)}
+@keyframes msgin{from{transform:translateX(-14px);opacity:0}}
+/* alert */
+#alert{position:absolute;left:50%;top:96px;transform:translateX(-50%);padding:7px 18px;font:800 20px 'Alegreya SC',serif;color:#fff;background:linear-gradient(180deg,rgba(150,24,24,.92),rgba(90,10,10,.92));border:2px solid #f2a48d;border-radius:8px;box-shadow:0 6px 16px rgba(0,0,0,.5);opacity:0;transition:opacity .3s;white-space:nowrap}
+#alert.on{opacity:1}
+/* hotbar */
+#bar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:10px;align-items:flex-end;padding:9px 12px 10px}
+.grp{display:flex;gap:6px;align-items:flex-end}
+.sep{width:2px;align-self:stretch;background:linear-gradient(transparent,var(--gold),transparent);margin:0 2px}
+.slot{position:relative;width:74px;height:74px;border-radius:10px;border:2px solid var(--gold3);background:linear-gradient(180deg,#3a4780,#1f2749);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;font:inherit;box-shadow:inset 0 2px 0 rgba(255,255,255,.12),inset 0 -3px 0 rgba(0,0,0,.35),0 0 0 2px #120f0b;transition:transform .08s}
+.slot:hover{transform:translateY(-3px);border-color:var(--gold)}
+.slot.on{border-color:var(--gold2);background:linear-gradient(180deg,#6a5a26,#3a2c0e);box-shadow:0 0 0 2px #120f0b,0 0 18px rgba(246,210,122,.55),inset 0 2px 0 rgba(255,255,255,.2)}
+.slot.off{filter:grayscale(.8) brightness(.65)}
+.slot .ico{width:34px;height:34px}
+.slot .nm{font:800 12px 'Alegreya Sans';line-height:1}
+.slot .pr{font:800 12px 'Alegreya Sans';color:var(--gold2);line-height:1}
+.slot kbd{position:absolute;top:-8px;left:-6px}
+.slot .cd{position:absolute;inset:0;border-radius:8px;background:rgba(0,0,0,.6);display:grid;place-items:center;font:800 18px 'Alegreya Sans'}
+#buildHint{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);padding:5px 14px;font-size:14px;display:none;gap:12px;white-space:nowrap}
+#buildHint.on{display:flex}
+/* selection card */
+#selCard{position:absolute;right:14px;bottom:14px;width:300px;padding:12px 14px;display:none}
+#selCard.on{display:block}
+#selCard h3{margin:0;font:900 22px/1 'Alegreya SC',serif;display:flex;align-items:center;gap:8px}
+.pips{display:flex;gap:4px;margin-left:auto}
+.pips span{width:22px;height:22px;display:grid;place-items:center;border-radius:4px;font:800 11px 'Alegreya SC';background:#cbb07a;color:#6d5a37;border:1px solid #8a6a36}
+.pips span.on{background:linear-gradient(180deg,#ffe089,#d39a24);color:#3a2614;border-color:#7a5320}
+#selCard .st{font-size:13px;margin:4px 0 8px;color:#6b4f2c}
+#selCard .stats{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;font-size:14px;margin:8px 0}
+#selCard .stats b{float:right}
+#selCard .next{font-size:13px;padding:6px 8px;border-radius:6px;background:rgba(122,83,32,.12);border:1px dashed #a07a3e;margin-bottom:8px}
+#selCard .btns{display:flex;gap:8px}
+.btn{flex:1;min-height:40px;padding:6px 12px;border-radius:9px;border:2px solid #120f0b;font:800 16px 'Alegreya SC',serif;cursor:pointer;color:#2b1c0c;background:linear-gradient(180deg,#ffe089,#d39a24);box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -3px 0 rgba(0,0,0,.25),0 3px 0 #120f0b;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:translateY(2px);box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 1px 0 #120f0b}
+.btn:disabled{filter:grayscale(1);opacity:.55;cursor:not-allowed}
+.btn.blue{color:#fff;background:linear-gradient(180deg,#5d78d6,#2b3c86)}
+.btn.red{color:#fff;background:linear-gradient(180deg,#d6564e,#8a1f1c)}
+.btn:focus-visible,.slot:focus-visible,.card:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+/* floating */
+#float{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.ub{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:2px}
+.ub .bar{width:44px;height:7px;border-width:1px;box-shadow:none}
+.ub .lv{font:900 12px 'Alegreya SC';color:#ffe089;text-shadow:0 1px 0 #000,0 0 3px #000;line-height:1}
+.ub .fl{font:800 13px 'Alegreya Sans';color:#fff;text-shadow:0 1px 2px #000}
+.dmg{position:absolute;font:900 16px 'Alegreya Sans';color:#fff;text-shadow:0 2px 0 #000,0 0 4px #000;transform:translate(-50%,-50%);white-space:nowrap}
+.arrow{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;display:grid;place-items:center}
+.arrow svg{width:44px;height:44px;filter:drop-shadow(0 2px 3px #000)}
+#crossTip{position:fixed;pointer-events:none;font:800 12px 'Alegreya Sans';color:#fff;text-shadow:0 1px 2px #000;padding:2px 6px;border-radius:4px;background:rgba(20,18,30,.75);display:none;white-space:nowrap}
+/* tutorial */
+#tut{position:absolute;left:50%;top:104px;transform:translateX(-50%);width:min(480px,calc(100vw - 32px));padding:12px 16px 12px}
+#tut .tk{display:flex;justify-content:space-between;align-items:center;font:800 12px 'Alegreya Sans';color:#8a6a36;letter-spacing:.04em;text-transform:uppercase}
+#tut .dots{display:flex;gap:4px}#tut .dots i{width:8px;height:8px;border-radius:50%;background:#cbb07a;border:1px solid #8a6a36}#tut .dots i.on{background:#d39a24}#tut .dots i.done{background:#4e9a3e;border-color:#2f5e26}
+#tut h3{margin:4px 0 4px;font:900 23px/1.1 'Alegreya SC',serif;color:#5a2d0c;display:flex;align-items:center;gap:8px}
+#tut p{margin:0 0 10px;font-size:16px;line-height:1.45}
+#tut .row{display:flex;gap:8px;align-items:center}
+#tut .ok{color:#2f6e26;font:800 15px 'Alegreya Sans';display:none}
+#tut.done .ok{display:inline}
+#tut .lnk{margin-left:auto;background:none;border:0;color:#7a5320;text-decoration:underline;font:700 14px 'Alegreya Sans';cursor:pointer;padding:8px 4px;min-height:36px}
+#tut .btn{flex:0 0 auto;min-height:38px}
+.tut-glow{animation:tglow .9s ease-in-out infinite alternate}
+@keyframes tglow{from{box-shadow:0 0 0 3px #ffe089,0 0 10px 2px rgba(255,211,77,.6)}to{box-shadow:0 0 0 4px #ffe089,0 0 26px 8px rgba(255,211,77,.85)}}
+#tutPin{position:fixed;width:46px;height:46px;margin:-46px 0 0 -23px;pointer-events:none;animation:pinb .6s ease-in-out infinite alternate;z-index:4}
+#tutPin svg{width:46px;height:46px;transform:rotate(180deg);filter:drop-shadow(0 3px 3px #000)}
+@keyframes pinb{to{margin-top:-58px}}
+body.tutorial #alert{top:250px}
+@media (prefers-reduced-motion:reduce){.tut-glow,#tutPin{animation:none}}
+#focusMsg{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:rgba(10,10,20,.45);cursor:pointer}
+#focusMsg[hidden]{display:none}
+#focusMsg .plate{padding:16px 26px;display:grid;gap:4px;text-align:center;font-size:16px}
+#focusMsg b{font-size:24px;color:var(--gold2)}
+/* menus */
+.screen{position:fixed;inset:0;display:none;z-index:10}
+.screen.on{display:block}
+.veil{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(12,14,30,.55),rgba(6,6,12,.9))}
+#menu .veil{background:linear-gradient(90deg,rgba(10,12,26,.92),rgba(10,12,26,.55) 45%,rgba(10,12,26,.05))}
+.menuCol{position:absolute;left:max(5vw,24px);top:50%;transform:translateY(-50%);width:min(420px,calc(100vw - 48px));display:grid;gap:12px}
+.logo{font:900 clamp(44px,6vw,76px)/.9 'Alegreya SC',serif;color:var(--gold2);text-shadow:0 4px 0 #6a3f10,0 8px 18px rgba(0,0,0,.6);margin:0}
+.logo small{display:block;font:800 18px 'Alegreya Sans';color:var(--ink);letter-spacing:.08em;margin-top:10px;text-shadow:0 2px 3px #000}
+.mbtn{width:100%;min-height:54px;font-size:22px;justify-content:flex-start;padding:8px 20px}
+.mbtn .k{margin-left:auto;font:700 13px 'Alegreya Sans';opacity:.75}
+.book{position:absolute;right:max(4vw,20px);top:50%;transform:translateY(-50%);width:min(560px,calc(100vw - 520px));max-height:84vh;overflow:auto;padding:24px 28px;display:none}
+.book.on{display:block}
+.book h2{margin:0 0 10px;font:900 30px/1 'Alegreya SC',serif;color:#5a2d0c;display:flex;align-items:center;gap:10px}
+.book h3{margin:16px 0 6px;font:800 19px 'Alegreya SC',serif;color:#5a2d0c}
+.book p,.book li{font-size:16px;line-height:1.45}
+.book ul{padding-left:20px;margin:6px 0}
+.krow{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;align-items:center;font-size:15px}
+.krow>span:first-child{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.seg{display:inline-flex;border:2px solid #120f0b;border-radius:9px;overflow:hidden}
+.seg button{border:0;padding:7px 14px;font:800 15px 'Alegreya Sans';cursor:pointer;background:#d8be86;color:#4a3216}
+.seg button.on{background:linear-gradient(180deg,#5d78d6,#2b3c86);color:#fff}
+.setrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed #b08f55;font-size:16px}
+.setrow input[type=range]{width:180px;accent-color:#2b3c86}
+#end .menuCol{left:50%;transform:translate(-50%,-50%);text-align:center}
+.endStats{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px;text-align:left}
+.endStats div{display:flex;flex-direction:column;font-size:14px}
+.endStats b{font:900 28px 'Alegreya SC',serif;color:#5a2d0c}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:#15120d;z-index:20;font:800 24px 'Alegreya SC',serif;color:var(--gold2)}
+@media (max-width:900px){#res,#mmWrap{width:200px}#squad{display:none}#feed{width:280px}.slot{width:60px;height:62px}.slot .nm{display:none}.book{left:50%;right:auto;transform:translate(-50%,-50%);width:calc(100vw - 32px);z-index:2}#selCard{width:250px}}
+@media (prefers-reduced-motion:reduce){.msg{animation:none}.slot{transition:none}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="float"></div>
+<div id="hud" hidden>
+  <div id="hero" class="plate">
+    <div id="portrait"><svg viewBox="0 0 40 40" width="46" height="46"><rect x="12" y="6" width="16" height="15" rx="2" fill="#f2c79b"/><rect x="10" y="3" width="20" height="6" rx="2" fill="#1d3f8a"/><rect x="15" y="12" width="3" height="4" fill="#1e1e22"/><rect x="22" y="12" width="3" height="4" fill="#1e1e22"/><rect x="9" y="22" width="22" height="16" rx="2" fill="#2f6fe4"/><rect x="9" y="26" width="22" height="3" fill="#1d3f8a"/></svg></div>
+    <div class="rows">
+      <div class="name sc">Commander</div>
+      <div class="bar hp"><i id="hpFill"></i><b id="hpTxt"></b></div>
+      <div class="bar blue" style="height:12px"><i id="ammoFill"></i><b id="ammoTxt" style="font-size:11px"></b></div>
     </div>
-    <script>
-      let canvas = document.querySelector("#unity-canvas");
-      let fullscreenContainer = document.querySelector("#unity-fullscreen-container");
+  </div>
+  <div id="wave"><div class="ribbon sc" id="waveTitle">Wave 0 / 10</div><br><div id="waveSub" class="plate"></div></div>
+  <div id="res" class="plate">
+    <div class="rrow" title="Money"><svg class="ico"><use href="#i-coin"/></svg><span>Money</span><span class="v" id="rMoney">0</span></div>
+    <div class="rrow" title="Gold dug, waiting for the gold truck"><svg class="ico"><use href="#i-nugget"/></svg><span>Gold waiting</span><span class="v" id="rGold">0</span></div>
+    <div class="rrow" title="Food stock"><svg class="ico"><use href="#i-bread"/></svg><span>Food <span class="s" id="rFoodS"></span></span><span class="v" id="rFood">0</span></div>
+    <div><div class="rrow" style="margin-bottom:3px"><svg class="ico"><use href="#i-heart"/></svg><span>Morale</span><span class="s" id="rMoraleS" style="margin-left:auto"></span></div><div class="bar"><i id="moraleFill"></i><b id="moraleTxt"></b></div></div>
+    <div><div class="rrow" style="margin-bottom:3px"><svg class="ico"><use href="#i-mine"/></svg><span>Gold mine</span><span class="s" id="rMineS" style="margin-left:auto"></span></div><div class="bar hp"><i id="mineFill"></i><b id="mineTxt"></b></div></div>
+  </div>
+  <div id="mmWrap" class="plate"><canvas id="mm" width="236" height="236"></canvas><div id="trucks"><span id="tGold"></span><span id="tFood"></span></div></div>
+  <div id="squad" class="plate pe"><h4 class="sc"><span>Squad</span><span class="s" style="font:700 12px 'Alegreya Sans';color:var(--muted)"><kbd id="kTab">Tab</kbd> next</span></h4><div id="squadList" style="display:grid;gap:5px"></div></div>
+  <div id="feed"></div>
+  <div id="alert"></div>
+  <div id="buildHint" class="plate"></div>
+  <div id="bar" class="plate pe"></div>
+  <div id="selCard" class="parch pe"></div>
+  <div id="tut" class="parch pe" hidden></div>
+  <div id="tutPin" hidden><svg viewBox="0 0 44 44"><use href="#i-arrow" style="color:#ffe089"/></svg></div>
+</div>
+<div id="crossTip"></div>
+<div id="focusMsg" hidden><div class="plate"><b class="sc">Game on hold</b><span>The game lost the keyboard. Click anywhere here to keep playing.</span></div></div>
 
-      // Shows a temporary message banner/ribbon for a few seconds, or
-      // a permanent error message on top of the canvas if type=='error'.
-      // If type=='warning', a yellow highlight color is used.
-      // Modify or remove this function to customize the visually presented
-      // way that non-critical warnings and error messages are presented to the
-      // user.
-      function unityShowBanner(msg, type) {
-        var warningBanner = document.querySelector("#unity-warning");
-        function updateBannerVisibility() {
-          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
-        }
-        var div = document.createElement('div');
-        div.innerHTML = msg;
-        warningBanner.appendChild(div);
-        if (type == 'error') div.style = 'background: red; padding: 10px;';
-        else {
-          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
-          setTimeout(function() {
-            warningBanner.removeChild(div);
-            updateBannerVisibility();
-          }, 5000);
-        }
-        updateBannerVisibility();
-      }
+<div id="menu" class="screen on">
+  <div class="veil"></div>
+  <div class="menuCol">
+    <h1 class="logo">Hold the Mine<small>Defend the gold. Feed the camp. Survive 10 raids.</small></h1>
+    <p style="margin:-4px 0 4px;font-size:14px;color:var(--muted);text-shadow:0 1px 2px #000">Played with keyboard and mouse.</p>
+    <button class="btn mbtn" data-act="play">Start the defence</button>
+    <button class="btn blue mbtn" data-act="tutorial">Play the tutorial</button>
+    <button class="btn blue mbtn" data-book="how">How to play</button>
+    <button class="btn blue mbtn" data-book="controls">Controls</button>
+    <button class="btn blue mbtn" data-book="settings">Settings</button>
+  </div>
+  <div class="book parch" data-bookhost></div>
+</div>
 
-      var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/HoldTheMine.loader.js";
-      var config = {
-        arguments: [],
-        dataUrl: buildUrl + "/HoldTheMine.data",
-        frameworkUrl: buildUrl + "/HoldTheMine.framework.js",
-        codeUrl: buildUrl + "/HoldTheMine.wasm",
-        streamingAssetsUrl: "StreamingAssets",
+<div id="pause" class="screen">
+  <div class="veil"></div>
+  <div class="menuCol">
+    <div style="margin-bottom:8px"><div class="ribbon sc" style="font-size:40px;padding:11px 60px 14px">Paused</div></div>
+    <button class="btn mbtn" data-act="resume">Resume<span class="k">Esc</span></button>
+    <button class="btn blue mbtn" data-book="how">How to play</button>
+    <button class="btn blue mbtn" data-book="controls">Controls</button>
+    <button class="btn blue mbtn" data-book="settings">Settings</button>
+    <button class="btn blue mbtn" data-act="restart">Restart run</button>
+    <button class="btn red mbtn" data-act="menu">Quit to main menu</button>
+  </div>
+  <div class="book parch" data-bookhost></div>
+</div>
 
-        // If you have a custom web site structure, or want to place multiple Unity build instances on the same page,
-        // you can pass fullscreenElementID: "my-unity-fullscreen-container-id", in this configuration field to
-        // explicitly point to the element tree root that is displayed in fullscreen mode.
-        fullscreenElementID: "unity-fullscreen-container",
+<div id="end" class="screen">
+  <div class="veil"></div>
+  <div class="menuCol">
+    <div><div class="ribbon sc" id="endTitle" style="font-size:clamp(28px,3.4vw,40px);padding:12px 64px 15px;white-space:nowrap">Victory</div></div>
+    <p id="endWhy" style="margin:0;font-size:18px;text-shadow:0 2px 3px #000"></p>
+    <div class="parch endStats" id="endStats"></div>
+    <button class="btn mbtn" data-act="restart" style="justify-content:center">Play again</button>
+    <button class="btn blue mbtn" data-act="menu" style="justify-content:center">Main menu</button>
+  </div>
+</div>
 
-        companyName: "leogrzn",
-        productName: "Hold the Mine",
-        productVersion: "0.1.0",
-        showBanner: unityShowBanner,
-        // errorHandler: function(err, url, line) {
-        //    alert("error " + err + " occurred at line " + line);
-        //    // Return 'true' if you handled this error and don't want Unity
-        //    // to process it further, 'false' otherwise.
-        //    return true;
-        // },
-      };
+<div id="loading">Raising the camp…</div>
 
-      // By default, Unity keeps WebGL canvas render target size matched with
-      // the DOM size of the canvas element (scaled by window.devicePixelRatio)
-      // Set this to false if you want to decouple this synchronization from
-      // happening inside the engine, and you would instead like to size up
-      // the canvas DOM size and WebGL render target sizes yourself.
-      // config.matchWebGLToCanvasSize = false;
-
-      // If you would like all file writes inside Unity Application.persistentDataPath
-      // directory to automatically persist so that the contents are remembered when
-      // the user revisits the site the next time, uncomment the following line:
-      // config.autoSyncPersistentDataPath = true;
-      // This autosyncing is currently not the default behavior to avoid regressing
-      // existing user projects that might rely on the earlier manual
-      // JS_FileSystem_Sync() behavior, but in future Unity version, this will be
-      // expected to change.
-
-      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
-        // Mobile device style: fill the whole browser client area with the game canvas:
-
-        var meta = document.createElement('meta');
-        meta.name = 'viewport';
-        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
-        document.getElementsByTagName('head')[0].appendChild(meta);
-        document.querySelector("#unity-container").className = "unity-mobile";
-        canvas.className = "unity-mobile";
-
-        // To lower canvas resolution on mobile devices to gain some
-        // performance, uncomment the following line:
-        // config.devicePixelRatio = 1;
-
-
-      } else {
-        // Desktop style: Render the game canvas container in a window that can be maximized to fullscreen:
-        fullscreenContainer.style.width = "1280px";
-        fullscreenContainer.style.height = "720px";
-      }
-
-
-      var script = document.createElement("script");
-      script.src = loaderUrl;
-      script.onload = () => {
-        const loadingContainer = document.querySelector("#unity-loading-container");
-        const progressBarFull = document.querySelector("#unity-progress-bar-full");
-
-        createUnityInstance(canvas, config, (progress) => {
-          if (progress < 1) {
-            loadingContainer.style.display = "block";
-            progressBarFull.style.width = 100 * progress + "%";
-          } else {
-            loadingContainer.style.display = "none";
-          }
-        }).then((unityInstance) => {
-                document.querySelector("#unity-fullscreen-button").onclick = () => {
-                  unityInstance.SetFullscreen(1);
-                };
-
-              }).catch((message) => {
-                alert(message);
-              });
-            };
-
-      document.body.appendChild(script);
-
-    </script>
-  </body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#d39a24" stroke="#5a3b10" stroke-width="2"/><circle cx="12" cy="12" r="6.5" fill="#ffe089" stroke="#b07a1c" stroke-width="1.5"/><path d="M12 8v8M9.5 10h4a1.5 1.5 0 010 3h-3a1.5 1.5 0 000 3h4" stroke="#7a5320" stroke-width="1.6" fill="none"/></symbol>
+    <symbol id="i-nugget" viewBox="0 0 24 24"><path d="M3 17l4-8 6-3 6 4 2 7-5 3H7z" fill="#ffc928" stroke="#6a4510" stroke-width="2" stroke-linejoin="round"/><path d="M8 10l4-2 3 2" stroke="#fff3b0" stroke-width="1.6" fill="none"/></symbol>
+    <symbol id="i-bread" viewBox="0 0 24 24"><path d="M3 12c0-4 4-6 9-6s9 2 9 6c0 2-1 2-2 2v5H5v-5c-1 0-2 0-2-2z" fill="#e0a85a" stroke="#5a3010" stroke-width="2" stroke-linejoin="round"/><path d="M8 9l1.5 3M12 8.5v3.5M16 9l-1.5 3" stroke="#a0662a" stroke-width="1.6"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 5.8-8 11-8 11z" fill="#e0483f" stroke="#5a1010" stroke-width="2" stroke-linejoin="round"/><path d="M7.5 8.5a2 2 0 012-1.5" stroke="#ffb0a0" stroke-width="1.6" fill="none"/></symbol>
+    <symbol id="i-mine" viewBox="0 0 24 24"><path d="M2 20l6-11 4 4 3-6 7 13z" fill="#7a6a58" stroke="#2a1f14" stroke-width="2" stroke-linejoin="round"/><rect x="9.5" y="14" width="5" height="6" fill="#1e1e22"/><rect x="8.5" y="13" width="7" height="1.6" fill="#8a5a2e"/></symbol>
+    <symbol id="i-barricade" viewBox="0 0 24 24"><rect x="2" y="13" width="6.5" height="5" rx="2" fill="#c7ab74" stroke="#4a3216" stroke-width="1.6"/><rect x="8.8" y="13" width="6.5" height="5" rx="2" fill="#c7ab74" stroke="#4a3216" stroke-width="1.6"/><rect x="15.5" y="13" width="6.5" height="5" rx="2" fill="#c7ab74" stroke="#4a3216" stroke-width="1.6"/><rect x="5.5" y="8.5" width="6.5" height="5" rx="2" fill="#d9be86" stroke="#4a3216" stroke-width="1.6"/><rect x="12" y="8.5" width="6.5" height="5" rx="2" fill="#d9be86" stroke="#4a3216" stroke-width="1.6"/></symbol>
+    <symbol id="i-soldier" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="8" rx="1.5" fill="#f2c79b" stroke="#2a1f14" stroke-width="1.6"/><rect x="6" y="2" width="12" height="3.5" rx="1" fill="#2f5e26" stroke="#2a1f14" stroke-width="1.4"/><rect x="5" y="12" width="14" height="10" rx="1.5" fill="#4e9a3e" stroke="#2a1f14" stroke-width="1.6"/><path d="M14 16h9" stroke="#1e1e22" stroke-width="2.4"/></symbol>
+    <symbol id="i-tower" viewBox="0 0 24 24"><path d="M5 22l2-12h10l2 12" fill="none" stroke="#5e3b1d" stroke-width="2.2"/><path d="M7 16h10M8 13l8 6M16 13l-8 6" stroke="#8a5a2e" stroke-width="1.4"/><rect x="4" y="7" width="16" height="3.5" rx="1" fill="#8a5a2e" stroke="#2a1f14" stroke-width="1.4"/><path d="M3 7l9-5 9 5z" fill="#b8312c" stroke="#2a1f14" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+    <symbol id="i-miner" viewBox="0 0 24 24"><rect x="7" y="5" width="10" height="7" rx="1.5" fill="#f2c79b" stroke="#2a1f14" stroke-width="1.6"/><path d="M5.5 6.5a6.5 4 0 0113 0z" fill="#ffe03a" stroke="#2a1f14" stroke-width="1.4"/><rect x="5" y="13" width="14" height="9" rx="1.5" fill="#f08a24" stroke="#2a1f14" stroke-width="1.6"/><path d="M18 9l4 7M19 12l3-2" stroke="#5e646b" stroke-width="2"/></symbol>
+    <symbol id="i-rally" viewBox="0 0 24 24"><path d="M6 22V3" stroke="#2a1f14" stroke-width="2.4"/><path d="M6 4h13l-3 4 3 4H6z" fill="#2f6fe4" stroke="#2a1f14" stroke-width="1.6" stroke-linejoin="round"/><circle cx="11.5" cy="8" r="2" fill="#ffe089"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 44 44"><path d="M22 4l14 20h-8v14h-12V24H8z" fill="currentColor" stroke="#120f0b" stroke-width="3" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="core.js"></script>
+<script src="models.js"></script>
+<script src="world.js"></script>
+<script src="fx.js"></script>
+<script src="sim.js"></script>
+<script src="ui.js"></script>
+<script src="main.js"></script>
+</body>
 </html>
