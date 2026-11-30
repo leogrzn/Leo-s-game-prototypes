@@ -6,189 +6,272 @@
 <title>One-Way Ticket</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;500;600;700&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
 <style>
-/* VOICE: sober and humane, a story about real people told through play
-   IDEA: a one-way travel ticket that turns into a prisoner's file
-   PICTURE: the 3D camp itself, snow, wire, a tower light
-   COLOUR and TYPE: night slate, snow white, signal red; Barlow Condensed titles, Barlow text
-   LAYOUT: full-bleed game; centred cards for menus; HUD pinned to corners */
-:root{--night:#0f151c;--panel:rgba(14,20,27,.86);--snow:#eef2f4;--mute:#9fb0bd;--red:#e5483c;--amber:#f2b13c;--green:#7fc98d}
+/* VOICE: grim and humane; a survival story told quietly
+   IDEA: a prisoner's dossier inside the ink-stained menus of a noir horror game
+   PICTURE: the 3D camp itself, desaturated and vignetted
+   COLOUR and TYPE: soot black, bone paper, dried-blood red; Crimson Pro titles, Alegreya Sans text
+   LAYOUT: menus as a left column of thin-framed buttons with a detail panel on the right; HUD tucked into the corners */
+:root{--panel:rgba(8,8,9,.74);--line:rgba(236,230,218,.22);--bone:#e9e3d6;--text:#e7e2d8;--mute:#a39c90;--blood:#8f1f24;--red:#c8383d;--amber:#d9a441}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:var(--night);color:var(--snow);font:16px/1.5 Barlow,system-ui,sans-serif;overflow:hidden}
-canvas{display:block;width:100vw;height:100vh;outline:none}
-h1,h2,h3{font-family:"Barlow Condensed",sans-serif;margin:0;line-height:1.05;text-wrap:balance}
-button{font:600 16px Barlow,sans-serif;color:var(--snow);background:#1d2731;border:1px solid #33424f;border-radius:6px;min-height:44px;padding:8px 18px;cursor:pointer}
-button:hover{border-color:var(--mute)}button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
-button.primary{background:var(--red);border-color:var(--red);color:#fff}
-button.sel{border-color:var(--amber);box-shadow:inset 0 0 0 1px var(--amber);background:#26313b}
-.ov{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;padding:20px;background:linear-gradient(180deg,rgba(9,13,18,.55),rgba(9,13,18,.9));overflow:auto}
-.ov[hidden],#hud[hidden]{display:none}
-.card{margin:auto;width:min(860px,100%);background:var(--panel);border:1px solid #2a3642;border-radius:10px;padding:clamp(20px,3vw,36px);backdrop-filter:blur(6px)}
-.ticket{border-left:6px solid var(--red)}
-.kick{font:600 13px Barlow,system-ui,sans-serif;color:var(--amber);letter-spacing:.02em;margin-bottom:6px}
-.title{font-size:clamp(40px,6vw,64px);font-weight:700}
-.lead{color:var(--mute);max-width:62ch;margin:10px 0 22px}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
-.char{text-align:left;padding:14px 16px;display:block;width:100%}
-.char h3{font-size:26px}.char small{display:block;color:var(--mute);font-weight:400;font-size:14px;margin-top:4px}
-.row{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
-.diff small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
-.diff{flex:1 1 180px;text-align:left}
-.note{font-size:13px;color:var(--mute);margin-top:14px}
-.story p{font-size:clamp(18px,2.2vw,22px);line-height:1.5;max-width:60ch;margin:14px 0 24px}
-.story .dots{color:var(--mute);font-size:13px}
-#fail h2,#win h2,#pause h2{font-size:clamp(32px,4.5vw,48px)}
-.lesson{background:#1b242d;border-radius:8px;padding:12px 14px;margin:14px 0}
-ul.know{margin:6px 0 0;padding-left:20px;color:var(--snow)}ul.know li{margin:3px 0}
-.facts li{margin:6px 0}.facts{padding-left:20px}
+html,body{margin:0;height:100%;background:#000;color:var(--text);font:16px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh;outline:none;filter:saturate(.72) contrast(1.06) brightness(.96)}
+h1,h2,h3{font-family:"Crimson Pro",Georgia,serif;margin:0;line-height:1.05;font-weight:600;text-wrap:balance}
+p{margin:0}
 a{color:var(--amber)}
-#hud{position:fixed;inset:0;pointer-events:none;font-size:14px}
-.meters{position:absolute;left:16px;top:16px;display:grid;gap:6px;background:var(--panel);padding:10px 12px;border-radius:8px;width:210px}
-.m{display:grid;grid-template-columns:58px 1fr;align-items:center;gap:8px}
-.m i,.det i{display:block;height:8px;background:#2a343d;border-radius:4px;overflow:hidden}
-.m b,.det b{display:block;height:100%;width:50%;border-radius:4px;transition:width .2s}
-#mWarm{background:#f08a3c}#mFood{background:#d8c27a}#mHp{background:#e5483c}
-.clock{position:absolute;right:16px;top:16px;background:var(--panel);padding:8px 12px;border-radius:8px;text-align:right}
-.clock b{font:700 26px "Barlow Condensed",Barlow,system-ui,sans-serif;display:block;line-height:1}.clock span{color:var(--mute);font-size:13px}
-#obj{position:absolute;right:16px;top:86px;width:min(300px,40vw);background:var(--panel);padding:10px 12px;border-radius:8px}
-#obj b{display:block;font:700 15px Barlow,system-ui,sans-serif;color:var(--amber)}#obj em{display:block;font-style:normal;color:var(--mute);font-size:13px;margin-top:4px}
-#alerts{position:absolute;left:50%;top:16px;transform:translateX(-50%);display:flex;gap:10px}
-.det{background:var(--panel);padding:6px 10px;border-radius:8px;width:150px;opacity:0;transition:opacity .3s}
-.det.on{opacity:1}.det span{font-size:12px;color:var(--mute)}
-#seen b{background:var(--amber)}#dronedet b{background:var(--red)}
-#banner{position:absolute;left:50%;top:70px;transform:translateX(-50%);font:700 clamp(22px,3vw,34px) "Barlow Condensed",Barlow,system-ui,sans-serif;color:#fff;text-shadow:0 2px 8px #000;text-align:center;white-space:nowrap}
-#banner.red{color:#ff6a5e}
-#prompt{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);background:var(--panel);padding:8px 14px;border-radius:6px;white-space:nowrap}
-#prompt:empty{display:none}
-#prompt kbd,#help kbd{font:600 12px Barlow,system-ui,sans-serif;background:#33424f;border-radius:3px;padding:1px 6px;margin-right:4px}
-#inv{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:90vw}
-#inv span{background:var(--panel);border:1px solid #2f3b46;border-radius:5px;padding:4px 10px;white-space:nowrap}
-#inv span.c{border-color:var(--red)}
-#log{position:absolute;left:16px;bottom:136px;width:min(420px,46vw);display:grid;gap:4px}
-#log div{background:var(--panel);padding:5px 10px;border-radius:5px;transition:opacity 1s}
-#cross{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border:2px solid rgba(255,255,255,.8);border-radius:50%;display:none}
-#help{position:absolute;right:16px;bottom:16px;color:var(--mute);font-size:12px;background:var(--panel);padding:6px 10px;border-radius:6px;max-width:46vw;text-align:right}
-#compass{position:absolute;left:16px;bottom:16px;width:104px;height:104px;border-radius:50%;background:var(--panel);border:1px solid #33424f}
-#dial{position:absolute;inset:6px;border-radius:50%;border:1px dashed #3d4d5a}
-#dial b{position:absolute;font:700 15px "Barlow Condensed",Barlow,system-ui,sans-serif;width:20px;height:20px;line-height:20px;text-align:center;margin:-10px 0 0 -10px}
-#dial .n{left:50%;top:9px;color:var(--red)}#dial .e{left:calc(100% - 9px);top:50%;color:var(--green)}#dial .s{left:50%;top:calc(100% - 9px)}#dial .w{left:9px;top:50%}
-#needle{position:absolute;left:50%;top:-1px;margin-left:-6px;border:6px solid transparent;border-top:9px solid var(--amber)}
-#cmpTxt{position:absolute;left:128px;bottom:20px;font-size:12px;color:var(--mute);background:var(--panel);padding:5px 9px;border-radius:6px;line-height:1.4}
-#cmpTxt b{color:var(--snow);font-weight:600}
-#sleepov{position:fixed;inset:0;background:#05080b;opacity:0;pointer-events:none;transition:opacity .6s;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px}
-#sleepov.on{opacity:.93}#sleepov h2{font-size:40px}#sleepov span{color:var(--mute)}
-.howto{width:min(1040px,100%)}
-.hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;margin-top:14px}
-table.keys{width:100%;border-collapse:collapse;font-size:15px}
-table.keys td{padding:6px 8px;border-top:1px solid #26323c;vertical-align:top}
-table.keys td:first-child{white-space:nowrap;width:1%}
-table.keys tr:first-child td{border-top:0}
-kbd{font:600 13px Barlow,system-ui,sans-serif;background:#33424f;border-radius:4px;padding:2px 7px;margin:0 2px;display:inline-block;min-width:22px;text-align:center;color:var(--snow)}
-.lay{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.lay button{min-height:38px;padding:6px 14px}
-#inv span kbd{font-size:11px;padding:0 5px;margin-left:6px}
+#shade{position:fixed;inset:0;pointer-events:none;background:radial-gradient(125% 95% at 50% 45%,transparent 52%,rgba(0,0,0,.62))}
 #vign{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 160px 40px rgba(120,0,0,0);transition:box-shadow .3s}
-@media(max-width:700px){#cmpTxt{display:none}.meters{width:160px}.m{grid-template-columns:48px 1fr}#help{display:none}#obj{top:80px}}
+[hidden]{display:none!important}
+.menuopen #hud{visibility:hidden}
+
+/* torn paper plate and ornament */
+.plate{display:inline-block;background:var(--bone);color:#1b1714;font:600 21px/1 "Crimson Pro",Georgia,serif;text-transform:uppercase;letter-spacing:.07em;padding:10px 38px 11px;clip-path:polygon(0 14%,4% 0,28% 7%,55% 0,82% 6%,100% 0,97% 48%,100% 100%,72% 93%,44% 100%,15% 94%,0 100%,3% 55%)}
+.orn{position:relative;display:block;width:150px;height:12px;margin:5px 0 0 30px}
+.orn::before{content:"";position:absolute;left:0;right:0;top:5px;height:1px;background:linear-gradient(90deg,transparent,var(--red),transparent)}
+.orn::after{content:"";position:absolute;left:69px;top:1px;width:8px;height:8px;border:1.5px solid var(--red);transform:rotate(45deg);background:#000}
+kbd{display:inline-block;min-width:24px;padding:1px 7px;border-radius:12px;background:var(--bone);color:#141210;font:700 12px/20px system-ui,sans-serif;text-align:center;margin:0 3px;box-shadow:0 1px 3px rgba(0,0,0,.6)}
+
+/* screens: left menu column, detail panel on the right */
+.scr{position:fixed;inset:0;display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:4vw;padding:7vh 6vw 5vh;background:linear-gradient(90deg,rgba(0,0,0,.9),rgba(0,0,0,.62) 42%,rgba(0,0,0,.28));overflow:auto}
+.col{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.mlist{display:grid;gap:9px;width:100%;margin-top:18px}
+.mgroup{font:600 12px "Alegreya Sans",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin:12px 0 -2px}
+.mbtn{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:42px;padding:7px 16px;background:rgba(0,0,0,.45);border:1px solid var(--line);color:var(--text);font:500 16px "Alegreya Sans",sans-serif;text-align:left;cursor:pointer;border-radius:0;transition:background .15s,border-color .15s}
+.mbtn small{color:var(--mute);font-size:13px;font-weight:400}
+.mbtn.on{background:linear-gradient(90deg,#5d1317,#2c0b0d 85%);border-color:#a52c31}
+.mbtn.on::before{content:"";position:absolute;left:-32px;top:50%;width:40px;height:50px;transform:translateY(-50%);pointer-events:none;background:radial-gradient(circle at 62% 50%,#b72a30 0 27%,transparent 28%),radial-gradient(circle at 34% 28%,#8f1f24 0 17%,transparent 18%),radial-gradient(circle at 38% 76%,#a3252a 0 13%,transparent 14%),radial-gradient(circle at 14% 52%,#7b191d 0 9%,transparent 10%),radial-gradient(circle at 80% 18%,#9a2328 0 6%,transparent 7%)}
+.mbtn.on::after{content:"↵";position:absolute;right:-36px;width:24px;height:24px;border-radius:50%;background:var(--bone);color:#111;font:700 13px/24px system-ui;text-align:center}
+.mbtn.sel{border-color:var(--amber)}
+.mbtn.sel small{color:var(--amber)}
+.mbtn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.side{align-self:start;justify-self:end;width:min(640px,100%);background:var(--panel);border:1px solid var(--line);padding:24px 26px;max-height:86vh;overflow:auto}
+.side h3{font-size:26px;margin-bottom:10px}
+.side h4{font:600 12px "Alegreya Sans",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin:18px 0 6px}
+.side p{color:var(--text);margin:6px 0}
+.side .muted{color:var(--mute);font-size:14px}
+.stat{display:flex;align-items:center;gap:12px;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:6px 0}
+.stat i{flex:1;border-top:1px dashed rgba(255,255,255,.25)}
+.stat b{color:var(--text);font-weight:600;letter-spacing:.04em}
+.logo{font:700 clamp(42px,5vw,70px)/.9 "Crimson Pro",Georgia,serif;white-space:nowrap;text-transform:uppercase;letter-spacing:.01em;text-shadow:0 3px 18px #000}
+.logo small{display:block;font:500 15px "Alegreya Sans",sans-serif;letter-spacing:.2em;color:var(--mute);margin-top:12px;text-transform:uppercase}
+.foot{position:fixed;left:6vw;bottom:3.5vh;font-size:13px;color:var(--mute);max-width:520px}
+table.keys{width:100%;border-collapse:collapse;font-size:15px}
+table.keys td{padding:6px 8px;border-top:1px solid rgba(255,255,255,.1);vertical-align:top}
+table.keys td:first-child{white-space:nowrap;width:1%;color:var(--mute)}
+table.keys tr:first-child td{border-top:0}
+ul.know{margin:4px 0 0;padding-left:18px}ul.know li{margin:4px 0}
+ul.tasks{list-style:none;margin:4px 0;padding:0}
+ul.tasks li{margin:5px 0;padding-left:20px;position:relative}
+ul.tasks li::before{content:"";position:absolute;left:2px;top:8px;width:7px;height:7px;border:1.5px solid var(--mute);transform:rotate(45deg)}
+ul.tasks li.done{color:var(--mute);text-decoration:line-through}
+ul.tasks li.done::before{background:var(--red);border-color:var(--red)}
+.who{display:grid;grid-template-columns:120px 1fr;gap:4px 14px;font-size:15px}
+.who b{color:var(--bone)}
+.opt{display:grid;grid-template-columns:170px 1fr;align-items:center;gap:12px;margin:12px 0}
+.opt input[type=range]{width:100%;accent-color:#b72a30}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{background:rgba(0,0,0,.45);border:1px solid var(--line);color:var(--text);font:500 15px "Alegreya Sans";padding:6px 14px;min-height:38px;cursor:pointer}
+.seg button.sel{border-color:var(--amber);color:var(--amber)}
+.dossier .row{display:flex;gap:10px;font-size:15px;margin:4px 0}.dossier .row span{color:var(--mute);width:96px;flex:none}
+
+/* centered cards: story, item, fail, win */
+.ov{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;padding:6vh 5vw;background:rgba(0,0,0,.78);overflow:auto}
+.card{margin:auto;width:min(880px,100%)}
+.story p.txt{font:400 clamp(20px,2.3vw,26px)/1.5 "Crimson Pro",Georgia,serif;max-width:56ch;margin:22px 0 26px;color:var(--text)}
+.story .dots{color:var(--mute);font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+.cta{display:flex;gap:56px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.cta .mbtn{width:auto;min-width:220px}
+.itemwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4vw;align-items:center}
+.itemwrap p{margin:12px 0;max-width:46ch}
+.itemwrap .quote{color:var(--mute);font-style:italic}
+.itemwrap .use{border-left:3px solid var(--red);padding-left:12px}
+.itemart{aspect-ratio:1;max-width:340px;justify-self:center;width:100%;display:grid;place-items:center;background:radial-gradient(circle,rgba(233,227,214,.12),transparent 65%)}
+.itemart svg{width:78%;height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.7))}
+.lesson{border-left:3px solid var(--red);padding:6px 14px;margin:16px 0;background:rgba(255,255,255,.04)}
+.big{font-size:clamp(34px,4.6vw,52px);margin:14px 0 8px}
+.facts{padding-left:18px}.facts li{margin:6px 0}
+
+/* HUD */
+#hud{position:fixed;inset:0;pointer-events:none;font-size:14px}
+#obj{position:absolute;left:22px;top:22px;width:min(440px,58vw)}
+#obj .main{display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,rgba(0,0,0,.7),rgba(0,0,0,0));padding:6px 34px 6px 6px}
+#obj .ico{flex:none;width:28px;height:28px;background:#5b1216;border:1px solid #a52c31;display:grid;place-items:center}
+#obj .ico i{width:9px;height:9px;border:2px solid var(--bone);transform:rotate(45deg)}
+#obj .main b{font-weight:500;font-size:16px;text-shadow:0 1px 3px #000}
+#obj ul{list-style:none;margin:6px 0 0 46px;padding:0;display:grid;gap:3px}
+#obj li{font-size:14px;text-shadow:0 1px 3px #000;padding-left:18px;position:relative}
+#obj li::before{content:"";position:absolute;left:0;top:7px;width:6px;height:6px;border:1.5px solid var(--mute);transform:rotate(45deg)}
+#obj li.done{color:var(--mute);text-decoration:line-through}
+#obj li.done::before{background:var(--red);border-color:var(--red)}
+#obj .hint{margin:7px 0 0 46px;color:var(--amber);font-size:13px;font-style:italic;text-shadow:0 1px 3px #000}
+#obj.flash .main{animation:flash 1.8s ease-out}
+@keyframes flash{0%{background:linear-gradient(90deg,rgba(170,32,38,.9),rgba(0,0,0,0))}}
+.clock{position:absolute;right:24px;top:20px;text-align:right;text-shadow:0 1px 3px #000}
+.clock b{display:block;font:600 30px/1 "Crimson Pro",Georgia,serif;letter-spacing:.04em}
+.clock span{display:block;font-size:12px;color:var(--mute);letter-spacing:.14em;text-transform:uppercase;margin-top:4px}
+#notes{position:absolute;right:24px;top:104px;display:grid;gap:10px;width:min(330px,40vw)}
+.note{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;animation:slide .35s ease-out;transition:opacity .8s}
+.note .c{width:34px;height:34px;border-radius:50%;background:var(--bone);color:#111;display:grid;place-items:center;font:700 17px "Crimson Pro",Georgia,serif}
+.note.w .c{background:var(--red);color:#fff}
+.note.k .c{background:#2d2a26;color:var(--amber);border:1px solid var(--amber)}
+.note small{display:block;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--mute)}
+.note span{font-size:14px;text-shadow:0 1px 3px #000;line-height:1.35}
+@keyframes slide{from{opacity:0;transform:translateX(24px)}}
+#alerts{position:absolute;left:50%;top:20px;transform:translateX(-50%);display:flex;gap:14px}
+.det{width:150px;opacity:0;transition:opacity .3s;text-align:center}
+.det.on{opacity:1}.det span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);text-shadow:0 1px 3px #000}
+.det i{display:block;height:4px;background:rgba(255,255,255,.15);margin-top:4px}
+.det b{display:block;height:100%;width:0}
+#seen b{background:var(--amber)}#dronedet b{background:var(--red)}
+#zone{position:absolute;left:50%;top:50px;transform:translateX(-50%);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#ff7a70;text-shadow:0 1px 3px #000;white-space:nowrap}
+#banner{position:absolute;left:50%;top:76px;transform:translateX(-50%);font:600 clamp(24px,3vw,36px) "Crimson Pro",Georgia,serif;letter-spacing:.06em;text-transform:uppercase;color:#fff;text-shadow:0 2px 10px #000;white-space:nowrap}
+#banner.red{color:#ff7a70}
+#hint{position:absolute;left:50%;top:17%;transform:translateX(-50%);padding:7px 16px;background:rgba(0,0,0,.6);font-size:16px;white-space:nowrap;transition:opacity .5s}
+#hint:empty{display:none}
+#prompt{position:absolute;left:57%;top:60%;display:flex;align-items:center;gap:6px;font-size:17px;text-shadow:0 1px 4px #000,0 0 10px #000;white-space:nowrap}
+#prompt:empty{display:none}
+#subs{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);width:min(840px,86vw);text-align:center;font-size:20px;line-height:1.45;text-shadow:0 1px 4px #000,0 0 14px #000}
+#subs b{color:#ef7b7e;font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:14px;margin-right:10px}
+#inv{position:absolute;right:24px;bottom:22px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:56vw}
+#inv span{background:rgba(0,0,0,.55);border:1px solid var(--line);padding:5px 10px;white-space:nowrap;font-size:14px}
+#inv span.c{border-color:var(--red)}
+#inv kbd{font-size:11px;line-height:17px;min-width:20px;padding:0 6px}
+#cross{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border:2px solid rgba(255,255,255,.85);border-radius:50%;display:none}
+#compass{position:absolute;left:22px;bottom:22px;width:96px;height:96px;border-radius:50%;background:rgba(0,0,0,.55);border:1px solid var(--line)}
+#dial{position:absolute;inset:6px;border-radius:50%;border:1px dashed rgba(255,255,255,.18)}
+#dial b{position:absolute;font:700 15px "Crimson Pro",Georgia,serif;width:20px;height:20px;line-height:20px;text-align:center;margin:-10px 0 0 -10px}
+#dial .n{left:50%;top:9px;color:var(--red)}#dial .e{left:calc(100% - 9px);top:50%;color:#8fc79a}#dial .s{left:50%;top:calc(100% - 9px)}#dial .w{left:9px;top:50%}
+#needle{position:absolute;left:50%;top:-2px;margin-left:-6px;border:6px solid transparent;border-top:9px solid var(--bone)}
+#meters{position:absolute;left:134px;bottom:26px;display:grid;gap:7px;width:190px}
+.m{display:grid;grid-template-columns:62px 1fr;align-items:center;gap:10px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);text-shadow:0 1px 3px #000}
+.m i{display:block;height:5px;background:rgba(255,255,255,.14)}
+.m b{display:block;height:100%;width:50%;transition:width .2s}
+#mWarm{background:#e08a45}#mFood{background:#cdb878}#mHp{background:var(--red)}
+#sleepov{position:fixed;inset:0;background:#030405;opacity:0;pointer-events:none;transition:opacity .6s;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px}
+#sleepov.on{opacity:.94}#sleepov h2{font-size:42px;text-transform:uppercase;letter-spacing:.08em}#sleepov span{color:var(--mute)}
+@media(max-width:760px){.scr{grid-template-columns:1fr;padding:5vh 6vw}.side{justify-self:stretch}.itemwrap{grid-template-columns:1fr}#meters{left:22px;bottom:128px;width:160px}#prompt{left:50%;transform:translateX(-50%)}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
 </head>
 <body>
 <canvas id="c" tabindex="0"></canvas>
+<div id="shade"></div>
 <div id="vign"></div>
 
 <div id="hud" hidden>
-  <div class="meters">
+  <div id="obj"></div>
+  <div class="clock"><b id="clock">07:00</b><span id="dayinfo">Day 1</span><span><kbd>P</kbd> Menu</span></div>
+  <div id="notes"></div>
+  <div id="alerts">
+    <div id="seen" class="det"><span>Seen</span><i><b></b></i></div>
+    <div id="dronedet" class="det"><span>Drone</span><i><b></b></i></div>
+  </div>
+  <div id="zone"></div>
+  <div id="banner"></div>
+  <div id="hint"></div>
+  <div id="prompt"></div>
+  <div id="subs"></div>
+  <div id="inv"></div>
+  <div id="cross"></div>
+  <div id="compass"><div id="dial"><b class="n">N</b><b class="e">E</b><b class="s">S</b><b class="w">W</b></div><i id="needle"></i></div>
+  <div id="meters">
     <div class="m"><span>Warmth</span><i><b id="mWarm"></b></i></div>
     <div class="m"><span>Food</span><i><b id="mFood"></b></i></div>
     <div class="m"><span>Health</span><i><b id="mHp"></b></i></div>
   </div>
-  <div class="clock"><b id="clock">06:00</b><span id="dayinfo">Day 1</span></div>
-  <div id="obj"></div>
-  <div id="alerts">
-    <div id="seen" class="det"><span>Seen by guards</span><i><b></b></i></div>
-    <div id="dronedet" class="det"><span>Drone</span><i><b></b></i></div>
-  </div>
-  <div id="banner"></div>
-  <div id="prompt"></div>
-  <div id="inv"></div>
-  <div id="log"></div>
-  <div id="cross"></div>
-  <div id="help"></div>
-  <div id="compass"><div id="dial"><b class="n">N</b><b class="e">E</b><b class="s">S</b><b class="w">W</b></div><i id="needle"></i></div>
-  <div id="cmpTxt"><b>North</b>: front line<br><b>East</b>: forest, the way out</div>
 </div>
-<div id="sleepov"><h2>Sleeping…</h2><span id="sleepClock"></span></div>
+<div id="sleepov"><h2>Sleeping</h2><span id="sleepClock"></span></div>
 
-<div id="howto" class="ov" hidden>
-  <div class="card howto">
-    <div class="kick">How to play</div>
-    <h2 style="font-size:clamp(30px,4vw,44px)">Controls and objects</h2>
-    <div class="lay" style="margin-top:12px"><span>Keyboard:</span><button data-lay="qwerty">QWERTY</button><button data-lay="azerty">AZERTY</button></div>
-    <div id="howBody"></div>
-    <div class="row"><button class="primary" id="howGo">Enter the camp</button></div>
+<div id="title" class="scr">
+  <div class="col">
+    <h1 class="logo">One-Way<br>Ticket<small>A prototype</small></h1>
+    <span class="orn" style="margin-left:0"></span>
+    <div class="mlist">
+      <button class="mbtn" data-act="new">New game</button>
+      <button class="mbtn" data-act="how">How to play</button>
+      <button class="mbtn" data-act="opts">Options</button>
+      <button class="mbtn" data-act="about">About</button>
+    </div>
   </div>
+  <div class="side" id="titleSide" hidden></div>
+  <p class="foot">Keyboard and mouse. Arrow keys and Enter work in every menu. The characters are fictional composites; the recruitment pattern comes from news reports.</p>
 </div>
 
-<div id="menu" class="ov">
-  <div class="card ticket">
-    <div class="kick">Prototype · fictional story based on reported accounts</div>
-    <h1 class="title">One-Way Ticket</h1>
-    <p class="lead">They answered a job advert. They were sent to a war. Survive the camp, learn its rhythms, and find a way out through the fence, the drones and the minefield.</p>
-    <h3 style="font-size:22px;margin-bottom:10px">Choose who you are</h3>
-    <div class="grid2" id="chars"></div>
-    <h3 style="font-size:22px;margin:22px 0 0">Difficulty</h3>
-    <div class="row" id="diffs"></div>
-    <div class="lay" id="menuLay"><span>Keyboard:</span><button data-lay="qwerty">QWERTY</button><button data-lay="azerty">AZERTY</button></div>
-    <div class="row"><button class="primary" id="startBtn">Begin</button></div>
-    <p class="note">Desktop with keyboard and mouse. Click the game to look around with the mouse. Characters are fictional composites; the recruitment pattern is drawn from news reports.</p>
+<div id="newgame" class="scr" hidden>
+  <div class="col">
+    <span class="plate">New game</span><span class="orn"></span>
+    <div class="mlist" id="ngList"></div>
   </div>
+  <div class="side dossier" id="ngSide"></div>
 </div>
 
 <div id="story" class="ov" hidden>
-  <div class="card story ticket">
-    <div class="kick" id="stKick"></div>
-    <h2 id="stTitle" style="font-size:clamp(30px,4vw,44px)"></h2>
-    <p id="stText"></p>
-    <div class="row" style="align-items:center;justify-content:space-between"><span class="dots" id="stDots"></span><button class="primary" id="stNext">Continue</button></div>
+  <div class="card story">
+    <span class="plate" id="stKick"></span><span class="orn"></span>
+    <p class="txt" id="stText"></p>
+    <div class="cta"><button class="mbtn" data-act="next" id="stNext">Continue</button><span class="dots" id="stDots"></span></div>
   </div>
 </div>
 
-<div id="fail" class="ov" hidden>
-  <div class="card ticket">
-    <div class="kick" id="fKick">Attempt failed</div>
-    <h2 id="fTitle"></h2>
-    <p id="fText" class="lead" style="margin-bottom:6px"></p>
-    <div class="lesson"><b>What you learned</b><div id="fLesson"></div></div>
-    <p id="fCons" style="color:var(--mute)"></p>
-    <b>Everything you know</b><ul class="know" id="fKnow"></ul>
-    <div class="row"><button class="primary" id="retryBtn">Wake up in the dormitory</button></div>
+<div id="item" class="ov" hidden>
+  <div class="card itemwrap">
+    <div>
+      <span class="plate" id="itName"></span><span class="orn"></span>
+      <p id="itDesc"></p>
+      <p class="use" id="itUse"></p>
+      <p class="quote" id="itQuote"></p>
+      <div class="cta"><button class="mbtn" data-act="take">Take</button></div>
+    </div>
+    <div class="itemart" id="itArt"></div>
   </div>
 </div>
 
-<div id="win" class="ov" hidden>
-  <div class="card ticket">
-    <div class="kick" id="wKick">Escaped</div>
-    <h2 id="wTitle">The treeline</h2>
-    <p id="wText" class="lead"></p>
-    <b>Behind the game</b>
+<div id="pause" class="scr" hidden>
+  <div class="col">
+    <span class="plate">Pause</span><span class="orn"></span>
+    <div class="mlist">
+      <button class="mbtn" data-act="resume">Resume</button>
+      <button class="mbtn" data-act="journal">Journal</button>
+      <button class="mbtn" data-act="how">How to play</button>
+      <button class="mbtn" data-act="opts">Options</button>
+      <button class="mbtn" data-act="restart">Restart this game</button>
+      <button class="mbtn" data-act="menu">Main menu</button>
+    </div>
+  </div>
+  <div class="side" id="pauseSide"></div>
+</div>
+
+<div id="fail" class="scr" hidden>
+  <div class="col">
+    <span class="plate" id="fKick">Attempt failed</span><span class="orn"></span>
+    <div class="mlist">
+      <button class="mbtn" data-act="retry">Wake up in the dormitory</button>
+      <button class="mbtn" data-act="journal">Journal</button>
+      <button class="mbtn" data-act="menu">Main menu</button>
+    </div>
+  </div>
+  <div class="side" id="failSide"></div>
+</div>
+
+<div id="win" class="scr" hidden>
+  <div class="col">
+    <span class="plate" id="wKick">Escaped</span><span class="orn"></span>
+    <div class="mlist">
+      <button class="mbtn" data-act="again">Play again</button>
+      <button class="mbtn" data-act="menu">Main menu</button>
+    </div>
+  </div>
+  <div class="side">
+    <h3 class="big">The treeline</h3>
+    <p id="wText"></p>
+    <h4>Behind the game</h4>
     <ul class="facts">
       <li>Ukraine's foreign minister said in February 2026 that more than 1,700 Africans from 36 countries were fighting for Russia.</li>
       <li>Recruits describe adverts on WhatsApp and Telegram for driving, security or construction work, contracts written in Russian, and passports taken on arrival.</li>
       <li>Some men were brought home after their families and governments intervened. Many families are still searching for theirs.</li>
     </ul>
-    <p class="note">Read more: <a href="https://www.aljazeera.com/amp/news/2026/2/25/ukraine-claims-russia-enlisting-over-1700-african-mercenaries" target="_blank" rel="noopener">Al Jazeera</a> · <a href="https://africacenter.org/spotlight/russia-deceptive-war-recruitment-ensnares-africans/" target="_blank" rel="noopener">Africa Center for Strategic Studies</a> · <a href="https://www.fpri.org/article/2026/04/false-promises-russian-military-trafficking-in-africa/" target="_blank" rel="noopener">FPRI</a></p>
-    <div class="row"><button class="primary" id="againBtn">Play again</button></div>
-  </div>
-</div>
-
-<div id="pause" class="ov" hidden>
-  <div class="card howto">
-    <h2>Paused</h2>
-    <div class="lay" style="margin-top:12px"><span>Keyboard:</span><button data-lay="qwerty">QWERTY</button><button data-lay="azerty">AZERTY</button></div>
-    <div id="pauseBody"></div>
-    <b style="display:block;margin-top:16px">Everything you know</b><ul class="know" id="pKnow"></ul>
-    <div class="row"><button class="primary" id="resumeBtn">Resume</button><button id="quitBtn">Quit to menu</button></div>
+    <p class="muted">Read more: <a href="https://www.aljazeera.com/amp/news/2026/2/25/ukraine-claims-russia-enlisting-over-1700-african-mercenaries" target="_blank" rel="noopener">Al Jazeera</a> · <a href="https://africacenter.org/spotlight/russia-deceptive-war-recruitment-ensnares-africans/" target="_blank" rel="noopener">Africa Center for Strategic Studies</a> · <a href="https://www.fpri.org/article/2026/04/false-promises-russian-military-trafficking-in-africa/" target="_blank" rel="noopener">FPRI</a></p>
   </div>
 </div>
 
@@ -204,9 +287,9 @@ const DAY = 300;
 
 /* ---------- tuning ---------- */
 const DIFF = {
-  story:    { name:'Story', desc:'Slower cold and hunger, fewer drones, hints shown.', warm:.32, food:.17, gRange:11, gNight:7, gGain:.7, drones:1, droneGain:.32, inspect:160, stashFind:0, loseStash:false, mines:34, cut:2.5, repair:90, hints:true, wardrobe:.15, tower:30, gate:false, extra:false, food0:8, bullets:3 },
-  survivor: { name:'Survivor', desc:'The intended balance.', warm:.5, food:.26, gRange:14, gNight:9, gGain:1, drones:2, droneGain:.5, inspect:110, stashFind:0, loseStash:false, mines:60, cut:4, repair:60, hints:false, wardrobe:.3, tower:36, gate:true, extra:false, food0:6, bullets:2 },
-  conscript:{ name:'Conscript', desc:'Scarce supplies, frequent searches, no hints. Closest to the real odds.', warm:.75, food:.38, gRange:17, gNight:11, gGain:1.4, drones:3, droneGain:.7, inspect:75, stashFind:.35, loseStash:true, mines:85, cut:5, repair:35, hints:false, wardrobe:.5, tower:42, gate:true, extra:true, food0:4, bullets:2 }
+  story:    { name:'Story', desc:'Slower cold and hunger, fewer drones. Hints appear quickly when you are stuck.', hintAfter:35, purSpd:3.9, chasers:2, chaseSpd:4.6, shotDmg:7, pry:3, jam:90, warm:.32, food:.17, gRange:11, gNight:7, gGain:.7, drones:1, droneGain:.32, inspect:160, stashFind:0, loseStash:false, mines:34, cut:2.5, repair:90, hints:true, wardrobe:.15, tower:30, gate:false, extra:false, food0:8, bullets:3 },
+  survivor: { name:'Survivor', desc:'The intended balance. Hints appear only when you have been stuck for a long time.', hintAfter:110, purSpd:4.5, chasers:3, chaseSpd:5.3, shotDmg:10, pry:4.5, jam:60, warm:.5, food:.26, gRange:14, gNight:9, gGain:1, drones:2, droneGain:.5, inspect:110, stashFind:0, loseStash:false, mines:60, cut:4, repair:60, hints:false, wardrobe:.3, tower:36, gate:true, extra:false, food0:6, bullets:2 },
+  conscript:{ name:'Conscript', desc:'Scarce supplies, frequent searches, no hints at all. Closest to the real odds.', hintAfter:1e9, purSpd:5.1, chasers:4, chaseSpd:5.9, shotDmg:13, pry:6, jam:45, warm:.75, food:.38, gRange:17, gNight:11, gGain:1.4, drones:3, droneGain:.7, inspect:75, stashFind:.35, loseStash:true, mines:85, cut:5, repair:35, hints:false, wardrobe:.5, tower:42, gate:true, extra:true, food0:4, bullets:2 }
 };
 const CHARS = {
   kwame: { name:'Kwame Mensah', short:'Kwame', age:31, from:'Kumasi, Ghana', was:'Taxi driver, still paying off his car', promised:'Delivery driver in Russia, $2,000 a month',
@@ -230,29 +313,44 @@ const CHARS = {
 };
 const KNOW = {
   curfew:'At night, anyone outside the dormitory is a target for the guards.',
+  restricted:'The red ground is the guards’ ground: their house, the armory, the supply shed, the tower and the east fence. Being seen there is enough.',
+  eastonly:'North is the front. West and south are mined wall to wall. Only east of the fence, the old tank road leads out.',
+  armory:'The armory behind the guard house holds rifles, ammunition and a signal jammer. Cameras watch its front door and its back window.',
+  eavesdrop:'In the evening the guards drink tea and talk. Under the back window of their house you can hear every word.',
+  switch:'The grey box behind the crates in the supply shed is the breaker for the armory cameras. Flip it and both go dark until morning.',
+  cameras:'Cameras with red lights watch the guards’ buildings and the east fence. If one sees you where you should not be, guards come.',
+  jammer:'The jammer (G) blinds nearby drones and cameras while its battery lasts.',
   wardrobe:'The dormitory wardrobe hides contraband, but guards search it during some inspections. The woodpile and the truck are safer.',
   sleep:'Sleep in your bed at night to pass the dark hours and recover.',
-  cutters:'Wire cutters can open the east fence. It faces the forest.',
+  cutters:'The guard who patches the east fence hangs his wire cutters in the guard house at night, by his bunk.',
+  guardhouse:'At night the off-duty guards sleep in the guard house. Its north door can be forced; crouch inside or they wake. In daylight one of them sits at the table.',
+  seize:'Seen on the red ground, a guard chases you until he catches you, takes everything you carry, then searches your wardrobe.',
+  shed:'The supply shed holds tins of food. Its east door can be forced; the corner camera turns away, then back.',
   tower:'The tower light sweeps the east side in a slow arc.',
   tracks:'The mines were laid off the old tank tracks.',
+  cutspot:'Cut the wire straight east of the dormitory door, where the tank tracks begin.',
   shellgap:'Night shelling can break the east fence.',
-  drones:'Drones lose you under roofs and trees, and they are drawn to fire.',
+  drones:'Drones only come once you are on the run. Under trees they lose you, and a jammer blinds them.',
   stove:'The dormitory stove keeps you alive at night if you feed it wood.'
 };
 const REASONS = {
-  caught:{ t:'Caught by a guard', x:'A guard grabs your collar and drags you to the pit.', l:"Guards see in a cone in front of them (the pale fan on the ground). It is shorter at night, but after dark being outside the dormitory is a crime in itself. Crouch with C and keep buildings between you and them.", k:'curfew' },
+  caught:{ t:'Caught by a guard', x:'A guard grabs your collar and drags you to the pit.', l:"Guards see in a cone in front of them (the pale fan on the ground). Being seen on the red ground, near the fences, or outside after dark is enough. Crouch with C and keep buildings between you and them.", k:'curfew' },
   tower:{ t:'Spotted from the watchtower', x:'A burst from the tower kicks up the snow at your feet. You put your hands up.', l:'The tower sweeps the east side in a slow arc. Wait for the light to turn away, and use the supply shed as a blind.', k:'tower' },
   mine:{ t:'A mine', x:'The blast throws you into the snow. You survive. Two prisoners on a work detail carry you back.', l:'Lying there, you see it: the mines were laid off the old tank tracks. The tracks are the path.', k:'tracks' },
   drone:{ t:'Hit by a drone', x:'The buzzing stops, then the world turns white. You wake up in the dormitory, bandaged.', l:'Drones find movement and heat in the open. Under a roof or a tree they lose you. Crouch, stay away from fires at night, and shoot them down if you have a rifle.', k:'drones' },
   shell:{ t:'Caught in the shelling', x:'A shell lands too close. Other prisoners pull you out of the mud.', l:'When the whistle starts, move away from the red markers and get under a roof.', k:null },
   cold:{ t:'Collapsed from the cold', x:'You fall asleep in the snow and wake up in the dormitory, shaking.', l:'Find a coat, stay by a fire, and keep the dormitory stove fed with wood at night.', k:'stove' },
-  hunger:{ t:'Collapsed from hunger', x:'Your legs stop holding you. Someone shares half a ration with you.', l:'Eat bread with R when your food runs low. Food turns up in the kitchen tent every morning.', k:null },
+  shot:{ t:'Shot during the escape', x:'A bullet takes your legs from under you in the snow. They drag you back through the wire.', l:'Out in the field, keep moving, crouch and use the dead trees for cover. A rifle from the armory lets you fight back; the jammer keeps the drones off you.', k:null },
+  hunger:{ t:'Collapsed from hunger', x:'Your legs stop holding you. Someone shares half a ration with you.', l:'Eat bread with R when your food runs low. Food turns up in the refectory every morning.', k:null },
   wounds:{ t:'Too badly hurt to go on', x:'You collapse. Other prisoners carry you inside.', l:'Health returns slowly when you are warm and fed.', k:null }
 };
 
 /* ---------- state ---------- */
 const S = { state:'menu', char:'kwame', diff:'survivor', layout:/^fr|^be/i.test(navigator.language || '') ? 'azerty' : 'qwerty' };
-try { if (navigator.keyboard && navigator.keyboard.getLayoutMap) navigator.keyboard.getLayoutMap().then(m => { const k = m.get('KeyW'); if (k){ S.layout = k.toLowerCase() === 'z' ? 'azerty' : 'qwerty'; refreshLayout(); } }).catch(() => {}); } catch (e) {}
+S.opt = { sens:1, vol:.7, labels:true };
+try { const sv = JSON.parse(localStorage.getItem('owt-options') || '{}'); Object.assign(S.opt, sv); if (sv.layout){ S.layout = sv.layout; S.layoutSaved = true; } } catch (e) {}
+function saveOpt(){ try { localStorage.setItem('owt-options', JSON.stringify(Object.assign({}, S.opt, { layout:S.layout }))); } catch (e) {} }
+try { if (navigator.keyboard && navigator.keyboard.getLayoutMap) navigator.keyboard.getLayoutMap().then(m => { const k = m.get('KeyW'); if (k && !S.layoutSaved){ S.layout = k.toLowerCase() === 'z' ? 'azerty' : 'qwerty'; refreshLayout(); } }).catch(() => {}); } catch (e) {}
 const LAYOUT = { qwerty:{ KeyW:'W', KeyA:'A', KeyS:'S', KeyD:'D' }, azerty:{ KeyW:'Z', KeyA:'Q', KeyS:'S', KeyD:'D' } };
 const K = code => LAYOUT[S.layout][code] || code.replace('Key', '');
 const kb = t => `<kbd>${t}</kbd>`;
@@ -376,8 +474,47 @@ const MYBED = { x:-20, z:-7.2 };
 box(1.3, .075, 1.0, 0x8a3b2e, MYBED.x + .3, .64, MYBED.z);
 const WARD = { x:-16.3, z:-.75 };
 { box(1.6, 2.3, .9, 0x5b4632, WARD.x, 1.15, WARD.z); box(.03, 2.1, .02, 0x2e241a, WARD.x, 1.15, WARD.z - .46); box(.08, .25, .05, 0xb59a5a, WARD.x - .15, 1.2, WARD.z - .47); box(.08, .25, .05, 0xb59a5a, WARD.x + .15, 1.2, WARD.z - .47); box(1.7, .1, 1, 0x4a3828, WARD.x, 2.33, WARD.z); wall(WARD.x - .8, WARD.x + .8, WARD.z - .45, WARD.z + .45, 2.4); }
-shed(22, -12, 8, 6, 0x6d6a5c); shed(20, 28, 8, 6, 0x5d6658, 0x3b4a3c);
-{ // kitchen tent
+// enterable buildings with a lockable door that can be forced
+const BREAK = [];
+function hut(o){
+  const { cx, cz, w, d, c, roofC, side, name } = o, x0 = cx - w / 2, x1 = cx + w / 2, z0 = cz - d / 2, z1 = cz + d / 2, t = .3, h = 3.2, dw = .7;
+  const SD = { n:{ fixed:z0, along:'x', c0:x0, c1:x1, mid:cx, out:-1 }, s:{ fixed:z1, along:'x', c0:x0, c1:x1, mid:cx, out:1 }, w:{ fixed:x0, along:'z', c0:z0, c1:z1, mid:cz, out:-1 }, e:{ fixed:x1, along:'z', c0:z0, c1:z1, mid:cz, out:1 } };
+  let door = null;
+  for (const k of ['n', 's', 'w', 'e']){
+    const q = SD[k];
+    const seg = (a, b) => { if (b - a < .05) return; const m = (a + b) / 2, l = b - a;
+      if (q.along === 'x'){ box(l, h, t, c, m, h / 2, q.fixed); wall(a, b, q.fixed - t / 2, q.fixed + t / 2, h); }
+      else { box(t, h, l, c, q.fixed, h / 2, m); wall(q.fixed - t / 2, q.fixed + t / 2, a, b, h); } };
+    if (k !== side){ seg(q.c0, q.c1); continue; }
+    seg(q.c0, q.mid - dw); seg(q.mid + dw, q.c1);
+    if (q.along === 'x') box(dw * 2, .6, t, c, q.mid, h - .3, q.fixed); else box(t, .6, dw * 2, c, q.fixed, h - .3, q.mid);
+    const vis = q.along === 'x' ? box(dw * 2, h - .6, .14, 0x3b2f24, q.mid, (h - .6) / 2, q.fixed) : box(.14, h - .6, dw * 2, 0x3b2f24, q.fixed, (h - .6) / 2, q.mid);
+    const dwall = q.along === 'x' ? { x0:q.mid - dw, x1:q.mid + dw, z0:q.fixed - t / 2, z1:q.fixed + t / 2, h } : { x0:q.fixed - t / 2, x1:q.fixed + t / 2, z0:q.mid - dw, z1:q.mid + dw, h };
+    walls.push(dwall);
+    door = { wall:dwall, vis, x:q.along === 'x' ? q.mid : q.fixed + q.out * .9, z:q.along === 'x' ? q.fixed + q.out * .9 : q.mid };
+  }
+  const roof = new THREE.Group(); scene.add(roof);
+  box(w + .8, .35, d + .8, roofC, cx, h + .17, cz, roof); box(w + .6, .15, d + .6, SNOW, cx, h + .4, cz, roof);
+  interiors.push({ x0:x0 + .15, x1:x1 - .15, z0:z0 + .15, z1:z1 - .15, roof, name });
+  occluders.push({ x0, x1, z0, z1 });
+  return door;
+}
+BREAK.push(Object.assign(hut({ cx:22, cz:-12, w:8, d:6, c:0x6d6a5c, roofC:ROOF, side:'e', name:'shed' }), { id:'shed', name:'the supply shed door', open:false, learn:'shed' }));
+BREAK.push(Object.assign(hut({ cx:20, cz:28, w:8, d:6, c:0x5d6658, roofC:0x3b4a3c, side:'n', name:'guard' }), { id:'guard', name:'the guard house door', open:false, learn:'guardhouse' }));
+// supply shed inside: crates and wire
+box(1, 1.1, 4.4, 0x6b5a44, 18.8, .55, -12); wall(18.3, 19.3, -14.2, -9.8, 1.2);
+[[23.4, -10], [24.6, -10]].forEach(([x, z]) => { const r = new THREE.Mesh(new THREE.CylinderGeometry(.45, .45, .6, 12), mat(0x8b9196)); r.rotation.x = Math.PI / 2; r.position.set(x, .45, z); scene.add(r); });
+wall(22.9, 25.1, -10.4, -9.6, 1);
+const SWITCH = { x:18.2, z:-14.6 };
+box(.14, .55, .42, 0x8b8f92, SWITCH.x, 1.45, SWITCH.z);
+const breakerLever = box(.08, .22, .07, 0xc8383d, SWITCH.x + .1, 1.5, SWITCH.z);
+const LISTEN = { x:20, z:32.2 };
+{ const pane = new THREE.Mesh(new THREE.PlaneGeometry(1.2, .8), new THREE.MeshBasicMaterial({ color:0xf2c46a })); pane.position.set(20, 1.8, 31.17); scene.add(pane); box(1.3, .08, .2, 0x3b2f24, 20, 1.36, 31.25); }
+// guard house inside: bunks, table, locker
+bed(17.6, 30.2, 0x4c5a3a); bed(22.4, 30.2, 0x4c5a3a);
+box(1.2, .8, .8, 0x5f4e3c, 22.6, .4, 26.6); wall(22, 23.2, 26.2, 27, .9);
+box(.6, 2, .6, 0x4a4f45, 16.6, 1, 26.2); wall(16.3, 16.9, 25.9, 26.5, 2);
+{ // refectory
   const cx = -4, cz = -20; [[-4,-3],[4,-3],[-4,3],[4,3]].forEach(([a,b]) => { box(.2, 2.6, .2, 0x3b3328, cx + a, 1.3, cz + b); wall(cx + a - .1, cx + a + .1, cz + b - .1, cz + b + .1); });
   const r = box(8.8, .15, 6.8, 0x6e7660, cx, 2.7, cz); r.rotation.z = .05; box(8.6, .08, 6.6, SNOW, cx, 2.8, cz).rotation.z = .05;
   box(3, .9, 1.2, 0x5f4e3c, cx, .45, cz); wall(cx - 1.5, cx + 1.5, cz - .6, cz + .6, 1);
@@ -428,11 +565,74 @@ for (let z = -F; z < F; z += 2){
   eastSegs.push({ z0:z, z1:z + 2, g });
 }
 function signTex(){ const c = document.createElement('canvas'); c.width = 128; c.height = 96; const x = c.getContext('2d'); x.fillStyle = '#f0e9d8'; x.fillRect(0, 0, 128, 96); x.fillStyle = '#c0251b'; x.font = 'bold 34px sans-serif'; x.textAlign = 'center'; x.fillText('МИНЫ', 64, 44); x.font = 'bold 22px sans-serif'; x.fillText('MINES', 64, 78); return new THREE.CanvasTexture(c); }
+{ const tex2 = signTex(); [[-20, -F - .1, 0], [12, -F - .1, 0], [-F - .1, -18, Math.PI / 2], [-F - .1, 14, Math.PI / 2], [-24, F + .1, Math.PI], [22, F + .1, Math.PI]].forEach(([x, z, r]) => { const s = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .8), new THREE.MeshLambertMaterial({ map:tex2, side:THREE.DoubleSide })); s.position.set(x, 1.6, z); s.rotation.y = r; scene.add(s); }); }
 { const tex = signTex(); [-26, 4, 30].forEach(z => { const s = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .8), new THREE.MeshLambertMaterial({ map:tex })); s.position.set(F + .1, 1.6, z); s.rotation.y = Math.PI / 2; scene.add(s); }); }
+
+/* ---------- armory ---------- */
+const ARM = { cx:30, cz:22, w:7, d:6, open:false };
+{
+  const { cx, cz, w, d } = ARM, x0 = cx - w / 2, x1 = cx + w / 2, z0 = cz - d / 2, z1 = cz + d / 2, t = .3, h = 3, C = 0x5a5e52;
+  box(w, h, t, C, cx, h / 2, z0); wall(x0, x1, z0 - t / 2, z0 + t / 2);
+  box(w, h, t, C, cx, h / 2, z1); wall(x0, x1, z1 - t / 2, z1 + t / 2);
+  const dwA = .7, segA = d / 2 - dwA;
+  box(t, h, segA, C, x0, h / 2, z0 + segA / 2); wall(x0 - t / 2, x0 + t / 2, z0, z0 + segA);
+  box(t, h, segA, C, x0, h / 2, z1 - segA / 2); wall(x0 - t / 2, x0 + t / 2, z1 - segA, z1);
+  box(t, .6, dwA * 2, C, x0, h - .3, cz);
+  ARM.door = new THREE.Group(); scene.add(ARM.door);
+  box(.12, 2.4, 1.4, 0x3b2f24, x0, 1.2, cz, ARM.door); box(.1, .25, .2, 0xb8b2a2, x0 - .1, 1.1, cz - .45, ARM.door);
+  ARM.doorWall = { x0:x0 - t / 2, x1:x0 + t / 2, z0:cz - dwA, z1:cz + dwA, h:3 }; walls.push(ARM.doorWall);
+  const win = .7, seg = d / 2 - win;
+  box(t, h, seg, C, x1, h / 2, z0 + seg / 2); wall(x1 - t / 2, x1 + t / 2, z0, z0 + seg);
+  box(t, h, seg, C, x1, h / 2, z1 - seg / 2); wall(x1 - t / 2, x1 + t / 2, z1 - seg, z1);
+  box(t, .35, win * 2, C, x1, .17, cz); box(t, .7, win * 2, C, x1, h - .35, cz);
+  ARM.boards = new THREE.Group(); scene.add(ARM.boards);
+  [-.5, 0, .5].forEach(o => box(.06, .22, 1.6, 0x6b5440, x1 + .2, 1.3 + o, cz, ARM.boards));
+  ARM.winWall = { x0:x1 - t / 2, x1:x1 + t / 2, z0:cz - win, z1:cz + win, h:3 }; walls.push(ARM.winWall);
+  const roof = new THREE.Group(); scene.add(roof);
+  box(w + 1, .35, d + 1, 0x3b4a3c, cx, h + .17, cz, roof); box(w + .8, .15, d + .8, SNOW, cx, h + .42, cz, roof);
+  interiors.push({ x0:x0 + .15, x1:x1 - .15, z0:z0 + .15, z1:z1 - .15, roof, name:'armory' });
+  occluders.push({ x0, x1, z0, z1 });
+  box(w - 1, 1.6, .5, 0x4d3b2b, cx, .8, z0 + .45); wall(x0, x1, z0, z0 + .8, 1.6);
+  [-2, -1, 0, 1, 2].forEach(o => { const r = box(.08, 1.1, .1, 0x1e1f21, cx + o * .9, 1.15, z0 + .78); r.rotation.x = .15; });
+  box(1.2, .8, .8, 0x4b5a33, x0 + 1.2, .4, z1 - .7); wall(x0 + .6, x0 + 1.8, z1 - 1.1, z1 - .3, .8);
+}
+BREAK.push({ id:'armoryDoor', name:'the armory door', x:ARM.cx - ARM.w / 2 - .9, z:ARM.cz, wall:ARM.doorWall, vis:ARM.door, open:false, learn:'armory' });
+BREAK.push({ id:'armory', name:'the armory window', x:ARM.cx + ARM.w / 2 + .8, z:ARM.cz, wall:ARM.winWall, vis:ARM.boards, open:false, learn:'armory' });
+function setOpen(b, open){
+  b.open = open; b.vis.visible = !open; if (b.id === 'armory') ARM.open = open;
+  const i = walls.indexOf(b.wall);
+  if (open && i >= 0) walls.splice(i, 1);
+  if (!open && i < 0) walls.push(b.wall);
+}
+function openArmory(open){ setOpen(BREAK.find(b => b.id === 'armory'), open); }
+/* ---------- restricted ground ---------- */
+const RZ = [
+  { n:'the guard house', x0:11, x1:27, z0:20.5, z1:36 },
+  { n:'the armory', x0:24, x1:37, z0:15.5, z1:28 },
+  { n:'the supply shed', x0:14.5, x1:30, z0:-20, z1:-4.5 },
+  { n:'the watchtower', x0:30, x1:40, z0:-40, z1:-28 },
+  { n:'the east fence', x0:33, x1:40, z0:-40, z1:40 },
+  { n:'the gate', x0:-8, x1:8, z0:32, z1:40, draw:true },
+  { n:'the east side of the camp', x0:10, x1:40, z0:-40, z1:40, draw:true }
+];
+const restricted = () => RZ.find(r => inRect(r, P.x, P.z));
+RZ.filter(r => r.draw).forEach(r => { const m = new THREE.Mesh(new THREE.PlaneGeometry(r.x1 - r.x0, r.z1 - r.z0), new THREE.MeshBasicMaterial({ color:0xb3262c, transparent:true, opacity:.14, depthWrite:false })); m.rotation.x = -Math.PI / 2; m.position.set((r.x0 + r.x1) / 2, .045, (r.z0 + r.z1) / 2); scene.add(m); });
+/* ---------- stove fuel bar ---------- */
+const stoveBar = new THREE.Group(); stoveBar.position.set(stove.x, 1.5, stove.z); scene.add(stoveBar);
+const sbBg = new THREE.Mesh(new THREE.PlaneGeometry(1.04, .14), new THREE.MeshBasicMaterial({ color:0x0b0b0b, transparent:true, opacity:.8, depthWrite:false }));
+const sbFill = new THREE.Mesh(new THREE.PlaneGeometry(1, .09), new THREE.MeshBasicMaterial({ color:0xf08a3c }));
+sbFill.position.z = .002; stoveBar.add(sbBg, sbFill);
+function updateStoveBar(){
+  const k = clamp(stove.fuel / 220, 0, 1);
+  sbFill.scale.x = Math.max(.001, k); sbFill.position.x = -(1 - k) / 2; sbFill.visible = k > 0;
+  sbFill.material.color.setHex(k < .15 ? 0xd8383d : 0xf08a3c);
+  stoveBar.quaternion.copy(camera.quaternion);
+  stoveBar.visible = S.state !== 'menu' && camera.position.distanceTo(stoveBar.position) < 14;
+}
 
 /* ---------- name labels ---------- */
 const labels = [];
-function label(text, x, y, z, size = 1.5, sub){
+function label(text, x, y, z, size = 1.5, sub, far){
   const c = document.createElement('canvas'), g = c.getContext('2d'), fs = 44, ss = 28;
   g.font = `700 ${fs}px Barlow, "Segoe UI", Arial, sans-serif`; let w = g.measureText(text).width;
   if (sub){ g.font = `400 ${ss}px Barlow, "Segoe UI", Arial, sans-serif`; w = Math.max(w, g.measureText(sub).width); }
@@ -443,26 +643,28 @@ function label(text, x, y, z, size = 1.5, sub){
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:tex, transparent:true, depthWrite:false, fog:false }));
   sp.scale.set(size * c.width / c.height, size, 1); sp.position.set(x, y, z); sp.renderOrder = 5; scene.add(sp);
-  labels.push({ sp, far:size > 1 ? 75 : 16 }); return sp;
+  labels.push({ sp, far:far || (size > 1 ? 75 : 16) }); return sp;
 }
 label('Dormitory', -22, 5.6, -4, 1.9, 'your bed · stove · wardrobe');
-label('Barracks B', -22, 5.6, 14, 1.7, 'other prisoners');
-label('Kitchen tent', -4, 4.9, -20, 1.7, 'food appears here each morning');
-label('Supply shed', 22, 5.6, -12, 1.6);
-label('Guard house', 20, 5.6, 28, 1.6);
-label('Watchtower', TOWER.x, 12, TOWER.z, 1.8, 'sweeps the east side');
+label('Barracks B', -22, 5.6, 14, 1.7, 'other prisoners · empty beds');
+label('Refectory', -4, 4.9, -20, 1.7, 'bread, every morning');
+label('Supply shed', 22, 5.6, -12, 1.6, 'restricted · supplies');
+label('Guard house', 20, 5.6, 28, 1.7, 'restricted · the guards live here');
+label('Grey box', SWITCH.x + .25, 2.05, SWITCH.z, .45, 'a switch', 6);
+label('Armory', 30, 5.4, 22, 1.7, 'restricted · weapons · cameras');
+label('Watchtower', TOWER.x, 12, TOWER.z, 1.8, 'restricted · sweeps the east side');
 label('Main gate', 0, 4.3, 40.6, 1.5, 'always guarded');
 label('Trench line', 0, 2.6, -34.5, 1.4, 'where prisoners are sent');
 label('Wrecked truck', 8, 4.2, -30, 1.4, 'hiding spot');
-label('Woodpile', -31, 3.2, -26, 1.4, 'hiding spot');
+label('Woodpile', -31, 3.2, -26, 1.4, 'firewood · hiding spot');
 label('Fire barrel', -8, 2.6, 2, 1, 'warm up here');
 label('Fire barrel', 13, 2.6, 10, 1, 'warm up here');
-label('East fence', F + 1, 3.8, 0, 1.6, 'the forest is beyond');
+label('East fence', F + 1, 3.8, 0, 1.6, 'restricted · the forest is beyond');
 label('Minefield', 58, 3.2, 34, 1.8, 'keep to the old tank tracks?');
 label('Forest', 82, 8, -6, 2.2, 'the way out');
 label('Your bed', MYBED.x, 1.15, MYBED.z, .5, 'E to sleep at night');
 label('Wardrobe', WARD.x, 2.85, WARD.z, .5, 'E to hide / take');
-label('Stove', stove.x, 1.6, stove.z, .5, 'E to add wood');
+label('Stove', stove.x, 1.95, stove.z, .5, 'E to add wood');
 
 /* ---------- characters ---------- */
 function makeChar(o){
@@ -499,10 +701,19 @@ function buildPlayer(){ if (player) scene.remove(player.g); player = makeChar(CH
 const allyKey = () => S.char === 'kwame' ? 'brian' : 'kwame';
 let ally = null;
 
-/* ---------- NPC prisoners ---------- */
-const npcLooks = [{ skin:0x6b4a32, top:0x5a5f52, legs:0x3a3a3a, hat:'cap', hatColor:0x7a3b2e }, { skin:0x3e2618, top:0x50604e, legs:0x2b2f33 }, { skin:0x7a5238, top:0x606a5c, legs:0x353535, hat:'cap', hatColor:0x2c3b52 }, { skin:0x4f3020, top:0x4b5848, legs:0x303438, hat:'hood', hatColor:0x5b3f2a }];
-const npcSpots = [[-10,-6],[4,-4],[-4,-17],[-2,-23],[-10,14],[6,16],[-12,26],[-6,4],[12,6]];
-const npcs = npcLooks.map(l => { const c = makeChar(l); scene.add(c.g); return { c, x:0, z:0, tx:0, tz:0, wait:0 }; });
+/* ---------- inmates ---------- */
+const INMATES = [
+  { id:'joseph', name:'Joseph', from:'Douala, Cameroon', look:{ skin:0x6b4a32, top:0x5a5f52, legs:0x3a3a3a, hat:'cap', hatColor:0x7a3b2e }, day:[-6.2,-16.2], night:[-26,13], note:'Hands out the bread at the refectory. He was promised a bakery job.' },
+  { id:'tunde', name:'Tunde', from:'Lagos, Nigeria', look:{ skin:0x3e2618, top:0x50604e, legs:0x2b2f33 }, day:[3.6,-30.6], night:[-23,15.2], note:'Digs trenches on the work detail by the wrecked truck. He was promised security work.' },
+  { id:'tendai', name:'Tendai', from:'Harare, Zimbabwe', look:{ skin:0x7a5238, top:0x606a5c, legs:0x353535, hat:'cap', hatColor:0x2c3b52 }, day:[-13.4,10.6], night:[-20,12.8], note:'A teacher, before. Stays near barracks B and watches the sky.' },
+  { id:'ahmed', name:'Ahmed', from:'Alexandria, Egypt', look:{ skin:0x8a5e3f, top:0x55604f, legs:0x2f3236, hat:'cap', hatColor:0x3a3a3a }, day:[1.6,6.4], night:[-24.6,12.3], note:'A student, before. They told him the contract was for a university. Hangs around the yard.' },
+  { id:'patrick', name:'Patrick', from:'Kampala, Uganda', look:{ skin:0x3a2416, top:0x5e5a48, legs:0x34383d, hat:'hood', hatColor:0x6a5a3a }, day:[8.6,19.2], night:[-21.4,15.9], note:'A mechanic. Keeps the guards’ generator running, so he knows their house. South end of the yard.' },
+  { id:'mamadou', name:'Mamadou', from:'Dakar, Senegal', look:{ skin:0x2f1d12, top:0x4f5a4a, legs:0x2c3034, hat:'cap', hatColor:0x6b2e2a }, day:[-27.4,-21], night:[-18.8,12.2], note:'A fisherman. Chops wood by the woodpile.' },
+  { id:'sipho', name:'Sipho', from:'Durban, South Africa', look:{ skin:0x4f3020, top:0x4b5848, legs:0x303438, hat:'hood', hatColor:0x5b3f2a }, day:[-9.8,3.9], night:[-17.6,14.6], note:'Here the longest. Keeps to himself by the fire barrel near the dormitory.' }
+];
+const DOOR_B = [-13.4, 14];
+INMATES.forEach(m => { m.c = makeChar(m.look); scene.add(m.c.g); m.said = new Set(); m.x = m.tx = m.day[0]; m.z = m.tz = m.day[1]; m.wait = 3; m.tag = label(m.name, m.x, 2.35, m.z, .5, m.from.split(', ')[1], 9); });
+const CUT_RIDDLE = { 6:'where the guards look out but never look down', 2:'behind the place where they lock up the supplies', 7:'where we stack what keeps us warm' };
 
 /* ---------- guards ---------- */
 const guardLook = { skin:0xd9b49a, top:0x4c5a3a, legs:0x3d4733, hat:'ushanka', hatColor:0x5a4a3a, rifle:true };
@@ -516,10 +727,27 @@ function makeGuard(path, opts = {}){
 }
 function buildGuards(){
   guards.forEach(g => { scene.remove(g.c.g); scene.remove(g.cone); });
-  guards = [ makeGuard([[-12,-12],[-12,22],[5,22],[5,-12]]), makeGuard([[34,-28],[34,20],[12,20],[12,-26]]) ];
+  guards = [ makeGuard([[-12,-12],[-12,22],[5,22],[5,-12]]), makeGuard([[30,-26],[30,14],[12,14],[12,-26]]), makeGuard([[36.6,-30],[36.6,34]]) ];
   if (D.gate) guards.push(makeGuard([[0,36]], { still:true, a:-Math.PI / 2 }));
   if (D.extra) guards.push(makeGuard([[-35,34],[-35,-34],[-10,-32],[-35,-34]]));
 }
+/* ---------- security cameras ---------- */
+const camGeo = new THREE.CircleGeometry(1, 18, -.32, .64).rotateX(-Math.PI / 2);
+const CAMS = [
+  { x:26.1, y:3.1, z:22, a0:.8 * Math.PI, a1:1.2 * Math.PI, r:10, circuit:true },
+  { x:33.9, y:3.1, z:22, a0:-.2 * Math.PI, a1:.2 * Math.PI, r:9, circuit:true },
+  { x:15.8, y:3.4, z:24.8, a0:.75 * Math.PI, a1:1.45 * Math.PI, r:13 },
+  { x:26.3, y:3.5, z:-15.3, a0:-.45 * Math.PI, a1:.15 * Math.PI, r:14 },
+  { x:38.6, y:4.2, z:8, a0:.55 * Math.PI, a1:1.45 * Math.PI, r:16, pole:true }
+];
+CAMS.forEach((c, i) => {
+  const g = new THREE.Group(); g.position.set(c.x, c.y, c.z); scene.add(g);
+  box(.5, .28, .28, 0x2b2d30, 0, 0, 0, g); box(.08, .18, .18, 0x111111, .28, 0, 0, g);
+  c.led = new THREE.Mesh(new THREE.SphereGeometry(.05, 6, 6), new THREE.MeshBasicMaterial({ color:0xff2020 })); c.led.position.set(.2, .17, 0); g.add(c.led);
+  c.head = g; c.t = i * 3; c.det = 0; c.cd = 0;
+  if (c.pole){ box(.14, c.y, .14, 0x3a3b3c, c.x, c.y / 2, c.z); wall(c.x - .2, c.x + .2, c.z - .2, c.z + .2, 4.5); }
+  c.cone = new THREE.Mesh(camGeo, new THREE.MeshBasicMaterial({ color:0x7fc8ff, transparent:true, opacity:.18, depthWrite:false })); c.cone.position.set(c.x, .075, c.z); scene.add(c.cone);
+});
 const tower = { a:0, t:0, det:0 };
 const towerGuard = makeChar(guardLook); towerGuard.g.position.set(TOWER.x, 7.15, TOWER.z); scene.add(towerGuard.g);
 const towerCone = new THREE.Mesh(new THREE.CircleGeometry(1, 20, -.26, .52).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color:0xf0d060, transparent:true, opacity:.24, depthWrite:false })); towerCone.position.set(TOWER.x, .07, TOWER.z); scene.add(towerCone);
@@ -538,33 +766,39 @@ function makeDrone(){
   return { g, ring, rotors, blink, x:0, y:12, z:0, tx:0, tz:0, state:'off', det:0, t:0, dx:0, dz:0 };
 }
 for (let i = 0; i < 4; i++) drones.push(makeDrone());
-function droneWaypoint(d){ if (Math.random() < .5){ d.tx = rand(42, 75); d.tz = rand(-45, 45); } else { d.tx = rand(-36, 36); d.tz = rand(-36, 36); } }
-function spawnDrone(d){ d.state = 'patrol'; d.x = rand(-40, 80); d.z = Math.random() < .5 ? -70 : 70; d.y = 12; d.det = 0; droneWaypoint(d); d.g.visible = d.ring.visible = true; }
+function droneWaypoint(d){ d.tx = clamp(P.x + rand(-18, 18), 42, 96); d.tz = clamp(P.z + rand(-18, 18), -55, 55); }
+function spawnDrone(d){ d.state = 'patrol'; d.x = rand(70, 110); d.z = rand(-60, 60); d.y = 12; d.det = 0; droneWaypoint(d); d.g.visible = d.ring.visible = true; }
 
 /* ---------- items, stashes, mines ---------- */
 const SPOTS = [
-  [-4,-20,'the kitchen tent'],[-6.5,-18.2,'the kitchen tent'],[27.6,-12,'behind the supply shed'],[22,-16,'behind the supply shed'],[13.2,-29,'the wrecked truck'],
-  [25.4,28,'behind the guard house'],[34.6,-33.6,'the foot of the watchtower'],[-33.4,-23,'the woodpile'],[-24,13,'barracks B'],[-18.5,15,'barracks B'],
-  [-36.5,6,'the west fence'],[15.5,8,'the fire barrel in the yard'],[-12,31,'the south yard'],[30,0,'the east yard'],[2,-32,'the trench line'],[-24.5,-3.2,'the dormitory']
+  [-4.8,-21.3,'the refectory'],[-3.1,-18.8,'the refectory'],[-6.6,-18.4,'the refectory'],
+  [-33.4,-23.2,'the woodpile'],[-28.6,-26.2,'the woodpile'],[-31,-28.1,'the woodpile'],
+  [-22.6,15.6,'barracks B'],
+  [28.6,20.4,'the armory'],[30.4,20.4,'the armory'],[31.4,23.2,'the armory'],
+  [19.3,29.2,'the guard house'],[17.4,26.7,'the guard house'],
+  [19.9,-13.6,'the supply shed'],[20.6,-10.7,'the supply shed'],[24,-13.6,'the supply shed']
 ];
-const RIFLE_SPOTS = [4, 5, 6], CUTTER_SPOTS = [6, 2, 7];
+const ITEM_SPOTS = { food:[0, 1, 2], wood:[3, 4, 5], coat:[6], rifle:[7], bullets:[8, 9], jammer:[9, 11], cutters:[10] };
+const CUT_CLUE = { 10:'in the snow by the east fence, past the guards’ house, where he was patching the wire', 11:'at the foot of the watchtower. Right under their noses', 12:'behind the supply shed, next to the rolls of new wire' };
 const ITEM = {
   food:{ n:'Bread', c:0xc9a36a, s:[.4,.25,.3], use:() => `Press ${kb('R')} to eat it. Restores food and a little health.` },
   wood:{ n:'Firewood', c:0x6b5440, s:[.9,.25,.3], use:() => `Take it to the stove in the dormitory and press ${kb('E')}. The stove keeps the dormitory warm at night.` },
   bullets:{ n:'Bullets', c:0x4b5a33, s:[.35,.22,.25], contra:1, use:() => `Ammunition for the rifle. Contraband: hide it before inspections.` },
-  rifle:{ n:'Rifle', c:0x202224, s:[1.2,.12,.18], contra:1, use:() => `Hold ${kb('Right mouse')} to aim, ${kb('Left click')} or ${kb('F')} to shoot drones. Guards notice it if you carry it.` },
-  cutters:{ n:'Wire cutters', c:0xb33a2e, s:[.45,.08,.15], contra:1, use:() => `Walk up to the east fence and hold ${kb('E')} to cut through. Contraband: hide them before inspections.` },
+  rifle:{ n:'Rifle', c:0x202224, s:[1.2,.12,.18], contra:1, use:() => `Hold ${kb('Right mouse')} to aim, ${kb('Left click')} or ${kb('F')} to shoot. Out in the field it can stop the guards who come after you, and the drones. Inside the camp, carrying it openly gets you caught.` },
+  jammer:{ n:'Signal jammer', c:0x3d4a3a, s:[.4,.3,.3], contra:1, use:() => `Press ${kb('G')} to switch it on or off. While it runs, drones and cameras nearby go blind. The battery lasts about a minute.` },
+  cutters:{ n:'Wire cutters', c:0x5a2a24, s:[.36,.06,.12], contra:1, use:() => `Walk up to the east fence and hold ${kb('E')} to cut through. Contraband: hide them before inspections.` },
   coat:{ n:'Padded coat', c:0x39452f, s:[.7,.2,.5], use:() => `Worn automatically. You lose warmth much more slowly.` }
 };
 let items = [];
 const glowGeo = new THREE.RingGeometry(.45, .6, 24).rotateX(-Math.PI / 2);
 function spawnItem(type, si){
-  if (si == null){ const used = new Set(items.map(i => i.si)); const free = SPOTS.map((_, i) => i).filter(i => !used.has(i)); si = free.length ? pick(free) : Math.floor(Math.random() * SPOTS.length); }
+  if (si == null){ const opts = ITEM_SPOTS[type], used = new Set(items.map(i => i.si)), free = opts.filter(i => !used.has(i)); si = pick(free.length ? free : opts); }
   const [x, z] = SPOTS[si], d = ITEM[type];
   const g = new THREE.Group(); g.position.set(x + rand(-.3, .3), 0, z + rand(-.3, .3)); scene.add(g);
   const m = box(d.s[0], d.s[1], d.s[2], d.c, 0, .3, 0, g); m.rotation.y = rand(0, 3);
   const glow = new THREE.Mesh(glowGeo, new THREE.MeshBasicMaterial({ color:d.contra ? 0xff8a6a : 0xfff1b0, transparent:true, opacity:.5, depthWrite:false })); glow.position.y = .05; g.add(glow);
-  items.push({ type, si, g, m, x:g.position.x, z:g.position.z });
+  if (type === 'cutters'){ m.position.y = .05; glow.visible = !!S.tk.cutClue; glow.material.opacity = .28; }
+  items.push({ type, si, g, m, glow, x:g.position.x, z:g.position.z });
 }
 const stashes = [
   { name:'the wardrobe', x:WARD.x, z:WARD.z - 1.1, items:[], ward:true },
@@ -584,6 +818,7 @@ function placeMines(){
 function addFlag(m){ if (m.flagged) return; m.flagged = true; const g = new THREE.Group(); g.position.set(m.x, 0, m.z); box(.05, 1.2, .05, 0x333333, 0, .6, 0, g); box(.4, .25, .02, 0xd32f2f, .2, 1.05, 0, g); scene.add(g); flags.push(g); }
 
 /* ---------- effects ---------- */
+const jamRing = new THREE.Mesh(new THREE.RingGeometry(21.4, 22, 72).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color:0x7fc8ff, transparent:true, opacity:.2, depthWrite:false })); jamRing.visible = false; scene.add(jamRing);
 const fx = [];
 const sphereGeo = new THREE.SphereGeometry(1, 12, 8);
 function explode(x, y, z, r, kind, dmg){
@@ -624,13 +859,13 @@ const snow = new THREE.Points(snowG, new THREE.PointsMaterial({ color:0xffffff, 
 const horizonLight = new THREE.PointLight(0xff9a50, 0, 200, 1.4); horizonLight.position.set(0, 25, -140); scene.add(horizonLight);
 
 /* ---------- audio ---------- */
-const sfx = { boom(){}, shot(){}, whistle(){}, drone(){}, wind(){} };
+const sfx = { boom(){}, shot(){}, whistle(){}, drone(){}, wind(){}, vol(){}, siren(){} };
 let AC = null;
 function initAudio(){
   if (AC) return;
   try {
     AC = new (window.AudioContext || window.webkitAudioContext)();
-    const master = AC.createGain(); master.gain.value = .55; master.connect(AC.destination);
+    const master = AC.createGain(); master.gain.value = .55 * S.opt.vol; master.connect(AC.destination); sfx.vol = v => { master.gain.value = .55 * v; };
     const nb = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate), ch = nb.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
     const noise = (dur, type, freq, vol, decay) => { const s = AC.createBufferSource(); s.buffer = nb; const f = AC.createBiquadFilter(); f.type = type; f.frequency.value = freq; const g = AC.createGain(); const t = AC.currentTime; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + decay); s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + dur); };
     const wind = AC.createBufferSource(); wind.buffer = nb; wind.loop = true; const wf = AC.createBiquadFilter(); wf.type = 'lowpass'; wf.frequency.value = 380; const wg = AC.createGain(); wg.gain.value = .06; wind.connect(wf).connect(wg).connect(master); wind.start();
@@ -640,6 +875,8 @@ function initAudio(){
     sfx.whistle = () => { const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.frequency.setValueAtTime(1500, t); o.frequency.exponentialRampToValueAtTime(420, t + 1.4); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.07, t + .3); g.gain.exponentialRampToValueAtTime(.0001, t + 1.5); o.connect(g).connect(master); o.start(t); o.stop(t + 1.6); };
     sfx.drone = (v, pitch) => { dg.gain.setTargetAtTime(v * .09, AC.currentTime, .1); dOsc.frequency.setTargetAtTime(160 + pitch * 120, AC.currentTime, .1); };
     sfx.wind = v => wg.gain.setTargetAtTime(v, AC.currentTime, .5);
+    const sOsc = AC.createOscillator(), sLfo = AC.createOscillator(), sDepth = AC.createGain(), sg = AC.createGain(); sOsc.type = 'triangle'; sOsc.frequency.value = 720; sLfo.frequency.value = .45; sDepth.gain.value = 220; sLfo.connect(sDepth).connect(sOsc.frequency); sg.gain.value = 0; sOsc.connect(sg).connect(master); sOsc.start(); sLfo.start();
+    sfx.siren = on => sg.gain.setTargetAtTime(on ? .045 : 0, AC.currentTime, .3);
   } catch (e) { AC = null; }
 }
 
@@ -661,58 +898,74 @@ function segBlocked(ax, az, bx, bz){
 }
 const lightLevel = f => f < .55 ? 1 : f < .65 ? 1 - (f - .55) / .1 : f < .95 ? 0 : (f - .95) / .05;
 const isNight = () => S.light < .35;
-function learn(k){ if (!k || S.know.has(k)) return; S.know.add(k); log('Learned: ' + KNOW[k], 'k'); }
+function learn(k){ if (!k || S.know.has(k)) return; S.know.add(k); notify('Journal updated', esc(KNOW[k]), 'k'); }
 function hurt(n, kind){ P.hp -= n; S.hurtFlash = 1; if (P.hp <= 0){ P.hp = 0; failSoon(kind, .9); } }
 function failSoon(kind, t){ if (S.pending || S.state !== 'play') return; S.pending = { kind, t }; }
 
 /* ---------- messages ---------- */
-function log(t, kind){
-  const el = document.createElement('div'); el.textContent = t; if (kind === 'k') el.style.borderLeft = '3px solid #f2b13c'; if (kind === 'w') el.style.borderLeft = '3px solid #e5483c';
-  const L = $('#log'); L.appendChild(el); while (L.children.length > 5) L.firstChild.remove();
-  setTimeout(() => { el.style.opacity = 0; setTimeout(() => el.remove(), 1000); }, 7000);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+function notify(title, html, kind){
+  const el = document.createElement('div'); el.className = 'note' + (kind ? ' ' + kind : '');
+  const icon = kind === 'w' ? '!' : kind === 'k' ? '✎' : kind === 't' ? '◆' : '•';
+  el.innerHTML = `<div class="c">${icon}</div><div>${title ? `<small>${title}</small>` : ''}<span>${html}</span></div>`;
+  const N = $('#notes'); N.appendChild(el); while (N.children.length > 4) N.firstChild.remove();
+  setTimeout(() => { el.style.opacity = 0; setTimeout(() => el.remove(), 900); }, 6500);
 }
-function logHTML(h, kind){ log('', kind); const el = $('#log').lastChild; el.innerHTML = h; }
+function log(t, kind){ notify(kind === 'w' ? 'Warning' : '', esc(t), kind); }
+function logHTML(h, kind){ notify('', h, kind); }
 let bannerT = 0;
 function banner(t, red, dur = 3){ const b = $('#banner'); b.textContent = t; b.className = red ? 'red' : ''; bannerT = dur; }
+// spoken lines, shown as subtitles one after another
+function say(name, text){ S.subQ.push({ name, text }); if (!S.subCur) nextSub(); }
+function nextSub(){
+  S.subCur = S.subQ.shift() || null;
+  const el = $('#subs');
+  if (!S.subCur){ el.innerHTML = ''; return; }
+  el.innerHTML = `<b>${esc(S.subCur.name)}</b>${esc(S.subCur.text)}`;
+  S.subT = clamp(S.subCur.text.length * .06, 3.2, 9);
+}
+function updateSubs(dt){ if (S.subCur){ S.subT -= dt; if (S.subT <= 0) nextSub(); } }
+// one-time tutorial hints, top centre
+let hintT = 0;
+function hintOnce(key, html, dur = 7){ if (S.hintsShown.has(key)) return; S.hintsShown.add(key); $('#hint').innerHTML = html; hintT = dur; }
 
 /* ---------- world reset ---------- */
 function newGame(){
   D = DIFF[S.diff];
-  Object.assign(S, { sleep:false, t:.06 * DAY, day:1, fails:0, notoriety:0, know:new Set(), attack:null, attackT:0, lastAttackDay:0, attacksSeen:0, inspectT:D.inspect, inspectWarn:-1, gaps:[], lost:[], said:new Set(), pending:null, shake:0, hurtFlash:0, cutT:0, light:1, shellT:0, gapShelled:false, mineDeaths:0, nextFlash:3 });
-  Object.assign(P, { x:-20, z:-4, warm:85, food:75, hp:100, crouch:false, aim:false, inv:{ food:1, wood:0, bullets:0, rifle:false, cutters:false, coat:false } });
+  Object.assign(S, { winT:0, outT:0, crossZ:0, tk:{ leftDorm:false, gotFood:false, ate:false, gotWood:false, fed:false, met:new Set(), siphoAsked:false, siphoTold:false, hid:false, cutClue:false }, subQ:[], subCur:null, subT:0, playT:0, hintsShown:new Set(), seenItems:new Set(), doneTasks:[], taskId:'', taskMain:'', taskT:0, objHTML:'', invHTML:null, lastTasks:null, nrT:-99, sleep:false, t:.06 * DAY, day:1, fails:0, notoriety:0, know:new Set(), attack:null, attackT:0, lastAttackDay:0, attacksSeen:0, inspectT:D.inspect, inspectWarn:-1, gaps:[], lost:[], said:new Set(), pending:null, shake:0, hurtFlash:0, cutT:0, light:1, shellT:0, gapShelled:false, mineDeaths:0, nextFlash:3 });
+  Object.assign(P, { x:-20, z:-4, warm:85, food:75, hp:100, crouch:false, aim:false, inv:{ food:0, wood:0, bullets:0, rifle:false, cutters:false, coat:false, jammer:false }, jamOn:false, jamBat:D.jam });
   S.yaw = -Math.PI / 2; S.pitch = .32;
   buildPlayer();
   if (ally) scene.remove(ally.g);
   ally = makeChar(CHARS[allyKey()].look); ally.g.position.set(-23.5, 0, -2.6); scene.add(ally.g);
   buildGuards();
   items.forEach(i => scene.remove(i.g)); items = [];
-  spawnItem('rifle', pick(RIFLE_SPOTS));
-  spawnItem('cutters', pick(CUTTER_SPOTS.filter(i => !items.some(it => it.si === i))));
-  spawnItem('coat', pick([8, 9, 0]));
-  for (let i = 0; i < D.bullets; i++) spawnItem('bullets');
-  for (let i = 0; i < D.food0; i++) spawnItem('food');
-  for (let i = 0; i < 4; i++) spawnItem('wood');
+  spawnItem('rifle'); for (let i = 0; i < D.bullets; i++) spawnItem('bullets'); spawnItem('jammer', 9); spawnItem('jammer', 11);
+  spawnItem('coat'); spawnItem('food', 12); spawnItem('food', 13); spawnItem('wood', 14);
+  spawnItem('food', 1); for (let i = 1; i < Math.min(D.food0, 3); i++) spawnItem('food');
+  spawnItem('wood', 3); for (let i = 1; i < 3; i++) spawnItem('wood');
+  BREAK.forEach(b => setOpen(b, false)); S.armCamOff = false; breakerLever.position.y = 1.5; S.convo = null; clearChase(); guards.forEach(g => { g.pur = g.ward = g.inv = null; }); HOUSE.det = HOUSE.wake = 0;
   stashes.forEach(s => s.items = []);
   flags.forEach(f => scene.remove(f)); flags = [];
   placeMines();
   drones.forEach(d => { d.state = 'off'; d.g.visible = d.ring.visible = false; });
-  npcs.forEach(n => { const s = pick(npcSpots); n.x = n.tx = s[0]; n.z = n.tz = s[1]; });
+  INMATES.forEach(m => { m.x = m.tx = m.day[0]; m.z = m.tz = m.day[1]; m.wait = rand(2, 6); m.said = new Set(); m.door = false; });
   eastSegs.forEach(s => s.g.visible = true);
-  stove.fuel = 40; tower.det = 0;
+  stove.fuel = 25; tower.det = 0;
   markers.splice(0).forEach(m => scene.remove(m.m)); tracers.forEach(t => t.l.visible = false);
-  $('#log').innerHTML = '';
+  $('#notes').innerHTML = ''; $('#subs').innerHTML = ''; $('#hint').innerHTML = ''; $('#obj').innerHTML = ''; $('#inv').innerHTML = ''; promptHTML = '';
 }
 function resetAfterFail(){
   const day = Math.floor(S.t / DAY);
   S.t = (day + 1) * DAY + .06 * DAY;
   Object.assign(P, { x:-20, z:-4, warm:65, food:Math.max(P.food, 45), hp:70, crouch:false, aim:false });
   S.yaw = -Math.PI / 2; S.pitch = .32;
-  ['rifle', 'cutters'].forEach(k => { if (P.inv[k]){ P.inv[k] = false; S.lost.push(k); } });
+  ['rifle', 'cutters', 'jammer'].forEach(k => { if (P.inv[k]){ P.inv[k] = false; S.lost.push(k); } }); P.jamOn = false; clearChase(); S.winT = 0;
   if (P.inv.bullets){ S.lost.push('bullets'); P.inv.bullets = 0; }
   if (D.loseStash) stashes.forEach(s => { S.lost.push(...s.items); s.items = []; });
   S.gaps.forEach(g => g.src === 'cut' && (g.close = true)); updateGaps(true);
-  S.attack = null; S.pending = null; S.cutT = 0; S.sleep = false; $('#sleepov').classList.remove('on');
-  guards.forEach(g => { g.det = 0; g.x = g.path[0][0]; g.z = g.path[0][1]; g.i = 1; g.mode = null; });
+  S.attack = null; S.pending = null; S.cutT = 0; S.sleep = false; $('#sleepov').classList.remove('on'); S.subQ = []; nextSub();
+  guards.forEach(g => { g.det = 0; g.x = g.path[0][0]; g.z = g.path[0][1]; g.i = 1; g.pur = g.ward = g.inv = null; });
   tower.det = 0;
   drones.forEach(d => { d.state = 'off'; d.g.visible = d.ring.visible = false; });
   markers.splice(0).forEach(m => scene.remove(m.m));
@@ -738,13 +991,17 @@ function morning(afterFail){
     log('Morning ration: a heel of bread and weak tea.');
     if (S.gaps.some(g => g.src === 'cut')){ S.notoriety++; log('The guards found the cut fence and repaired it. They are angry.', 'w'); S.gaps.forEach(g => g.src === 'cut' && (g.close = true)); updateGaps(); }
   }
-  for (let i = 0; i < 2; i++) spawnItem('food');
-  spawnItem('wood'); if (D !== DIFF.conscript) spawnItem('wood');
-  S.lost.splice(0).forEach(t => spawnItem(t));
+  for (let i = 0; i < 2; i++) if (items.filter(it => it.type === 'food').length < 4) spawnItem('food');
+  if (items.filter(it => it.type === 'wood').length < 4){ spawnItem('wood'); if (D !== DIFF.conscript) spawnItem('wood'); }
+  if (S.armCamOff){ S.armCamOff = false; breakerLever.position.y = 1.5; if (S.know.has('switch')) log('A guard found the armory cameras switched off and turned them back on.', 'w'); }
+  BREAK.forEach(b => { if (b.open){ setOpen(b, false); if (!afterFail){ log(`The guards found ${b.name} forced and repaired it.`, 'w'); S.notoriety += .5; } } });
+  S.lost.splice(0).forEach(t => { if (t !== 'cutters') spawnItem(t); });
   S.inspectT = D.inspect;
 }
 
 /* ---------- interaction ---------- */
+const ready = () => P.inv.coat && P.inv.food >= 2;
+const cap = s => s[0].toUpperCase() + s.slice(1);
 function interactables(){
   const out = [];
   items.forEach(i => out.push({ kind:'item', it:i, x:i.x, z:i.z, r:1.7 }));
@@ -752,81 +1009,192 @@ function interactables(){
   out.push({ kind:'stove', x:stove.x + .6, z:stove.z, r:1.8 });
   out.push({ kind:'bed', x:MYBED.x, z:MYBED.z + 1.1, r:1.4 });
   out.push({ kind:'ally', x:ally.g.position.x, z:ally.g.position.z, r:2.2 });
+  if (!S.attack) INMATES.forEach(m => out.push({ kind:'inmate', m, x:m.x, z:m.z, r:2.3 }));
   if (P.inv.cutters && P.x > F - 2.2 && P.x < F && Math.abs(P.z) < F - 2 && !gapAt(P.z)) out.push({ kind:'fence', x:P.x, z:P.z, r:5 });
+  BREAK.forEach(b => { if (!b.open) out.push({ kind:'break', b, x:b.x, z:b.z, r:1.6 }); });
+  { const ins = insideB(); if (ins && ins.name === 'shed') out.push({ kind:'switch', x:SWITCH.x + .7, z:SWITCH.z + .3, r:1.6 }); }
   let best = null, bd = 1e9;
   out.forEach(o => { const d = Math.hypot(o.x - P.x, o.z - P.z); if (d < o.r && d < bd){ bd = d; best = o; } });
   return best;
 }
-const contra = () => P.inv.rifle || P.inv.cutters || P.inv.bullets > 0;
+const contra = () => P.inv.rifle || P.inv.cutters || P.inv.jammer || P.inv.bullets > 0;
 function promptFor(n){
   if (!n) return '';
-  if (n.kind === 'item') return `<kbd>E</kbd>Take ${ITEM[n.it.type].n.toLowerCase()}`;
-  if (n.kind === 'stash'){ const risk = n.s.ward ? ' (guards search it sometimes)' : ' (outside, safer)';
-    return contra() ? `<kbd>E</kbd>Hide your contraband in ${n.s.name}${risk}` : n.s.items.length ? `<kbd>E</kbd>Take ${n.s.items.length} hidden item${n.s.items.length > 1 ? 's' : ''} from ${n.s.name}` : `${n.s.name[0].toUpperCase() + n.s.name.slice(1)}: nothing hidden. Carry contraband here and press <kbd>E</kbd> to hide it.`; }
-  if (n.kind === 'stove') return P.inv.wood ? `<kbd>E</kbd>Feed the stove (${P.inv.wood} wood)` : stove.fuel > 0 ? `The stove is burning (${Math.ceil(stove.fuel)}s left). Bring firewood to keep it going.` : 'The stove is cold. Bring firewood and press <kbd>E</kbd>.';
-  if (n.kind === 'bed') return canSleep() ? '<kbd>E</kbd>Sleep until morning' : 'Your bed. You can sleep here after dark.';
-  if (n.kind === 'ally') return `<kbd>E</kbd>Talk to ${CHARS[allyKey()].short}`;
-  if (n.kind === 'fence') return S.cutT > 0 ? `Cutting… ${Math.round(S.cutT / D.cut * 100)}%` : '<kbd>Hold E</kbd>Cut the fence';
+  const k = kb('E');
+  if (n.kind === 'item') return `${k} Take ${ITEM[n.it.type].n.toLowerCase()}`;
+  if (n.kind === 'stash') return contra() ? `${k} Hide contraband in ${n.s.name}` : n.s.items.length ? `${k} Take what you hid in ${n.s.name}` : `${cap(n.s.name)}: a hiding place`;
+  if (n.kind === 'stove') return P.inv.wood ? `${k} Feed the stove` : stove.fuel > 0 ? 'The stove is burning' : 'The stove is cold';
+  if (n.kind === 'bed') return canSleep() ? `${k} Sleep until morning` : 'Your bed. Sleep comes after dark.';
+  if (n.kind === 'ally') return `${k} Talk to ${CHARS[allyKey()].short}`;
+  if (n.kind === 'inmate'){
+    const m = n.m;
+    if (m.id === 'sipho' && S.tk.siphoAsked && !S.tk.siphoTold && P.inv.food > 0) return `${k} Give bread to Sipho`;
+    return `${k} Talk to ${S.tk.met.has(m.id) ? m.name : 'the inmate'}`;
+  }
+  if (n.kind === 'switch') return S.know.has('switch') ? `${kb('E')} Switch the armory cameras ${S.armCamOff ? 'back on' : 'off'}` : `${kb('E')} Flip the switch on the grey box`;
+  if (n.kind === 'break') return S.winT > 0 ? `Forcing ${n.b.name}… ${Math.round(S.winT / D.pry * 100)}%` : `${kb('Hold E')} Force ${n.b.name}`;
+  if (n.kind === 'fence') return !ready() ? 'Not ready to leave' : S.cutT > 0 ? `Cutting… ${Math.round(S.cutT / D.cut * 100)}%` : `${kb('Hold E')} Cut the wire`;
   return '';
 }
 function interact(n){
   if (!n) return;
+  const t = S.tk;
   if (n.kind === 'item'){
-    const t = n.it.type; scene.remove(n.it.g); items = items.filter(i => i !== n.it);
-    if (t === 'food') P.inv.food++; else if (t === 'wood') P.inv.wood++; else if (t === 'bullets') P.inv.bullets += 5; else P.inv[t] = true;
-    if (t === 'coat') player.torso.material = mat(0x39452f);
-    if (t === 'cutters') learn('cutters');
-    logHTML(`<b>${ITEM[t].n}</b>: ${ITEM[t].use()}`, ITEM[t].contra ? 'w' : '');
+    const ty = n.it.type; scene.remove(n.it.g); items = items.filter(i => i !== n.it);
+    if (ty === 'food'){ P.inv.food++; t.gotFood = true; }
+    else if (ty === 'wood'){ P.inv.wood++; t.gotWood = true; }
+    else if (ty === 'bullets') P.inv.bullets += 5;
+    else P.inv[ty] = true;
+    if (ty === 'coat') player.torso.material = mat(0x39452f);
+    if (ty === 'cutters') learn('cutters');
+    if (!S.seenItems.has(ty)){ S.seenItems.add(ty); itemModal(ty); }
+    else notify('Item added', ITEM[ty].n, ITEM[ty].contra ? 'w' : '');
   }
   if (n.kind === 'stash'){
     const s = n.s;
     if (contra()){
       if (P.inv.rifle){ s.items.push('rifle'); P.inv.rifle = false; }
+      if (P.inv.jammer){ s.items.push('jammer'); P.inv.jammer = false; P.jamOn = false; }
       if (P.inv.cutters){ s.items.push('cutters'); P.inv.cutters = false; }
       if (P.inv.bullets){ for (let i = 0; i < P.inv.bullets / 5; i++) s.items.push('bullets'); P.inv.bullets = 0; }
+      t.hid = true;
       log(`You hide everything in ${s.name}.${s.ward ? ' The guards search it sometimes.' : ''}`); if (s.ward) learn('wardrobe');
     } else if (s.items.length){
-      s.items.forEach(t => t === 'bullets' ? P.inv.bullets += 5 : P.inv[t] = true); s.items = []; log(`You take your things from ${s.name}.`);
+      s.items.forEach(x => x === 'bullets' ? P.inv.bullets += 5 : P.inv[x] = true); s.items = []; log(`You take your things from ${s.name}.`);
     }
   }
   if (n.kind === 'bed'){ if (canSleep()) startSleep(); else log('It is still daytime. You can sleep here after dark.'); }
-  if (n.kind === 'stove' && P.inv.wood){ P.inv.wood--; stove.fuel += 110; log('The stove crackles. Warmth spreads through the barracks.'); learn('stove'); }
-  if (n.kind === 'ally') talk();
+  if (n.kind === 'stove' && P.inv.wood){ P.inv.wood--; stove.fuel += 110; t.fed = true; log('The stove crackles. Warmth spreads through the dormitory.'); learn('stove'); }
+  if (n.kind === 'switch'){
+    S.armCamOff = !S.armCamOff; breakerLever.position.y = S.armCamOff ? 1.36 : 1.5;
+    log(S.know.has('switch') ? (S.armCamOff ? 'The armory cameras go dark.' : 'The armory cameras come back on.') : 'Click. Somewhere a hum dies down. Nothing else seems to happen.');
+  }
+  if (n.kind === 'ally') talkAlly();
+  if (n.kind === 'inmate') talkInmate(n.m);
 }
-function talk(){
-  const a = CHARS[allyKey()], cutSpot = items.find(i => i.type === 'cutters');
+function talkAlly(){
+  const a = CHARS[allyKey()], who = a.short;
+  if (S.subCur && S.subCur.name === who){ nextSub(); return; }
   const lines = [
-    ['met', true, `"You're new. I'm ${a.short}, from ${a.from.split(', ')[1]}. They took my passport too. 'For registration.'"`],
-    ['curfew', true, '"At night they shoot first. After dark, stay inside. The stove is the only warm thing here, and it eats wood."', 'curfew'],
-    ['floor', true, '"Before an inspection, hide anything they would take. The wardrobe by the door works, but they turn it over sometimes. The woodpile and the old truck are safer, if nobody sees you."', 'wardrobe'],
-    ['sleep', true, '"Sleep when it is dark. Your bed is the one with the red blanket. The night passes faster, and you need the strength."', 'sleep'],
-    ['cut', !!cutSpot && !P.inv.cutters, `"The east fence faces the forest. With cutters you could open it. I saw a pair near ${cutSpot ? SPOTS[cutSpot.si][2] : ''}."`, 'cutters'],
-    ['drones', true, '"Out in the open, the drones find you. Under a roof or a tree they lose you. And they love fire."', 'drones'],
-    ['tower', S.fails > 0, '"That tower light sweeps the east side, slow, like a farmer with a torch. Count, and move when it turns away."', 'tower'],
-    ['tracks', S.mineDeaths > 0, '"The tanks crossed that field before the mines went in. Stay on their tracks."', 'tracks'],
-    ['shell', S.attacksSeen > 0, '"When the shells come, the guards forget about us. Sometimes the fence breaks."', 'shellgap']
+    ['met', true, `You're new. I'm ${who}, from ${a.from.split(', ')[1]}. They took my passport too. 'For registration.'`],
+    ['look', true, "Don't just sit here. Talk to the others. Everybody here knows one small thing. Put the pieces together."],
+    ['cams', true, "They put cameras on their buildings. Little red lights. If one sees you somewhere you should not be, the guards come running.", 'cameras'],
+    ['stove', true, "This stove is the only warm thing in the camp. Keep it fed, or the night will finish us.", 'stove'],
+    ['sleep', true, "Sleep when it is dark. Your bed is the one with the red blanket.", 'sleep'],
+    ['shell', S.attacksSeen > 0, "When the shells come, the guards forget about us. Sometimes the fence breaks.", 'shellgap']
   ];
   const next = lines.find(l => l[1] && !S.said.has(l[0]));
-  if (next){ S.said.add(next[0]); log(`${a.short}: ${next[2]}`); learn(next[3]); }
-  else log(`${a.short}: ${pick(['"My mother thinks I have a good job. I let her think it."', '"Eat when you can. Tomorrow there may be nothing."', '"Some of us were sent forward last week. Nobody came back."', '"If you go, go. Don\'t look back for me."'])}`);
+  if (next){ S.said.add(next[0]); say(who, next[2]); learn(next[3]); }
+  else say(who, pick(["My mother thinks I have a good job. I let her think it.", "Eat when you can. Tomorrow there may be nothing.", "Some of us were sent forward last week. Nobody came back.", "If you go, go. Don't look back for me."]));
+}
+function giveCutClue(){
+  S.tk.cutClue = true;
+  items.filter(i => i.type === 'cutters').forEach(i => { i.glow.visible = true; });
+}
+function inmateLines(m){
+  const t = S.tk, cut = items.find(i => i.type === 'cutters'), coat = items.find(i => i.type === 'coat');
+  if (m.id === 'joseph') return [
+    ['intro', true, "Joseph. From Douala. They promised me a job in a bakery. Now I hand out bread in the refectory."],
+    ['bread', true, "Bread comes once, in the morning, here in the refectory. Come late and there is none. Keep a piece. You never know."],
+    ['coat', !!coat && !P.inv.coat, "A man from barracks B was sent forward last week. His padded coat is still on his bed. Nobody wants to touch it. You should."],
+    ['ward', true, "Inspections come in daylight. The wardrobe in your dormitory is the first place they look.", 'wardrobe']
+  ];
+  if (m.id === 'tunde') return [
+    ['intro', true, "Tunde. Lagos. Security work, they said. Now I carry wire for their fence repairs."],
+    ['zones', true, "Stay off the red ground: the guards' house, the armory, the shed, the tower and the east fence. They don't ask questions there.", 'restricted'],
+    ['cut', !P.inv.cutters, "The guard who patches the east fence wears his wire cutters on his belt all day. At night they hang in the guard house, on the nail by his bunk.", 'cutters', giveCutClue],
+    ['tower', true, "The tower light sweeps the east side, slowly. When it has passed you, count to ten.", 'tower']
+  ];
+  if (m.id === 'tendai') return [
+    ['intro', true, "Tendai. Harare. I was a teacher."],
+    ['east', true, "North is the front. West and south, the sappers mined everything, wall to wall. Only east of the fence there is a way: the old road the tanks used.", 'eastonly'],
+    ['armory', true, "Behind the guard house is the armory. Rifles, ammunition, and a box that blinds the drones. Cameras watch both of its doors. The guards argue about how to switch them off.", 'armory'],
+    ['drones', true, "The drones stay over the front. The moment someone runs, they come. Under the trees they are blind.", 'drones'],
+    ['curfew', true, "After dark the guards shoot at anyone outside. Stay in, unless you are leaving for good.", 'curfew'],
+    ['shell', true, "When the shells fall at night, the guards run to the north trench. Nobody watches the east fence then.", 'shellgap']
+  ];
+  if (m.id === 'ahmed') return [
+    ['intro', true, "Ahmed. Alexandria. I was a student. They told me the contract was for a university."],
+    ['seize', true, "If a guard sees you on the red ground, he follows you until he catches you. Then he takes everything you have, and he goes through your wardrobe too.", 'seize'],
+    ['tins', true, "Some nights I dream of the tins in the supply shed. Meat. Real meat."]
+  ];
+  if (m.id === 'patrick') return [
+    ['intro', true, "Patrick. Kampala. A mechanic. They make me keep their generator running."],
+    ['house', true, "At night the off-duty guards sleep in the guard house. The north door sticks: lean on it and it gives. Inside, crouch. They sleep light.", 'guardhouse'],
+    ['day', true, "In the day one of them always sits at the table in there, drinking tea. Don't even think about it."],
+    ['eaves', true, "In the evening two of them drink tea at that table and talk too much. Under the back window of their house you can hear every word.", 'eavesdrop']
+  ];
+  if (m.id === 'mamadou') return [
+    ['intro', true, "Mamadou. Dakar. I was a fisherman. The sea never froze like this."],
+    ['shed', true, "The supply shed has tins of meat. The east door has a broken hinge. The camera on the corner turns away, then back.", 'shed'],
+    ['wood', true, "Wood is here, at the pile. Take what you need for the stove. Nobody counts the logs."]
+  ];
+  return [
+    ['intro', true, "Sipho. Durban. I came for a security course. I have been here the longest."],
+    ['ask', !t.siphoTold, "You want what I know. Everybody does. Bring me bread first. I gave mine to the boy in barracks B.", null, () => { t.siphoAsked = true; }]
+  ];
+}
+const FILLER = {
+  joseph:["Eat slowly. It lasts longer that way.", "My wife thinks I am rich now. I let her think it."],
+  tunde:["My hands have not been warm in a month.", "They count us every morning. One day the count will be wrong."],
+  tendai:["Listen. You hear the drones before you see them.", "I taught geography. Now I know this field better than any map."],
+  ahmed:["My mother sends messages to a phone they took from me.", "Count the guards when they change. Always one missing."],
+  patrick:["The generator coughs at midnight. Like me.", "They never lock the fuel. Only the people."],
+  mamadou:["At home the boats go out before sunrise. Here nothing goes out.", "Split the log along the grain. Less noise."]
+};
+function talkInmate(m){
+  const t = S.tk;
+  if (m.id === 'sipho' && t.siphoAsked && !t.siphoTold && P.inv.food > 0){
+    S.subQ = []; nextSub();
+    P.inv.food--; t.siphoTold = true;
+    ["Thank you. Now listen, because I will only say this once.",
+     "Before they put me here, I was on the sapper detail. We laid the mines east of the fence.",
+     "We never put them on the old tank tracks. The trucks still needed a way through.",
+     "Cut the wire straight east of your dormitory door. That is where the tracks begin.",
+     "Then walk on the tracks. Only on the tracks. All the way to the trees."].forEach(s => say('Sipho', s));
+    learn('tracks'); learn('cutspot'); return;
+  }
+  if (S.subCur && S.subCur.name === m.name){ nextSub(); return; }
+  if (!t.met.has(m.id)){ t.met.add(m.id); notify('Journal', `You met ${esc(m.name)}, from ${esc(m.from)}.`, 'k'); }
+  const next = inmateLines(m).find(l => l[1] && !m.said.has(l[0]));
+  if (next){ m.said.add(next[0]); say(m.name, next[2]); learn(next[3]); if (next[4]) next[4](); }
+  else if (m.id === 'sipho') say(m.name, t.siphoTold ? "On the tracks. Only on the tracks." : "Bread first. Then we talk.");
+  else say(m.name, pick(FILLER[m.id]));
+}
+function toggleJam(){
+  if (!P.inv.jammer) return;
+  if (P.jamBat <= 0){ log('The jammer battery is dead.'); return; }
+  P.jamOn = !P.jamOn; log(P.jamOn ? 'Jammer on. Drones and cameras nearby go blind.' : 'Jammer off.'); if (P.jamOn) learn('jammer');
+}
+function notReady(){
+  if (S.t - (S.nrT || -99) < 8) return;
+  S.nrT = S.t; say(CHARS[S.char].short, "Not yet. Out there I would freeze or starve. I need warm clothes, and food for the road.");
+}
+function eat(){
+  if (P.inv.food > 0){ P.inv.food--; P.food = Math.min(100, P.food + 35); P.hp = Math.min(100, P.hp + 5); S.tk.ate = true; log('You eat. It is not enough, but it helps.'); }
+  else log('You have nothing to eat.');
 }
 
 /* ---------- input ---------- */
 const keys = {};
 addEventListener('keydown', e => {
-  if (S.state === 'help' && (e.code === 'KeyH' || e.code === 'Escape')){ resumeFromHelp(); return; }
-  if (S.state !== 'play' || S.sleep) return;
+  if (e.target && e.target.matches && e.target.matches('input')) return;
+  if (S.state !== 'play'){ menuKey(e); return; }
+  if (S.sleep) return;
   if (['KeyW','KeyA','KeyS','KeyD','Space','ArrowUp','ArrowDown','Tab'].includes(e.code)) e.preventDefault();
   if (e.repeat){ keys[e.code] = true; return; }
   keys[e.code] = true;
-  if (e.code === 'KeyE' && S.near && S.near.kind !== 'fence') interact(S.near);
+  if (e.code === 'KeyE' && S.near && S.near.kind !== 'fence' && S.near.kind !== 'break') interact(S.near);
+  if (e.code === 'KeyG') toggleJam();
+  if (e.code === 'KeyE' && S.near && S.near.kind === 'fence' && !ready()) notReady();
   if (e.code === 'KeyC') P.crouch = !P.crouch;
-  if (e.code === 'KeyH') showHelp();
-  if (e.code === 'KeyR'){ if (P.inv.food > 0){ P.inv.food--; P.food = Math.min(100, P.food + 35); P.hp = Math.min(100, P.hp + 5); log('You eat. It is not enough, but it helps.'); } else log('You have nothing to eat.'); }
+  if (e.code === 'KeyR') eat();
   if (e.code === 'KeyF') fire();
+  if (e.code === 'KeyH') pauseGame('how');
+  if (e.code === 'KeyJ') pauseGame('journal');
   if (e.code === 'KeyP' || e.code === 'Escape') pauseGame();
 });
-addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'KeyE') S.cutT = 0; });
+addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'KeyE'){ S.cutT = 0; S.winT = 0; } });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 let dragging = false, lx = 0, ly = 0;
 canvas.addEventListener('contextmenu', e => e.preventDefault());
@@ -845,7 +1213,7 @@ addEventListener('mousemove', e => {
   if (S.state !== 'play') return;
   let dx = 0, dy = 0;
   if (S.locked){ dx = e.movementX; dy = e.movementY; } else if (dragging){ dx = e.clientX - lx; dy = e.clientY - ly; lx = e.clientX; ly = e.clientY; }
-  S.yaw -= dx * .0026; S.pitch = clamp(S.pitch + dy * .002, -.2, 1.1);
+  S.yaw -= dx * .0026 * S.opt.sens; S.pitch = clamp(S.pitch + dy * .002 * S.opt.sens, -.2, 1.1);
 });
 document.addEventListener('pointerlockchange', () => {
   const was = S.locked; S.locked = document.pointerLockElement === canvas;
@@ -858,11 +1226,13 @@ function fire(){
   if (P.inv.bullets <= 0){ log('Click. No bullets.'); return; }
   P.inv.bullets--; sfx.shot(1); S.shake = Math.max(S.shake, .25);
   const o = camera.position.clone(), dir = new THREE.Vector3(); camera.getWorldDirection(dir);
+  const rayDist = (x, y, z, max) => { const v = new THREE.Vector3(x, y, z).sub(o), t = v.dot(dir); if (t < 0 || t > max) return null; return { t, d:v.sub(dir.clone().multiplyScalar(t)).length() }; };
   let hit = null;
-  drones.forEach(d => { if (d.state === 'off' || d.state === 'dead') return; const v = new THREE.Vector3(d.x, d.y, d.z).sub(o); const t = v.dot(dir); if (t < 0 || t > 80) return; const dist = v.sub(dir.clone().multiplyScalar(t)).length(); if (dist < 1.4 && (!hit || t < hit.t)) hit = { d, t }; });
-  if (hit){ explode(hit.d.x, hit.d.y - .5, hit.d.z, 2, null, 0); killDrone(hit.d); log('You shot the drone down.'); }
-  if (!S.attack) guards.forEach(g => { if (Math.hypot(g.x - P.x, g.z - P.z) < 30){ g.det = Math.min(.95, g.det + .45); } });
-  if (!S.attack){ S.notoriety += .25; log('The shot echoes across the camp. The guards heard it.', 'w'); }
+  drones.forEach(d => { if (d.state === 'off' || d.state === 'dead') return; const r = rayDist(d.x, d.y, d.z, 80); if (r && r.d < 1.4 && (!hit || r.t < hit.t)) hit = { d, t:r.t }; });
+  chasers.forEach(ch => { if (ch.down) return; const r = rayDist(ch.x, 1.25, ch.z, 70); if (r && r.d < .85 && (!hit || r.t < hit.t)) hit = { ch, t:r.t }; });
+  if (hit && hit.d){ explode(hit.d.x, hit.d.y - .5, hit.d.z, 2, null, 0); killDrone(hit.d); log('You shot the drone down.'); }
+  if (hit && hit.ch){ const ch = hit.ch; ch.hp--; if (ch.hp <= 0){ ch.down = true; ch.c.g.rotation.x = -Math.PI / 2; ch.c.g.position.y = .35; log('The guard goes down in the snow.'); } else log('You hit him. He keeps coming.'); }
+  if (!S.attack && !S.chase && !outside()){ guards.forEach(g => { if (Math.hypot(g.x - P.x, g.z - P.z) < 30){ g.det = Math.min(.95, g.det + .45); } }); S.notoriety += .25; log('The shot echoes across the camp. The guards heard it.', 'w'); }
 }
 function killDrone(d){ d.state = 'dead'; d.t = 35; d.g.visible = d.ring.visible = false; }
 
@@ -886,15 +1256,16 @@ function movePlayer(dt){
   const sprint = (keys.ShiftLeft || keys.ShiftRight) && !P.crouch && !P.aim;
   const speed = P.aim ? 2 : P.crouch ? 2 : sprint ? 6.8 : 4;
   if (ml > 0){ mx /= ml; mz /= ml; }
-  const cutting = keys.KeyE && S.near && S.near.kind === 'fence';
-  if (cutting || S.pending || S.sleep){ mx = mz = 0; }
+  const cutting = keys.KeyE && S.near && S.near.kind === 'fence' && ready();
+  const prying = keys.KeyE && S.near && S.near.kind === 'break';
+  if (cutting || prying || S.pending || S.sleep){ mx = mz = 0; }
   P.vx = lerp(P.vx, mx * speed, Math.min(1, dt * 12)); P.vz = lerp(P.vz, mz * speed, Math.min(1, dt * 12));
   const px = P.x; P.x += P.vx * dt; P.z += P.vz * dt;
   collide();
   // fence rules: only the east side can be crossed, and only through a gap
   const wasIn = px <= F;
   if (wasIn){
-    if (P.x > F - .4 && !gapAt(P.z)) P.x = Math.min(P.x, F - .4);
+    if (P.x > F - .4 && (!gapAt(P.z) || !ready())){ if (gapAt(P.z)) notReady(); P.x = Math.min(P.x, F - .4); }
     if (P.x > F - .4 && gapAt(P.z)) { /* through */ }
     else { P.z = clamp(P.z, -F + .4, F - .4); }
     P.x = Math.max(P.x, -F + .4);
@@ -910,6 +1281,7 @@ function movePlayer(dt){
   player.g.position.set(P.x, 0, P.z);
   animChar(player, sp, dt, P.crouch);
   player.armR.rotation.x = P.aim && P.inv.rifle ? -1.5 : player.armR.rotation.x;
+  if (prying){ S.winT += dt; player.armL.rotation.x = player.armR.rotation.x = -1.3 + Math.sin(S.t * 14) * .15; if (S.winT >= D.pry){ const b = S.near.b; S.winT = 0; setOpen(b, true); log(`${cap(b.name)} gives. You can get in.`, 'w'); learn(b.learn); } }
   if (cutting){ S.cutT += dt; player.armL.rotation.x = player.armR.rotation.x = -1.2 + Math.sin(S.t * 20) * .1; if (S.cutT >= D.cut){ openGap(P.z, 1.8, 'cut'); S.cutT = 0; log('The last strand snaps. The fence is open.', 'w'); } }
 }
 
@@ -951,43 +1323,65 @@ function setLight(L){
 
 /* ---------- simulation ---------- */
 function suspicious(){
-  if (outside()) return 1.6;
-  if (S.cutT > 0) return 1.6;
-  if (P.x > F - 4 || P.x < -F + 3 || Math.abs(P.z) > F - 3) return 1;
-  if (P.inv.rifle) return 1;
-  if (S.attack === 'assault') return P.z > -28 ? .5 : 0;
-  if (isNight() && !insideB()) return 1;
-  return 0;
+  const k = (v, kind) => { S.suspKind = kind; return v; };
+  if (outside() || S.cutT > 0) return k(1.6, 'fail');
+  if (S.winT > 0) return k(1.6, 'pursue');
+  if (S.attack === 'assault') return k(P.z > -28 ? .5 : 0, 'pursue');
+  if (restricted()) return k(1.3, 'pursue');
+  if (P.x < -F + 3 || Math.abs(P.z) > F - 3) return k(1, 'pursue');
+  if (P.inv.rifle) return k(1, 'pursue');
+  if (isNight() && !insideB()) return k(1, 'fail');
+  return k(0, '');
 }
+const DOOR_A = [-13.6, -4];
 function updateGuards(dt){
-  const night = isNight(), susp = suspicious(), notor = 1 + S.notoriety * .15;
+  const night = isNight(), susp = suspicious(), kind = S.suspKind, notor = 1 + S.notoriety * .15, intA = interiors.find(r => r.name === 'A');
   let maxDet = 0;
   guards.forEach((g, gi) => {
-    let tx, tz, moving = false;
-    if (S.attack === 'assault'){ tx = -24 + gi * 14; tz = -31.5; }
-    else { [tx, tz] = g.still ? g.path[0] : g.path[g.i]; }
-    if (tx != null){
-      const dx = tx - g.x, dz = tz - g.z, d = Math.hypot(dx, dz);
-      if (d > .3 && g.wait <= 0){ const sp = S.attack === 'assault' ? 4.2 : 2.1; g.x += dx / d * sp * dt; g.z += dz / d * sp * dt; g.a = Math.atan2(dz, dx); moving = true; }
-      else if (!S.attack && !g.still){ if (g.wait <= 0) g.wait = rand(1.5, 3.5); g.wait -= dt; if (g.wait <= 0){ g.i = (g.i + 1) % g.path.length; } }
-      else if (S.attack === 'assault'){ g.a = -Math.PI / 2; }
-      else if (g.still) g.a = g.baseA;
+    let tx, tz, moving = false, sp = 2.1;
+    if (S.attack || S.chase){ g.inv = g.pur = g.ward = null; }
+    if (S.attack === 'assault'){ tx = -24 + gi * 14; tz = -31.5; sp = 4.2; }
+    else if (g.pur){ tx = g.pur.x; tz = g.pur.z; sp = D.purSpd; }
+    else if (g.ward){
+      if (!g.ward.door && !inRect(intA, g.x, g.z) && Math.hypot(g.x - DOOR_A[0], g.z - DOOR_A[1]) > .6){ tx = DOOR_A[0]; tz = DOOR_A[1]; }
+      else { g.ward.door = true; tx = WARD.x; tz = WARD.z - 1.1; }
+      sp = 3;
     }
-    g.look = moving ? Math.sin(S.t * .9 + gi) * .35 : Math.sin(S.t * .6 + gi * 2) * .9;
+    else if (g.inv){ tx = g.inv.x; tz = g.inv.z; g.inv.t -= dt; if (g.inv.t <= 0) g.inv = null; sp = 3.6; }
+    else { [tx, tz] = g.still ? g.path[0] : g.path[g.i]; }
+    const mx = tx - g.x, mz = tz - g.z, md = Math.hypot(mx, mz);
+    if (md > .3 && (g.wait <= 0 || g.inv || g.pur || g.ward)){ g.x += mx / md * sp * dt; g.z += mz / md * sp * dt; g.a = Math.atan2(mz, mx); moving = true; }
+    else if (g.ward && g.ward.door){ searchWardrobe(); g.ward = null; g.wait = 2; }
+    else if (g.inv || g.pur){ g.a += dt * 1.2; }
+    else if (S.attack === 'assault'){ g.a = -Math.PI / 2; }
+    else if (g.still){ g.a = g.baseA; }
+    else if (!S.attack){ if (g.wait <= 0) g.wait = rand(1.5, 3.5); g.wait -= dt; if (g.wait <= 0) g.i = (g.i + 1) % g.path.length; }
+    g.look = g.pur || g.ward ? 0 : moving ? Math.sin(S.t * .9 + gi) * .35 : Math.sin(S.t * .6 + gi * 2) * .9;
     const facing = g.a + g.look;
-    const range = (night ? D.gNight : D.gRange) * (S.attack === 'assault' ? .35 : S.attack === 'shelling' ? .6 : 1);
+    const range = (night ? D.gNight : D.gRange) * (S.attack === 'assault' ? .35 : S.attack === 'shelling' ? .6 : 1) * (g.inv || g.pur ? 1.3 : 1);
     const dx = P.x - g.x, dz = P.z - g.z, dist = Math.hypot(dx, dz);
     let ad = Math.atan2(dz, dx) - facing; while (ad > Math.PI) ad -= Math.PI * 2; while (ad < -Math.PI) ad += Math.PI * 2;
     const sees = (dist < range && Math.abs(ad) < .55 || dist < 1.8) && !segBlocked(g.x, g.z, P.x, P.z);
-    if (sees && susp > 0) g.det += D.gGain * susp * notor * (1.15 - dist / range) * (P.crouch ? .55 : 1) * .55 * dt;
-    else g.det = Math.max(0, g.det - .22 * dt);
-    if (g.det >= 1) failSoon('caught', .2);
-    maxDet = Math.max(maxDet, g.det);
+    if (g.pur){
+      if (sees || dist < 4){ g.pur.x = P.x; g.pur.z = P.z; g.pur.lost = 0; } else g.pur.lost += dt;
+      if (dist < 1.5 && !S.pending) seize(g);
+      else if (g.pur.lost > 10){ g.pur = null; g.ward = {}; log('You lost the guard. He is heading for your dormitory to search your wardrobe.', 'w'); }
+    } else if (!g.ward){
+      if (sees && susp > 0 && !S.chase) g.det += D.gGain * susp * notor * (1.15 - dist / range) * (P.crouch ? .55 : 1) * .55 * dt;
+      else g.det = Math.max(0, g.det - .22 * dt);
+      if (g.det >= 1){
+        g.det = 0;
+        if (kind === 'fail') failSoon('caught', .2);
+        else { g.pur = { x:P.x, z:P.z, lost:0 }; g.inv = null; banner('A guard is coming for you', true, 3); learn('seize'); }
+      }
+    }
+    maxDet = Math.max(maxDet, g.pur ? 1 : g.det);
     g.c.g.position.set(g.x, 0, g.z);
     g.c.g.rotation.y = Math.PI / 2 - facing;
-    animChar(g.c, moving ? (S.attack === 'assault' ? 4 : 2) : 0, dt);
+    animChar(g.c, moving ? (sp > 3 ? 4 : 2) : 0, dt);
     g.cone.position.set(g.x, .06, g.z); g.cone.rotation.y = -facing; g.cone.scale.set(range, 1, range);
-    g.cone.material.color.setHex(g.det > .05 ? 0xff5a3a : 0xf0a830); g.cone.material.opacity = g.det > .05 ? .38 : .26;
+    const hot = g.det > .05 || g.pur;
+    g.cone.material.color.setHex(hot ? 0xff5a3a : 0xf0a830); g.cone.material.opacity = hot ? .38 : .26;
   });
   // tower: sweeps the east side
   tower.t += dt;
@@ -997,34 +1391,60 @@ function updateGuards(dt){
   towerGuard.g.rotation.y = Math.PI / 2 - ta;
   spot.target.position.set(TOWER.x + Math.cos(ta) * 22, 0, TOWER.z + Math.sin(ta) * 22);
   { const dx = P.x - TOWER.x, dz = P.z - TOWER.z, dist = Math.hypot(dx, dz); let ad = Math.atan2(dz, dx) - ta; while (ad > Math.PI) ad -= Math.PI * 2; while (ad < -Math.PI) ad += Math.PI * 2;
-    const tsusp = outside() ? 1.6 : (P.x > F - 4 || S.cutT > 0) ? 1.2 : 0;
+    const tsusp = S.chase ? 0 : outside() ? 1.6 : (P.x > F - 4.5 || S.cutT > 0 || restricted()) ? 1.2 : 0;
     if (dist < trange && Math.abs(ad) < .27 && tsusp && !segBlocked(TOWER.x, TOWER.z, P.x, P.z)) tower.det += D.gGain * tsusp * notor * .7 * (P.crouch ? .6 : 1) * dt;
     else tower.det = Math.max(0, tower.det - .3 * dt);
-    if (tower.det >= 1) failSoon('tower', .2);
+    if (tower.det >= 1){ tower.det = 0; if (outside() || S.cutT > 0) failSoon('tower', .2); else { const g = guards.filter(x => !x.still).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z))[0]; if (g && !g.pur){ g.pur = { x:P.x, z:P.z, lost:0 }; banner('The tower saw you. A guard is coming', true, 3); } } }
     towerCone.material.color.setHex(tower.det > .05 ? 0xff5a3a : 0xf0d060); maxDet = Math.max(maxDet, tower.det); }
   return maxDet;
 }
+function updateCameras(dt){
+  const susp = suspicious(); let maxDet = 0;
+  CAMS.forEach(c => {
+    c.t += dt;
+    const jam = P.jamOn && Math.hypot(P.x - c.x, P.z - c.z) < 16, off = c.circuit && S.armCamOff;
+    const a = lerp(c.a0, c.a1, (Math.sin(c.t * .35) + 1) / 2);
+    c.head.rotation.y = -a; c.cone.rotation.y = -a; c.cone.scale.set(c.r, 1, c.r); c.cone.visible = !jam && !off && !S.chase;
+    c.led.visible = !jam && !off && Math.sin(S.t * 6 + c.x) > 0;
+    c.cd = Math.max(0, c.cd - dt);
+    if (jam || off || S.chase || S.attack === 'assault'){ c.det = Math.max(0, c.det - dt); return; }
+    const dx = P.x - c.x, dz = P.z - c.z, dist = Math.hypot(dx, dz);
+    let ad = Math.atan2(dz, dx) - a; while (ad > Math.PI) ad -= Math.PI * 2; while (ad < -Math.PI) ad += Math.PI * 2;
+    const sees = dist < c.r && Math.abs(ad) < .32 && !insideB() && !segBlocked(c.x, c.z, P.x, P.z);
+    if (sees && susp > 0 && c.cd <= 0) c.det += .9 * susp * (P.crouch ? .6 : 1) * dt; else c.det = Math.max(0, c.det - .3 * dt);
+    c.cone.material.color.setHex(c.det > .05 ? 0xff5a3a : 0x7fc8ff);
+    if (c.det >= 1){ c.det = 0; c.cd = 20; camAlarm(); }
+    maxDet = Math.max(maxDet, c.det);
+  });
+  return maxDet;
+}
+function camAlarm(){
+  S.notoriety += .5; learn('cameras'); banner('A camera saw you', true, 3);
+  log('A red light blinked at you. Guards are on their way.', 'w');
+  guards.filter(g => !g.still).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)).slice(0, 2).forEach(g => { g.inv = { x:P.x, z:P.z, t:22 }; g.wait = 0; });
+}
 function updateDrones(dt){
-  const want = D.drones + (isNight() ? 1 : 0) + (S.attack ? 1 : 0);
+  const want = S.chase && S.chase.t > 3 ? D.drones + 2 : 0;
   let maxDet = 0, near = 0;
   const cover = inCover(), night = isNight();
   drones.forEach((d, i) => {
     if (d.state === 'off'){ if (i < want && S.t > .06 * DAY + 20) spawnDrone(d); return; }
     if (d.state === 'dead'){ d.t -= dt; if (d.t <= 0) d.state = 'off'; return; }
     if (i >= want && d.state === 'patrol' && d.det <= 0){ d.state = 'off'; d.g.visible = d.ring.visible = false; return; }
-    const pd = Math.hypot(P.x - d.x, P.z - d.z);
+    const pd = Math.hypot(P.x - d.x, P.z - d.z), jam = P.jamOn && Math.hypot(P.x - d.x, P.z - d.z) < 22;
+    if (jam && (d.state === 'lock' || d.state === 'dive')){ explode(d.x, Math.max(1, d.y - .5), d.z, 1.5, null, 0); killDrone(d); log('The drone loses its signal and falls.'); return; }
     if (d.state === 'patrol'){
       const tx = d.det > .3 ? P.x : d.tx, tz = d.det > .3 ? P.z : d.tz, dx = tx - d.x, dz = tz - d.z, dd = Math.hypot(dx, dz), sp = d.det > .3 ? 3 : 6;
       if (dd > 1){ d.x += dx / dd * sp * dt; d.z += dz / dd * sp * dt; } else droneWaypoint(d);
       d.y = lerp(d.y, 11 + Math.sin(S.t + i) * .8, dt);
-      if (pd < 9 && !cover && S.state === 'play'){
+      if (pd < 9 && !cover && !jam && outside() && S.state === 'play'){
         const gain = D.droneGain * (night ? 1.4 : 1) * (night && nearFire() ? 2 : 1) * (P.crouch ? .5 : 1) * (outside() ? 1.5 : 1) * (P.moving ? 1 : .55);
-        d.det += gain * dt; if (d.det > .2) learn('drones');
+        d.det += gain * (S.chase ? 1.4 : 1) * dt; if (d.det > .2) learn('drones');
       } else d.det = Math.max(0, d.det - .35 * dt);
       if (d.det >= 1){ d.state = 'lock'; d.t = 1.8; banner('FPV drone diving. Get under cover!', true, 2); }
     } else if (d.state === 'lock'){
       d.x = lerp(d.x, P.x, dt * 2); d.z = lerp(d.z, P.z, dt * 2); d.y = lerp(d.y, 7, dt * 2); d.t -= dt;
-      if (cover) d.det -= dt * .8;
+      if (cover || !outside()) d.det -= dt * .8;
       if (d.det <= .3){ d.state = 'patrol'; d.det = 0; log('The drone lost you.'); }
       else if (d.t <= 0){ d.state = 'dive'; d.dx = P.x; d.dz = P.z; d.t = .45; }
     } else if (d.state === 'dive'){
@@ -1042,6 +1462,44 @@ function updateDrones(dt){
   });
   sfx.drone(near, maxDet);
   return maxDet;
+}
+/* ---------- the chase ---------- */
+let chasers = [];
+function clearChase(){ chasers.forEach(c => scene.remove(c.c.g)); chasers = []; S.chase = null; S.outT = 0; sfx.siren(false); }
+function startChase(){
+  S.chase = { t:0 }; banner('The alarm is up. Run!', true, 4);
+  log('Guards are coming through the wire after you.', 'w'); sfx.siren(true);
+}
+function tracerShot(x, z){
+  const tr = tracers.find(t => t.t <= 0) || tracers[0];
+  tr.l.geometry.setFromPoints([new THREE.Vector3(x, 1.4, z), new THREE.Vector3(P.x + rand(-.8, .8), 1.1, P.z + rand(-.8, .8))]); tr.l.visible = true; tr.t = .1;
+}
+function updateChase(dt){
+  if (!S.chase){
+    if (outside() && !S.pending){ if (!S.outT) S.crossZ = P.z; S.outT += dt; if (S.outT > 2.5) startChase(); }
+    return;
+  }
+  S.chase.t += dt;
+  if (chasers.length < D.chasers && S.chase.t > 1 + chasers.length * 3){
+    const c = makeChar(guardLook); scene.add(c.g);
+    chasers.push({ c, x:F + .8, z:clamp(S.crossZ + rand(-2, 2), -38, 38), hp:2, down:false, cd:rand(1.5, 2.5) });
+  }
+  const cover = underTree();
+  chasers.forEach((ch, ci) => {
+    if (ch.down) return;
+    const off = (ci - 1) * 3.5, d0 = Math.hypot(P.x - ch.x, P.z - ch.z);
+    const dx = P.x - ch.x, dz = P.z + (d0 > 7 ? off : 0) - ch.z, d = Math.max(.01, Math.hypot(dx, dz));
+    let sp = d > 12 ? D.chaseSpd : 1.6; if (P.x > 84) sp *= .6;
+    ch.x += dx / d * sp * dt; ch.z += dz / d * sp * dt;
+    ch.c.g.position.set(ch.x, 0, ch.z); ch.c.g.rotation.y = Math.atan2(dx, dz); animChar(ch.c, sp, dt);
+    ch.cd -= dt;
+    if (ch.cd <= 0 && d < 26 && !S.pending){
+      ch.cd = 1.3 + rand(0, .7);
+      const p = .55 * (1 - d / 28) * (P.crouch ? .6 : 1) * (P.moving ? .8 : 1) * (cover ? .35 : 1);
+      tracerShot(ch.x, ch.z); sfx.shot(clamp(1 - d / 60, .2, .8));
+      if (Math.random() < p) hurt(D.shotDmg, 'shot');
+    }
+  });
 }
 function startAttack(){
   S.attack = 'shelling'; S.attackT = 0; S.shellT = 1; S.gapShelled = false; S.attacksSeen++;
@@ -1080,20 +1538,27 @@ function updateMarkers(dt){
   if (S.gaps.some(g => g.close)) updateGaps();
 }
 function updateNPCs(dt){
-  const night = isNight();
-  npcs.forEach((n, i) => {
-    const hide = night && S.attack !== 'assault';
-    n.c.g.visible = !hide;
-    if (hide) return;
-    if (S.attack === 'assault'){ n.tx = -18 + i * 9; n.tz = -32.2; }
-    else if (S.attack === 'shelling'){ n.tx = -14; n.tz = 14; }
-    const dx = n.tx - n.x, dz = n.tz - n.z, d = Math.hypot(dx, dz);
+  const night = isNight(), intB = interiors.find(r => r.name === 'B');
+  INMATES.forEach((m, i) => {
+    const home = night ? m.night : m.day;
+    if (S.attack === 'assault'){ m.tx = -21 + i * 6; m.tz = -32.2; }
+    else if (S.attack === 'shelling'){ m.tx = m.night[0]; m.tz = m.night[1]; }
+    else if (Math.hypot(m.tx - home[0], m.tz - home[1]) > 2.6){ m.tx = home[0]; m.tz = home[1]; }
+    // go through the barracks B door instead of the walls
+    let gx = m.tx, gz = m.tz;
+    const inT = inRect(intB, m.tx, m.tz), inM = inRect(intB, m.x, m.z);
+    if (inT === inM) m.door = false;
+    else if (!m.door && Math.hypot(m.x - DOOR_B[0], m.z - DOOR_B[1]) < .7) m.door = true;
+    if (inT !== inM && !m.door){ gx = DOOR_B[0]; gz = DOOR_B[1]; }
+    const near = !S.attack && Math.hypot(P.x - m.x, P.z - m.z) < 3.2;
+    const dx = gx - m.x, dz = gz - m.z, d = Math.hypot(dx, dz);
     let sp = 0;
-    if (d > .3){ sp = S.attack ? 4 : 1.4; n.x += dx / d * sp * dt; n.z += dz / d * sp * dt; n.c.g.rotation.y = Math.atan2(dx, dz); }
-    else if (!S.attack){ n.wait -= dt; if (n.wait <= 0){ const s = pick(npcSpots); n.tx = s[0]; n.tz = s[1]; n.wait = rand(4, 12); } }
-    n.c.g.position.set(n.x, 0, n.z); animChar(n.c, sp, dt, S.attack === 'assault' && d < .5);
+    if (!near && d > .3){ sp = S.attack ? 4 : 1.4; m.x += dx / d * sp * dt; m.z += dz / d * sp * dt; m.c.g.rotation.y = Math.atan2(dx, dz); }
+    else if (!near && !S.attack){ m.wait -= dt; if (m.wait <= 0){ m.tx = home[0] + rand(-1.4, 1.4); m.tz = home[1] + (inRect(intB, home[0], home[1]) ? rand(-.8, .8) : rand(-1.2, 1.2)); m.wait = rand(4, 10); } }
+    if (near) m.c.g.rotation.y = Math.atan2(P.x - m.x, P.z - m.z);
+    m.c.g.position.set(m.x, 0, m.z); animChar(m.c, sp, dt, S.attack === 'assault' && d < .5);
+    m.tag.position.set(m.x, 2.35, m.z);
   });
-  // ally turns to face the player when close
   const dx = P.x - ally.g.position.x, dz = P.z - ally.g.position.z;
   if (Math.hypot(dx, dz) < 5) ally.g.rotation.y = Math.atan2(dx, dz);
   animChar(ally, 0, dt);
@@ -1125,6 +1590,7 @@ function updateInspection(dt){
         if (P.inv.rifle){ P.inv.rifle = false; S.lost.push('rifle'); lostNames.push('rifle'); }
         if (P.inv.cutters){ P.inv.cutters = false; S.lost.push('cutters'); lostNames.push('wire cutters'); }
         if (P.inv.bullets){ P.inv.bullets = 0; S.lost.push('bullets'); lostNames.push('bullets'); }
+        if (P.inv.jammer){ P.inv.jammer = false; P.jamOn = false; S.lost.push('jammer'); lostNames.push('jammer'); }
         S.notoriety++; log(`They found your ${lostNames.join(' and ')}. A rifle butt to the ribs.`, 'w'); hurt(15, 'wounds');
       } else log('Inspection over. They found nothing on you.');
       const w = stashes.find(s => s.ward);
@@ -1135,6 +1601,71 @@ function updateInspection(dt){
       if (D.stashFind && Math.random() < D.stashFind){ const s = stashes.filter(s => !s.ward && s.items.length); if (s.length){ const st = pick(s); S.lost.push(...st.items); st.items = []; log(`They searched ${st.name} and emptied it.`, 'w'); } }
     }
   }
+}
+function updateCutters(){
+  const it = items.find(i => i.type === 'cutters');
+  const held = P.inv.cutters || stashes.some(s => s.items.includes('cutters')) || S.lost.includes('cutters');
+  if (isNight() && !it && !held) spawnItem('cutters', 10);
+  if (!isNight() && it){ scene.remove(it.g); items = items.filter(i => i !== it); }
+}
+/* the guard house: one guard at the table by day, two asleep at night */
+const HOUSE = { det:0, wake:0 };
+const houseDay = makeChar(guardLook); houseDay.g.position.set(21.4, 0, 27.3); houseDay.g.rotation.y = Math.PI / 2; scene.add(houseDay.g);
+const houseSleep = [17.6, 22.4].map(x => { const c = makeChar(guardLook); c.g.position.set(x + .9, .62, 30.2); c.g.rotation.y = -Math.PI / 2; c.body.rotation.x = -Math.PI / 2; scene.add(c.g); return c; });
+function updateHouse(dt){
+  const night = isNight(), ins = insideB(), inHouse = ins && ins.name === 'guard';
+  houseDay.g.visible = !night; houseSleep.forEach(c => c.g.visible = night);
+  if (!inHouse || S.chase){ HOUSE.det = Math.max(0, HOUSE.det - dt); HOUSE.wake = Math.max(0, HOUSE.wake - dt * .3); return Math.max(HOUSE.det, HOUSE.wake); }
+  if (!night){
+    HOUSE.det += (P.crouch ? 1.1 : 1.8) * dt;
+    if (HOUSE.det >= 1){ HOUSE.det = 0; seize(null, 'The guard at the table'); P.x = 20; P.z = 23.4; }
+    return HOUSE.det;
+  }
+  const near = Math.min(...houseSleep.map(c => Math.hypot(P.x - c.g.position.x + .9, P.z - c.g.position.z)));
+  if (near < 2.6) HOUSE.wake += (P.crouch ? (P.moving ? .12 : .04) : (P.moving ? .9 : .4)) * dt;
+  else HOUSE.wake = Math.max(0, HOUSE.wake - .15 * dt);
+  if (HOUSE.wake >= 1){ HOUSE.wake = 0; seize(null, 'A guard wakes up, grabs you and'); P.x = 20; P.z = 23.4; }
+  return HOUSE.wake;
+}
+/* being caught on the red ground: everything you carry is taken, then your wardrobe is searched */
+function seize(g, who){
+  const inv = P.inv, taken = [];
+  if (inv.food){ taken.push(`${inv.food} bread`); inv.food = 0; }
+  if (inv.wood){ taken.push('firewood'); inv.wood = 0; }
+  if (inv.coat){ inv.coat = false; S.lost.push('coat'); taken.push('your coat'); player.torso.material = mat(CHARS[S.char].look.top); }
+  ['rifle', 'cutters', 'jammer'].forEach(k => { if (inv[k]){ inv[k] = false; S.lost.push(k); taken.push(ITEM[k].n.toLowerCase()); } });
+  if (inv.bullets){ inv.bullets = 0; S.lost.push('bullets'); taken.push('bullets'); }
+  P.jamOn = false; S.notoriety++; hurt(10, 'wounds');
+  log(`${who || 'The guard'} pins you to the ground${taken.length ? ' and takes everything: ' + taken.join(', ') : '. You have nothing on you'}.`, 'w');
+  learn('seize');
+  const searcher = g || guards.filter(x => !x.still).sort((a, b) => Math.hypot(a.x - WARD.x, a.z - WARD.z) - Math.hypot(b.x - WARD.x, b.z - WARD.z))[0];
+  if (searcher){ searcher.pur = null; searcher.inv = null; searcher.ward = {}; log('He is going to search your wardrobe too.', 'w'); }
+}
+function searchWardrobe(){
+  const w = stashes.find(s => s.ward);
+  if (w.items.length){ const n = w.items.length; S.lost.push(...w.items); w.items = []; log(`The guard turns your wardrobe out and takes ${n} hidden item${n > 1 ? 's' : ''}.`, 'w'); }
+  else log('The guard turns your wardrobe out. There is nothing in it.');
+}
+const houseEve = makeChar(guardLook); houseEve.g.position.set(23.6, 0, 27.6); houseEve.g.rotation.y = -Math.PI / 2; scene.add(houseEve.g);
+const CONVO = [
+  ['Guard, Sergei', 'Did the lieutenant shout at you again about the armory cameras?'],
+  ['Guard, Pavel', 'Every night. Those two cameras on the armory doors run on their own breaker.'],
+  ['Guard, Sergei', 'The grey box in the supply shed? Behind the crates?'],
+  ['Guard, Pavel', 'That one. Flip it and both cameras go dark. If he finds them off again, it is my head.'],
+  ['Guard, Sergei', 'Then keep the shed locked, idiot. Pour me more tea.']
+];
+function updateEavesdrop(dt){
+  const f = frac(), evening = f > .47 && f < .64 && !S.attack;
+  houseEve.g.visible = evening;
+  if (S.know.has('switch') || !evening || S.chase){ S.convo = null; return; }
+  const near = Math.hypot(P.x - LISTEN.x, P.z - LISTEN.z) < 2.3;
+  if (!S.convo){ if (!near) return; S.convo = { i:0, t:0 }; hintOnce('listen', 'Voices through the window. Stay close and listen.', 5); }
+  if (!near){ log('You moved away from the window and missed the rest.'); S.convo = null; return; }
+  S.convo.t -= dt;
+  if (S.convo.t > 0) return;
+  if (S.convo.i >= CONVO.length){ S.convo = null; learn('switch'); return; }
+  const [who, line] = CONVO[S.convo.i++];
+  S.subQ = []; S.subCur = null; say(who, line); S.convo.t = clamp(line.length * .06, 3.2, 8) + .3;
 }
 function updateMines(){
   if (!outside() || S.pending) return;
@@ -1163,43 +1694,89 @@ function sleepTick(){
   $('#sleepClock').textContent = $('#clock').textContent;
 }
 
-/* ---------- HUD ---------- */
-function objective(){
-  if (outside()) return ['Cross the minefield to the forest in the east.', D.hints || S.know.has('tracks') ? 'Mines were laid off the old tank tracks. Follow the tracks.' : 'Something about this field is not random.'];
-  if (S.gaps.length) return ['The east fence is open. Go, while you can.', D.hints ? 'Check the tower light before you move.' : ''];
-  if (P.inv.cutters) return ['Cut through the east fence where nobody is watching.', D.hints ? 'Hold E at the fence. Avoid the tower light and the patrol.' : ''];
-  const hint = D.hints ? (isNight() ? 'Night: stay in the dormitory unless you are making your move. Feed the stove, or sleep in your bed.' : 'Talk to the man in the dormitory. Look for wire cutters. Hide contraband before inspections.') : '';
-  return ['Survive. Find a way through the east fence.', hint];
+/* ---------- tasks ---------- */
+function taskState(){
+  const t = S.tk, inv = P.inv, o = (id, main, extra = {}) => Object.assign({ id, main, subs:[], hint:'', tut:'' }, extra);
+  if (outside() || S.chase) return S.chase ? o('chase', 'Run. Lose them in the forest.', { subs:[{ t:'Reach the trees', d:P.x > 77 }, { t:'Go deep into the forest', d:false }], hint:'Keep moving, crouch, use the dead trees. Stay on the tracks.' }) : o('field', 'Cross the field. Reach the trees.', { hint:S.know.has('tracks') ? 'Only on the tracks.' : 'Someone laid out this field. Think about how.' });
+  if (!t.leftDorm) return o('wake', 'Get up. Get your bearings.', { hint:'The dormitory door faces east.' });
+  if (!t.gotFood) return o('food', 'Find something to eat.', { hint:'Food is handed out at the refectory.' });
+  if (!t.ate) return o('eat', 'Eat.', { tut:`Press ${kb('R')} to eat.` });
+  if (!t.gotWood) return o('wood', 'The dormitory stove is dying. Find firewood.', { hint:'Wood is stacked by the west fence.' });
+  if (!t.fed) return o('fire', 'Keep the fire alive.', { hint:'Bring the wood to the stove in the dormitory.', tut:`Stand by the stove and press ${kb('E')}.` });
+  const siphoSub = t.siphoAsked ? [{ t:'Sipho wants something in return.', d:t.siphoTold }] : [];
+  if (t.met.size < 3 || !S.know.has('eastonly')) return o('learn', 'Learn how this camp works.', { subs:[{ t:`Talk to the other inmates (${t.met.size}/7)`, d:t.met.size >= 3 }, { t:'Find out which way leads out.', d:S.know.has('eastonly') }, ...siphoSub], hint:t.met.size >= 3 ? 'Tendai was a teacher. He knows the land around the camp.' : 'In daylight they are spread across the camp: the refectory, the yard, the woodpile, the work detail, barracks B.' });
+  const haveCut = inv.cutters || stashes.some(s => s.items.includes('cutters')) || S.gaps.length > 0;
+  const prep = [
+    { t:'Something to cut the wire.', d:haveCut },
+    { t:'Keep it out of the guards’ sight.', d:t.hid },
+    { t:'Warm clothes for the forest.', d:inv.coat },
+    { t:`Food for the road (${Math.min(inv.food, 2)}/2)`, d:inv.food >= 2 }
+  ];
+  const stashed = k => stashes.some(s => s.items.includes(k));
+  const optional = S.know.has('armory') || S.know.has('guardhouse') ? [{ t:'Optional: something against the drones', d:inv.jammer || stashed('jammer') }, { t:'Optional: a way to fight back out there', d:(inv.rifle || stashed('rifle')) && (inv.bullets > 0 || stashed('bullets')) }] : [];
+  const miss = prep.findIndex(s => !s.d);
+  if (miss >= 0){
+    const hints = [S.tk.cutClue ? (S.know.has('guardhouse') ? 'The cutters hang in the guard house at night. Go in quietly.' : 'The cutters are in the guard house at night. Patrick knows that house.') : 'Tunde carries wire for the fence repairs. He hears things.', 'Hide contraband before an inspection: the wardrobe, the woodpile or the truck.', 'Joseph knows about a coat.', 'Bread comes to the refectory every morning.'];
+    return o('prep', 'Get ready. You will get one clean chance.', { subs:[...prep, ...optional, ...siphoSub], hint:hints[miss] });
+  }
+  return o('go', 'Wait for darkness, or for chaos. Then the east fence.', {
+    subs:[{ t:'Carry the cutters.', d:inv.cutters || S.gaps.length > 0 }, { t:'Get through the wire.', d:false }, ...optional, ...siphoSub],
+    hint:S.know.has('cutspot') ? 'Straight east of the dormitory door. Watch the tower light.' : 'At night or during the shelling. The tower light sweeps the east side.'
+  });
+}
+function renderTasks(){
+  const ts = taskState();
+  if (ts.main !== S.taskMain){
+    if (S.taskMain){ S.doneTasks.push(S.taskMain); notify('New task', esc(ts.main), 't'); }
+    S.taskMain = ts.main; S.taskId = ts.id; S.taskT = 0; S.flash = true;
+  }
+  const showHint = ts.hint && S.taskT > D.hintAfter;
+  const html = `<div class="main"><span class="ico"><i></i></span><b>${esc(ts.main)}</b></div>${ts.subs.length ? `<ul>${ts.subs.map(s => `<li class="${s.d ? 'done' : ''}">${esc(s.t)}</li>`).join('')}</ul>` : ''}${showHint ? `<div class="hint">${esc(ts.hint)}</div>` : ''}`;
+  const ob = $('#obj');
+  if (html !== S.objHTML){ ob.innerHTML = html; S.objHTML = html; }
+  if (S.flash){ S.flash = false; ob.classList.remove('flash'); void ob.offsetWidth; ob.classList.add('flash'); }
+  if (ts.tut) hintOnce('tut-' + ts.id, ts.tut, 7);
+  S.lastTasks = ts;
 }
 function invHTML(){
   const i = P.inv, o = [];
-  if (i.food) o.push(`<span>Bread ×${i.food} ${kb('R')} eat</span>`); if (i.wood) o.push(`<span>Wood ×${i.wood} ${kb('E')} at stove</span>`); if (i.coat) o.push('<span>Coat (worn)</span>');
-  if (i.rifle) o.push(`<span class="c">Rifle ${kb('Right mouse')} aim ${kb('Click')} fire</span>`); if (i.bullets) o.push(`<span class="c">Bullets ${i.bullets}</span>`); if (i.cutters) o.push(`<span class="c">Wire cutters ${kb('Hold E')} at east fence</span>`);
+  if (i.food) o.push(`<span>Bread ×${i.food} ${kb('R')}</span>`);
+  if (i.wood) o.push(`<span>Firewood ×${i.wood}</span>`);
+  if (i.coat) o.push('<span>Coat</span>');
+  if (i.rifle) o.push('<span class="c">Rifle</span>');
+  if (i.bullets) o.push(`<span class="c">Bullets ${i.bullets}</span>`);
+  if (i.cutters) o.push('<span class="c">Wire cutters</span>');
+  if (i.jammer) o.push(`<span class="c">Jammer ${P.jamOn ? 'ON' : ''} ${Math.ceil(P.jamBat)}s ${kb('G')}</span>`);
   return o.join('');
 }
-let hudT = 0;
+let hudT = 0, promptHTML = '';
 function updateHUD(dt, seen, dr){
   $('#mWarm').style.width = P.warm + '%'; $('#mFood').style.width = P.food + '%'; $('#mHp').style.width = P.hp + '%';
   $('#seen').classList.toggle('on', seen > .02); $('#seen b').style.width = seen * 100 + '%';
   $('#dronedet').classList.toggle('on', dr > .02); $('#dronedet b').style.width = dr * 100 + '%';
-  $('#prompt').innerHTML = promptFor(S.near);
+  const ph = promptFor(S.near); if (ph !== promptHTML){ $('#prompt').innerHTML = ph; promptHTML = ph; }
   $('#cross').style.display = P.aim ? 'block' : 'none';
+  { const rz = restricted(); const zt = S.chase ? 'Escape · they are after you' : guards.some(g => g.pur) ? 'A guard is after you · lose him or he takes everything' : rz ? `Restricted · ${rz.n}` : ''; if ($('#zone').textContent !== zt) $('#zone').textContent = zt; }
   $('#dial').style.transform = `rotate(${S.yaw}rad)`; document.querySelectorAll('#dial b').forEach(b => b.style.transform = `rotate(${-S.yaw}rad)`);
   bannerT -= dt; if (bannerT <= 0) $('#banner').textContent = '';
+  hintT -= dt; if (hintT <= 0 && $('#hint').innerHTML) $('#hint').innerHTML = '';
+  if (seen > .25) hintOnce('crouch', `Press ${kb('C')} to crouch. Guards and drones notice you less.`, 6);
+  if (S.near && S.near.kind === 'inmate') hintOnce('talk', `Press ${kb('E')} to talk. Press it again to hear the rest.`, 6);
   S.hurtFlash = Math.max(0, S.hurtFlash - dt * 1.5);
   const danger = Math.max(S.hurtFlash, P.warm < 15 ? .4 : 0, P.hp < 25 ? .5 : 0);
   $('#vign').style.boxShadow = `inset 0 0 160px 40px rgba(140,0,0,${danger * .55})`;
   hudT -= dt; if (hudT > 0) return; hudT = .25;
   const f = (S.t / DAY) % 1, hr = (6 + f * 24) % 24;
   $('#clock').textContent = `${String(Math.floor(hr)).padStart(2, '0')}:${String(Math.floor(hr % 1 * 60)).padStart(2, '0')}`;
-  $('#dayinfo').textContent = `Day ${S.day} · ${isNight() ? 'night, curfew' : 'day'} · attempt ${S.fails + 1}`;
-  const [o, h] = objective(); $('#obj').innerHTML = `<b>${o}</b>${h ? `<em>${h}</em>` : ''}`;
-  $('#inv').innerHTML = invHTML();
+  $('#dayinfo').textContent = `Day ${S.day} · ${isNight() ? 'curfew' : 'daylight'}`;
+  renderTasks();
+  const ih = invHTML(); if (ih !== S.invHTML){ $('#inv').innerHTML = ih; S.invHTML = ih; }
 }
 
 /* ---------- main update ---------- */
 function update(dt){
-  S.t += dt;
+  S.t += dt; S.playT += dt; S.taskT += dt; updateSubs(dt);
+  if (!S.tk.leftDorm && !insideB()) S.tk.leftDorm = true;
   const f = (S.t / DAY) % 1, day = Math.floor(S.t / DAY) + 1;
   if (day !== S.day) morning(false);
   setLight(lightLevel(f));
@@ -1207,14 +1784,19 @@ function update(dt){
   S.near = S.pending ? null : interactables();
   movePlayer(dt);
   updateMeters(dt);
-  const seen = updateGuards(dt), dr = updateDrones(dt);
-  updateAttack(dt); updateMarkers(dt); updateNPCs(dt); updateInspection(dt); updateMines();
-  items.forEach((it, i) => { it.m.position.y = .3 + Math.sin(S.t * 2 + i) * .06; it.m.rotation.y += dt * .6; });
+  const seen = Math.max(updateGuards(dt), updateCameras(dt), updateHouse(dt)), dr = updateDrones(dt);
+  updateAttack(dt); updateMarkers(dt); updateNPCs(dt); updateInspection(dt); updateMines(); updateChase(dt); updateCutters(); updateEavesdrop(dt);
+  if (!P.inv.jammer) P.jamOn = false;
+  if (P.jamOn){ P.jamBat -= dt; if (P.jamBat <= 0){ P.jamBat = 0; P.jamOn = false; log('The jammer battery is dead.'); } }
+  jamRing.visible = P.jamOn; jamRing.position.set(P.x, .09, P.z); jamRing.material.opacity = .18 + .1 * Math.sin(S.t * 6);
+  if (!S.attack) tracers.forEach(t => { if (t.t > 0){ t.t -= dt; if (t.t <= 0) t.l.visible = false; } });
+  if (restricted()) hintOnce('rz', 'Red ground: the whole east side of the camp is restricted. If a guard sees you here, he chases you and takes everything you carry.', 7);
+  items.forEach((it, i) => { if (it.type === 'cutters') return; it.m.position.y = .3 + Math.sin(S.t * 2 + i) * .06; it.m.rotation.y += dt * .6; });
   barrels.forEach((b, i) => { const k = 1 + Math.sin(S.t * 11 + i * 3) * .12; b.flame.scale.set(k, k + Math.sin(S.t * 7) * .1, k); b.light.intensity = 10 + Math.sin(S.t * 13 + i) * 2; });
   S.nextFlash -= dt; if (S.nextFlash <= 0){ S.nextFlash = rand(2, 7) * (isNight() ? .6 : 1.5); horizonLight.position.x = rand(-80, 80); horizonLight.intensity = 900; sfx.boom(.12); }
   horizonLight.intensity *= Math.pow(.02, dt);
   if (S.pending){ S.pending.t -= dt; if (S.pending.t <= 0) fail(S.pending.kind); }
-  if (P.x > 77 && S.state === 'play' && !S.pending) win();
+  if (P.x > 90 && S.state === 'play' && !S.pending) win();
   sfx.wind(isNight() ? .09 : .05);
   updateHUD(dt, seen, dr);
 }
@@ -1234,105 +1816,220 @@ function frame(now){
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (S.state === 'play'){ if (S.sleep) sleepTick(); else update(dt); }
   else if (S.state === 'menu'){ setLight(.85); }
-  labels.forEach(l => { const d = camera.position.distanceTo(l.sp.position); l.sp.material.opacity = clamp((l.far - d) / (l.far * .25), 0, 1); l.sp.visible = l.sp.material.opacity > .01; });
-  updateFx(dt); updateSnow(dt); updateCamera(dt);
+  labels.forEach(l => { const d = camera.position.distanceTo(l.sp.position); const nd = l.far > 20 ? 10 : l.far > 12 ? 2 : 3; l.sp.material.opacity = clamp((l.far - d) / (l.far * .25), 0, 1) * clamp((d - nd) / (nd * .6 + 1), 0, 1); l.sp.visible = (S.opt.labels || l.far < 10) && l.sp.material.opacity > .01; });
+  updateFx(dt); updateSnow(dt); updateCamera(dt); updateStoveBar();
   renderer.render(scene, camera);
 }
 requestAnimationFrame(frame);
 
-/* ---------- screens ---------- */
-const show = id => ['menu', 'story', 'fail', 'win', 'pause', 'howto'].forEach(s => $('#' + s).hidden = s !== id);
-function renderMenu(){
-  $('#chars').innerHTML = Object.entries(CHARS).map(([k, c]) => `<button class="char ${S.char === k ? 'sel' : ''}" data-c="${k}"><h3>${c.name}</h3><small>${c.age} · ${c.from}</small><small>${c.was}</small><small>Promised: ${c.promised}</small></button>`).join('');
-  $('#diffs').innerHTML = Object.entries(DIFF).map(([k, d]) => `<button class="diff ${S.diff === k ? 'sel' : ''}" data-d="${k}">${d.name}<small>${d.desc}</small></button>`).join('');
+/* ---------- screens and menus ---------- */
+const SCREENS = ['title', 'newgame', 'story', 'item', 'pause', 'fail', 'win'];
+function show(id){
+  SCREENS.forEach(s => $('#' + s).hidden = s !== id);
+  S.screen = id || null; document.body.classList.toggle('menuopen', !!id);
+  if (id) setOn($('#' + id).querySelector('.mbtn:not([disabled])'));
 }
-$('#chars').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b){ S.char = b.dataset.c; renderMenu(); } });
-$('#diffs').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b){ S.diff = b.dataset.d; renderMenu(); } });
+const menuButtons = () => S.screen ? [...$('#' + S.screen).querySelectorAll('.mbtn:not([disabled])')] : [];
+function setOn(b){ document.querySelectorAll('.mbtn.on').forEach(x => { if (x !== b) x.classList.remove('on'); }); if (b) b.classList.add('on'); }
+document.addEventListener('mouseover', e => { const b = e.target.closest && e.target.closest('.mbtn'); if (b && !b.disabled) setOn(b); });
+function menuKey(e){
+  const bs = menuButtons(); if (!bs.length) return;
+  const i = bs.findIndex(b => b.classList.contains('on'));
+  if (['ArrowDown', 'KeyS'].includes(e.code)){ e.preventDefault(); const b = bs[(i + 1) % bs.length]; setOn(b); b.scrollIntoView({ block:'nearest' }); }
+  else if (['ArrowUp', 'KeyW'].includes(e.code)){ e.preventDefault(); const b = bs[(i - 1 + bs.length) % bs.length]; setOn(b); b.scrollIntoView({ block:'nearest' }); }
+  else if (['Enter', 'NumpadEnter', 'Space', 'KeyE'].includes(e.code)){ e.preventDefault(); (bs[i] || bs[0]).click(); }
+  else if (['Escape', 'KeyP', 'Backspace'].includes(e.code)){ e.preventDefault(); back(); }
+}
+function back(){
+  const s = S.screen;
+  if (s === 'pause') enterPlay();
+  else if (s === 'newgame') toTitle();
+  else if (s === 'title') $('#titleSide').hidden = true;
+  else if (s === 'item') enterPlay();
+  else if (s === 'story') nextStory();
+}
+const sideOf = sc => sc === 'title' ? $('#titleSide') : sc === 'pause' ? $('#pauseSide') : sc === 'fail' ? $('#failSide') : null;
+function openPanel(side, name){ if (!side) return; side.hidden = false; side.dataset.panel = name; side.innerHTML = panel(name); bindPanel(side); }
+document.addEventListener('click', e => { const b = e.target.closest('.mbtn'); if (b && !b.disabled && b.dataset.act) act(b.dataset.act, b); });
+function act(a){
+  initAudio();
+  if (a === 'new'){ renderNewGame(); show('newgame'); return; }
+  if (['how', 'opts', 'about', 'journal', 'stats'].includes(a)){ openPanel(sideOf(S.screen), a); return; }
+  if (a.startsWith('char:')){ S.char = a.slice(5); renderNewGame(a); return; }
+  if (a.startsWith('diff:')){ S.diff = a.slice(5); renderNewGame(a); return; }
+  if (a === 'begin'){ newGame(); S.state = 'story'; storyI = 0; show('story'); showStory(); return; }
+  if (a === 'back' || a === 'menu'){ toTitle(); return; }
+  if (a === 'again'){ renderNewGame(); S.state = 'menu'; show('newgame'); return; }
+  if (a === 'next'){ nextStory(); return; }
+  if (a === 'take' || a === 'resume'){ enterPlay(); return; }
+  if (a === 'restart'){ newGame(); enterPlay(); return; }
+  if (a === 'retry'){ resetAfterFail(); enterPlay(`Day ${S.day}. You are back in the dormitory. ${CHARS[allyKey()].short} hands you some water.`); return; }
+}
+function lockPointer(){ if (!S.noLock){ try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => { S.noLock = true; }); } catch (e) { S.noLock = true; } } }
+function enterPlay(msg){
+  if (S.chase) sfx.siren(true);
+  show(null); $('#hud').hidden = false; S.state = 'play'; canvas.focus(); last = performance.now();
+  if (msg) log(msg);
+  lockPointer();
+}
+function toTitle(){
+  clearChase();
+  S.state = 'menu'; S.sleep = false; $('#sleepov').classList.remove('on'); $('#hud').hidden = true; $('#titleSide').hidden = true;
+  if (document.pointerLockElement) document.exitPointerLock();
+  sfx.drone(0, 0); show('title');
+}
+function renderNewGame(keep){
+  const L = $('#ngList');
+  L.innerHTML = '<div class="mgroup">Who you are</div>'
+    + Object.entries(CHARS).map(([k, c]) => `<button class="mbtn ${S.char === k ? 'sel' : ''}" data-act="char:${k}">${c.name}<small>${c.from.split(', ')[1]}</small></button>`).join('')
+    + '<div class="mgroup">Difficulty</div>'
+    + Object.entries(DIFF).map(([k, d]) => `<button class="mbtn ${S.diff === k ? 'sel' : ''}" data-act="diff:${k}">${d.name}<small>${S.diff === k ? 'chosen' : ''}</small></button>`).join('')
+    + '<div class="mgroup">&nbsp;</div><button class="mbtn" data-act="begin">Begin</button><button class="mbtn" data-act="back">Back</button>';
+  const c = CHARS[S.char], d = DIFF[S.diff];
+  $('#ngSide').innerHTML = `<h3>${c.name}</h3>
+    <div class="row"><span>Age</span>${c.age}</div><div class="row"><span>From</span>${c.from}</div>
+    <div class="row"><span>Before</span>${c.was}</div><div class="row"><span>Promised</span>${c.promised}</div>
+    <h4>${d.name}</h4><p>${d.desc}</p>
+    <p class="muted">Nobody will tell you how to get out. Look around, talk to the other inmates and remember what they say. Your current task is shown at the top left.</p>`;
+  setOn((keep && L.querySelector(`[data-act="${keep}"]`)) || L.querySelector('.mbtn'));
+}
 let storyI = 0;
 function showStory(){
   const c = CHARS[S.char], [k, t, x] = c.intro[storyI];
-  $('#stKick').textContent = k; $('#stTitle').textContent = t; $('#stText').textContent = x;
-  $('#stDots').textContent = `${c.name} · ${storyI + 1} of ${c.intro.length}`;
+  $('#stKick').textContent = k; $('#stText').textContent = x;
+  $('#stDots').textContent = `${t} · ${storyI + 1} / ${c.intro.length}`;
   $('#stNext').textContent = storyI === c.intro.length - 1 ? 'Enter the camp' : 'Continue';
+  setOn($('#stNext'));
 }
-$('#startBtn').addEventListener('click', () => { initAudio(); newGame(); S.state = 'story'; storyI = 0; showStory(); show('story'); });
-$('#stNext').addEventListener('click', () => {
+function nextStory(){
   storyI++;
   if (storyI < CHARS[S.char].intro.length){ showStory(); return; }
-  S.state = 'howto'; $('#howGo').textContent = 'Enter the camp'; refreshLayout(); show('howto');
-});
+  enterPlay();
+  hintOnce('move', `Use ${MOVE()} to move and the mouse to look around. Click the game if the view does not turn.`, 9);
+}
 function howHTML(){
   const row = (k, t) => `<tr><td>${k}</td><td>${t}</td></tr>`;
-  return `<div class="hgrid"><div><h3 style="font-size:22px;margin-bottom:6px">Controls</h3><table class="keys">
-    ${row(MOVE() + ' or arrows', 'Move')}
-    ${row(kb('Mouse'), 'Look around. Click the game first; if the pointer does not lock, drag with the left button')}
-    ${row(kb('Shift'), 'Run (uses more food)')}
-    ${row(kb('C'), 'Crouch on/off: guards and drones notice you less')}
-    ${row(kb('E'), 'Take an object, talk, hide or take contraband, feed the stove, sleep')}
-    ${row(kb('Hold E'), 'Cut the east fence (needs wire cutters)')}
-    ${row(kb('R'), 'Eat bread')}
-    ${row(kb('Right mouse'), 'Aim the rifle')}
-    ${row(kb('Left click') + kb('F'), 'Shoot (rifle and bullets needed)')}
-    ${row(kb('H'), 'This help')}
-    ${row(kb('P') + kb('Esc'), 'Pause')}
-  </table></div><div><h3 style="font-size:22px;margin-bottom:6px">Objects</h3><table class="keys">
-    ${row('Bread', ITEM.food.use())}
-    ${row('Firewood', ITEM.wood.use())}
-    ${row('Padded coat', ITEM.coat.use())}
-    ${row('Wire cutters', ITEM.cutters.use())}
-    ${row('Rifle, bullets', ITEM.rifle.use())}
-    ${row('Your bed', `In the dormitory, red blanket. Press ${kb('E')} after dark to sleep until morning.`)}
-    ${row('Hiding spots', `Wardrobe (dormitory), woodpile, wrecked truck. Press ${kb('E')} to hide or take contraband. Guards sometimes search the wardrobe.`)}
+  return `<h3>How to play</h3><p class="muted">Escape the camp. Nobody will tell you how: look around, talk to the other inmates and remember what they say. Your current task is at the top left; press ${kb('J')} for the journal.</p>
+  <h4>Controls</h4><table class="keys">
+  ${row(MOVE() + ' / arrows', 'Move')}
+  ${row(kb('Mouse'), 'Look around (click the game first, or drag with the left button)')}
+  ${row(kb('Shift'), 'Run (uses more food)')}
+  ${row(kb('C'), 'Crouch: guards and drones notice you less')}
+  ${row(kb('E'), 'Take, talk, give, hide or take contraband, feed the stove, sleep')}
+  ${row(kb('Hold E'), 'Cut the wire (needs cutters)')}
+  ${row(kb('R'), 'Eat')}
+  ${row(kb('G'), 'Switch the signal jammer on or off')}
+  ${row(kb('Right mouse') + kb('Click'), 'Aim and shoot drones (rifle and bullets)')}
+  ${row(kb('J') + ' ' + kb('H'), 'Journal / this help')}
+  ${row(kb('P') + kb('Esc'), 'Pause menu')}
   </table>
-  <p class="note">Glowing rings on the ground mark objects; red rings are contraband. Yellow fans are what guards and the tower can see. Red circles under drones show where they can spot you.</p></div></div>`;
+  <h4>Surviving the camp</h4><table class="keys">
+  ${row('Warmth', 'Drops outside, faster at night. Fire barrels, the dormitory stove and a coat keep it up.')}
+  ${row('Food', 'Drops all the time. Bread comes to the refectory every morning.')}
+  ${row('Guards', 'The pale fans on the ground show what they see. Seen on the red ground (their house, the armory, the shed, the tower, the east fence) or carrying a rifle, a guard chases you, takes everything you carry and searches your wardrobe. Outside after dark or cutting the wire, they shoot.')}
+  ${row('Break-ins', 'Every locked building can be forced: hold E at its door or window. The guards repair it the next morning.')}
+  ${row('Cameras', 'The blue fans. If one sees you where you should not be, the nearest guards come to look. A jammer blinds them, and some of them can be switched off, if you find out how.')}
+  ${row('Drones', 'They only come once you are on the run. The red circles show where they can spot you: get under a tree, or switch on a jammer.')}
+  ${row('Escape', 'Once you are through the wire, the alarm goes up and guards come after you. Run for the forest.')}
+  ${row('Inspections', 'Guards search you, and sometimes the dormitory wardrobe. Hide contraband first.')}
+  </table>`;
 }
-function refreshLayout(){
-  document.querySelectorAll('[data-lay]').forEach(b => b.classList.toggle('sel', b.dataset.lay === S.layout));
-  $('#howBody').innerHTML = howHTML(); $('#pauseBody').innerHTML = howHTML();
-  $('#help').innerHTML = `${MOVE()}move ${kb('E')}use ${kb('R')}eat ${kb('C')}crouch ${kb('H')}help ${kb('P')}pause`;
+function knowHTML(){ return S.know && S.know.size ? [...S.know].map(k => `<li>${KNOW[k]}</li>`).join('') : '<li class="muted">Nothing yet. Talk to the other inmates and watch the guards.</li>'; }
+function journalHTML(){
+  const ts = S.lastTasks || taskState(), a = CHARS[allyKey()];
+  const people = [];
+  if (S.said.has('met')) people.push(`<b>${a.short}</b><span>${a.from}. Sleeps in your dormitory.</span>`);
+  INMATES.forEach(m => { if (S.tk.met.has(m.id)) people.push(`<b>${m.name}</b><span>${m.from}. ${m.note}${m.id === 'sipho' && S.tk.siphoAsked && !S.tk.siphoTold ? ' He wants bread before he talks.' : ''}</span>`); });
+  return `<h3>Journal</h3>
+  <h4>Now</h4><ul class="tasks"><li>${esc(ts.main)}</li>${ts.subs.map(s => `<li class="${s.d ? 'done' : ''}">${esc(s.t)}</li>`).join('')}</ul>
+  ${S.doneTasks.length ? `<h4>Done</h4><ul class="tasks">${S.doneTasks.map(t => `<li class="done">${esc(t)}</li>`).join('')}</ul>` : ''}
+  <h4>People</h4>${people.length ? `<div class="who">${people.join('')}</div>` : '<p class="muted">You have not spoken to anyone yet.</p>'}
+  <h4>What you know</h4><ul class="know">${knowHTML()}</ul>`;
 }
-document.addEventListener('click', e => { const b = e.target.closest('[data-lay]'); if (b){ S.layout = b.dataset.lay; refreshLayout(); } });
-function showHelp(){ if (S.state !== 'play') return; S.state = 'help'; if (document.pointerLockElement) document.exitPointerLock(); $('#howGo').textContent = 'Back to the game'; refreshLayout(); sfx.drone(0, 0); show('howto'); }
-function resumeFromHelp(){ show(null); S.state = 'play'; canvas.focus(); last = performance.now(); lockPointer(); }
-function lockPointer(){ if (!S.noLock){ try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => { S.noLock = true; }); } catch (e) { S.noLock = true; } } }
-$('#howGo').addEventListener('click', () => {
-  if (S.state === 'help'){ resumeFromHelp(); return; }
-  show(null); $('#hud').hidden = false; S.state = 'play'; canvas.focus();
-  log(`${CHARS[S.char].short}, the dormitory. Talk to ${CHARS[allyKey()].short}, he has been here longer.`);
-  lockPointer();
-});
-function knowHTML(){ return S.know.size ? [...S.know].map(k => `<li>${KNOW[k]}</li>`).join('') : '<li>Nothing yet. Talk to the other prisoners and watch the guards.</li>'; }
+function statsHTML(){
+  const s = Math.floor(S.playT || 0), hms = [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(n => String(n).padStart(2, '0')).join(':');
+  const st = (k, v) => `<div class="stat">${k}<i></i><b>${v}</b></div>`;
+  return `${st('Play time', hms)}${st('Day', S.day)}${st('Attempts', S.fails + 1)}${st('Character', CHARS[S.char].name)}${st('Difficulty', D.name)}
+  <h4>Current task</h4><p>${esc((S.lastTasks || taskState()).main)}</p>`;
+}
+function optsHTML(){
+  const o = S.opt;
+  return `<h3>Options</h3>
+  <div class="opt"><span>Keyboard</span><div class="seg"><button data-lay="qwerty" class="${S.layout === 'qwerty' ? 'sel' : ''}">QWERTY</button><button data-lay="azerty" class="${S.layout === 'azerty' ? 'sel' : ''}">AZERTY</button></div></div>
+  <div class="opt"><label for="oSens">Mouse sensitivity</label><input id="oSens" type="range" min="0.3" max="2.5" step="0.1" value="${o.sens}"></div>
+  <div class="opt"><label for="oVol">Volume</label><input id="oVol" type="range" min="0" max="1" step="0.05" value="${o.vol}"></div>
+  <div class="opt"><span>Building names</span><div class="seg"><button data-lbl="1" class="${o.labels ? 'sel' : ''}">Shown</button><button data-lbl="0" class="${o.labels ? '' : 'sel'}">Hidden</button></div></div>
+  <p class="muted">Movement uses the physical key positions, so it works on both layouts. The layout setting changes which letters the game shows.</p>`;
+}
+function aboutHTML(){
+  return `<h3>About</h3><p>One-Way Ticket is a prototype about African men recruited with fake job offers and sent to the front line of the war in Ukraine. Kwame, Brian and the other inmates are fictional composites; the pattern of their recruitment comes from news reports.</p>
+  <h4>Read more</h4><p><a href="https://www.aljazeera.com/amp/news/2026/2/25/ukraine-claims-russia-enlisting-over-1700-african-mercenaries" target="_blank" rel="noopener">Al Jazeera</a> · <a href="https://africacenter.org/spotlight/russia-deceptive-war-recruitment-ensnares-africans/" target="_blank" rel="noopener">Africa Center for Strategic Studies</a> · <a href="https://www.fpri.org/article/2026/04/false-promises-russian-military-trafficking-in-africa/" target="_blank" rel="noopener">FPRI</a></p>`;
+}
+function panel(n){ return n === 'how' ? howHTML() : n === 'opts' ? optsHTML() : n === 'about' ? aboutHTML() : n === 'journal' ? journalHTML() : statsHTML(); }
+function bindPanel(side){
+  const redo = () => openPanel(side, side.dataset.panel);
+  side.querySelectorAll('[data-lay]').forEach(b => b.onclick = () => { S.layout = S.opt.layout = b.dataset.lay; saveOpt(); redo(); });
+  side.querySelectorAll('[data-lbl]').forEach(b => b.onclick = () => { S.opt.labels = b.dataset.lbl === '1'; saveOpt(); redo(); });
+  const sens = side.querySelector('#oSens'); if (sens) sens.oninput = () => { S.opt.sens = +sens.value; saveOpt(); };
+  const vol = side.querySelector('#oVol'); if (vol) vol.oninput = () => { S.opt.vol = +vol.value; sfx.vol(S.opt.vol); saveOpt(); };
+}
+function refreshLayout(){ ['titleSide', 'pauseSide'].forEach(id => { const s = $('#' + id); if (!s.hidden && s.dataset.panel) openPanel(s, s.dataset.panel); }); }
+const ITEM_TEXT = {
+  food:['A heel of black bread, hard enough to knock on.', '"Eat it slowly. It is all you get." Joseph, at the refectory'],
+  wood:['Damp birch logs. They will burn, slowly, if you are patient.', ''],
+  coat:['A padded army coat. A name is inked inside the collar and scratched out.', ''],
+  cutters:['Heavy wire cutters, the handles wrapped in tape.', '"One clean cut. Then you run." Tunde'],
+  rifle:['An old rifle with a worn strap. It will not win anything here.', ''],
+  bullets:['A small box of rifle rounds. Five inside.', ''],
+  jammer:['A grey box with three stubby antennas and a battery taped to its side.', '"Switch it on and the drones forget you exist. For a minute." Tendai']
+};
+const ITEM_ART = {
+  food:'<svg viewBox="0 0 200 200"><ellipse cx="100" cy="128" rx="74" ry="36" fill="#6d4522"/><path d="M28 126c2-48 142-48 144 0z" fill="#a8743c"/><path d="M60 96l12 20M94 86l8 24M128 90l6 22" stroke="#5b3818" stroke-width="6" stroke-linecap="round"/></svg>',
+  wood:'<svg viewBox="0 0 200 200"><g fill="#7a5c40" stroke="#3b2a1c" stroke-width="4"><rect x="30" y="112" width="140" height="34" rx="17"/><rect x="40" y="76" width="130" height="34" rx="17"/><rect x="50" y="40" width="110" height="34" rx="17"/></g><g fill="#c9a77d" stroke="#3b2a1c" stroke-width="3"><circle cx="47" cy="129" r="15"/><circle cx="57" cy="93" r="15"/><circle cx="67" cy="57" r="15"/></g></svg>',
+  coat:'<svg viewBox="0 0 200 200"><path d="M70 30l30 18 30-18 40 22-14 60-16-6v84H60v-84l-16 6-14-60z" fill="#3f4a33" stroke="#1d2318" stroke-width="4"/><path d="M100 48v142" stroke="#1d2318" stroke-width="4"/><g fill="#c9b98f"><circle cx="90" cy="80" r="4"/><circle cx="90" cy="110" r="4"/><circle cx="90" cy="140" r="4"/></g></svg>',
+  cutters:'<svg viewBox="0 0 200 200"><g stroke-linecap="round"><path d="M100 96L58 176M100 96l42 80" stroke="#b33a2e" stroke-width="16"/><path d="M100 96L84 30M100 96l16-66" stroke="#9aa0a6" stroke-width="12"/></g><circle cx="100" cy="96" r="9" fill="#e9e3d6"/></svg>',
+  rifle:'<svg viewBox="0 0 200 200"><path d="M14 104h120l10-8h42v12l-40 6-18 22h-22l4-18H14z" fill="#2b2d2f" stroke="#111" stroke-width="3"/><path d="M60 108h40l-8 30h-20z" fill="#6b4a2e"/></svg>',
+  jammer:'<svg viewBox="0 0 200 200"><rect x="52" y="86" width="96" height="70" rx="6" fill="#3d4a3a" stroke="#1d2318" stroke-width="4"/><g stroke="#1d2318" stroke-width="6" stroke-linecap="round"><path d="M72 86V44"/><path d="M100 86V34"/><path d="M128 86V44"/></g><rect x="64" y="104" width="40" height="34" fill="#c9b98f"/><circle cx="128" cy="121" r="7" fill="#c8383d"/></svg>',
+  bullets:'<svg viewBox="0 0 200 200"><rect x="40" y="90" width="120" height="70" fill="#4b5a33" stroke="#1d2318" stroke-width="4"/><g fill="#c9a24a" stroke="#6e5420" stroke-width="2">' + [0, 1, 2, 3, 4].map(i => `<path d="M${56 + i * 20} 92V58q6-14 12 0v34z"/>`).join('') + '</g></svg>'
+};
+function itemModal(ty){
+  S.state = 'modal'; sfx.drone(0, 0); for (const k in keys) keys[k] = false;
+  const it = ITEM[ty], tx = ITEM_TEXT[ty];
+  $('#itName').textContent = it.n; $('#itDesc').textContent = tx[0]; $('#itUse').innerHTML = it.use(); $('#itQuote').textContent = tx[1];
+  $('#itArt').innerHTML = ITEM_ART[ty];
+  show('item');
+}
 function fail(kind){
   const r = REASONS[kind] || REASONS.wounds;
+  sfx.siren(false);
   S.state = 'fail'; S.fails++; S.notoriety++; learn(r.k); if (kind === 'mine') learn('tracks');
   if (document.pointerLockElement) document.exitPointerLock();
-  $('#fKick').textContent = `Attempt ${S.fails} failed · day ${S.day}`;
-  $('#fTitle').textContent = r.t; $('#fText').textContent = r.x; $('#fLesson').textContent = r.l;
   const cons = ['You lose everything you were carrying.'];
   if (D.loseStash && stashes.some(s => s.items.length)) cons.push('They tear the camp apart. Your hiding places are empty.');
   cons.push('The guards will watch you more closely now.');
-  $('#fCons').textContent = cons.join(' ');
-  $('#fKnow').innerHTML = knowHTML();
-  sfx.drone(0, 0);
-  show('fail');
+  $('#fKick').textContent = `Attempt ${S.fails} failed`;
+  const side = $('#failSide'); side.dataset.panel = '';
+  side.innerHTML = `<h3 class="big">${r.t}</h3><p>${r.x}</p><div class="lesson"><b>What you learned</b><p>${r.l}</p></div><p class="muted">${cons.join(' ')}</p><h4>Everything you know</h4><ul class="know">${knowHTML()}</ul>`;
+  sfx.drone(0, 0); show('fail');
 }
-$('#retryBtn').addEventListener('click', () => {
-  resetAfterFail(); show(null); S.state = 'play'; canvas.focus();
-  log(`Day ${S.day}. You are back in the dormitory. ${CHARS[allyKey()].short} hands you some water.`);
-  if (!S.noLock){ try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => { S.noLock = true; }); } catch (e) { S.noLock = true; } }
-});
 function win(){
+  sfx.siren(false);
   S.state = 'win'; if (document.pointerLockElement) document.exitPointerLock();
   const c = CHARS[S.char];
-  $('#wKick').textContent = `Escaped · day ${S.day} · ${S.fails + 1} attempt${S.fails ? 's' : ''} · ${D.name}`;
-  $('#wText').textContent = c.epilogue; $('#hud').hidden = true; sfx.drone(0, 0); show('win');
+  $('#wKick').textContent = `Escaped · day ${S.day}`;
+  $('#wText').textContent = `${c.epilogue} (${S.fails + 1} attempt${S.fails ? 's' : ''}, ${D.name}.)`;
+  $('#hud').hidden = true; sfx.drone(0, 0); show('win');
 }
-$('#againBtn').addEventListener('click', () => { S.state = 'menu'; $('#hud').hidden = true; renderMenu(); show('menu'); });
-function pauseGame(){ if (S.state !== 'play' || S.sleep) return; S.state = 'pause'; if (document.pointerLockElement) document.exitPointerLock(); $('#pKnow').innerHTML = knowHTML(); refreshLayout(); sfx.drone(0, 0); show('pause'); }
-$('#resumeBtn').addEventListener('click', () => { show(null); S.state = 'play'; canvas.focus(); last = performance.now(); if (!S.noLock){ try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => { S.noLock = true; }); } catch (e) { S.noLock = true; } } });
-$('#quitBtn').addEventListener('click', () => { S.state = 'menu'; $('#hud').hidden = true; renderMenu(); show('menu'); });
-renderMenu(); refreshLayout();
-window.__game = { wake, startSleep, sleepTick, labels, sim:(sec)=>{ for (let i = 0; i < sec * 20 && S.state === 'play'; i++) update(.05); }, keys, renderer, S, P, D:() => D, stashes, get mines(){ return mines; }, get guards(){ return guards; }, drones, tower, get items(){ return items; }, interact, startAttack, fail };
+function pauseGame(name){
+  if (S.state !== 'play' || S.sleep) return;
+  sfx.siren(false);
+  S.state = 'pause'; if (document.pointerLockElement) document.exitPointerLock(); sfx.drone(0, 0);
+  show('pause'); openPanel($('#pauseSide'), name || 'stats');
+  if (name) setOn($('#pause').querySelector(`[data-act="${name}"]`));
+}
+show('title');
+window.__game = { CAMS, BREAK, interactables, get convo(){ return S.convo; }, wake, startSleep, sleepTick, labels, sim:(sec)=>{ for (let i = 0; i < sec * 20 && S.state === 'play'; i++) update(.05); }, keys, renderer, S, P, D:() => D, stashes, get mines(){ return mines; }, get guards(){ return guards; }, drones, tower, get items(){ return items; }, interact, startAttack, fail, INMATES, taskState, talkInmate, act, ready, eat };
+
 }
 </script>
 </body>
