@@ -336,7 +336,7 @@ ul.tasks li.done::before{background:var(--red);border-color:var(--red)}
 
 <div id="title" class="scr">
   <div class="col">
-    <h1 class="logo">One-Way<br>Ticket<small>A prototype</small></h1>
+    <h1 class="logo">One-Way<br>Ticket</h1>
     <span class="orn" style="margin-left:0"></span>
     <div class="mlist">
       <button class="mbtn" data-act="new">New game</button>
@@ -395,10 +395,9 @@ ul.tasks li.done::before{background:var(--red);border-color:var(--red)}
 
 <div id="fail" class="scr" hidden>
   <div class="col">
-    <span class="plate" id="fKick">Attempt failed</span><span class="orn"></span>
+    <span class="plate" id="fKick">Game over</span><span class="orn"></span>
     <div class="mlist">
-      <button class="mbtn" data-act="retry">Wake up in the dormitory</button>
-      <button class="mbtn" data-act="journal">Journal</button>
+      <button class="mbtn" data-act="restart">Start again</button>
       <button class="mbtn" data-act="menu">Main menu</button>
     </div>
   </div>
@@ -466,10 +465,10 @@ const CHARS = {
 };
 const KNOW = {
   curfew:'At night, anyone outside the dormitory is a target for the guards.',
-  restricted:'The red ground is the guards’ ground: their house, the armory, the supply shed, the tower and the east fence. Being seen there is enough.',
+  restricted:'The red ground is the guards’ ground: the whole east side of the camp. In daylight there are eyes everywhere: set foot on it and the guards come running. Only at night can you get in unseen.',
   eastonly:'North is the front. West and south are mined wall to wall. Only east of the fence, the old tank road leads out.',
   armory:'The armory behind the guard house holds rifles, ammunition and a signal jammer. Cameras watch its front door and its back window.',
-  eavesdrop:'In the evening the guards drink tea and talk. Under the back window of their house you can hear every word.',
+  eavesdrop:'Late at night two guards drink tea and talk. Under the back window of their house you can hear every word.',
   switch:'The grey box behind the crates in the supply shed is the breaker for the armory cameras. Flip it and both go dark until morning.',
   cameras:'Cameras with red lights watch the guards’ buildings and the east fence. If one sees you where you should not be, guards come.',
   jammer:'The jammer blinds nearby drones and cameras while its battery lasts. Select it and left-click (or press G).',
@@ -489,17 +488,17 @@ const KNOW = {
   stove:'The dormitory stove keeps you alive at night if you feed it wood.'
 };
 const REASONS = {
-  caught:{ t:'Caught by a guard', x:'A guard grabs your collar and drags you to the pit.', l:"Guards see in a cone in front of them (the pale fan on the ground). Being seen on the red ground, near the fences, or outside after dark is enough. Crouch with C and keep buildings between you and them.", k:'curfew' },
-  tower:{ t:'Shot from the watchtower', x:'The tower guard found you on the red ground and kept firing until you fell.', l:'The tower sweeps the east side in a slow arc. Wait for the light to turn away, use buildings as a blind, and get off the red ground fast if it finds you.', k:'tower' },
-  exhausted:{ t:'Collapsed from exhaustion', x:'You have not slept properly for a day and a half. Your legs fold under you and the snow comes up to meet you.', l:'Sleep at least 2 hours in your bed before you reach 36 hours awake. The Rest bar shows how long you can last. You can sleep at any hour and choose when to wake.', k:'sleep' },
-  mine:{ t:'A mine', x:'The blast throws you into the snow. You survive. Two prisoners on a work detail carry you back.', l:'Lying there, you see it: the mines were laid off the old tank tracks. The tracks are the path.', k:'tracks' },
-  drone:{ t:'Hit by a drone', x:'The buzzing stops, then the world turns white. You wake up in the dormitory, bandaged.', l:'Drones find movement and heat in the open. Under a roof or a tree they lose you. Crouch, stay away from fires at night, and shoot them down if you have a rifle.', k:'drones' },
-  shell:{ t:'Caught in the shelling', x:'A shell lands too close. Other prisoners pull you out of the mud.', l:'When the whistle starts, run to the nearest bed and get under it (E). A roof alone is not enough.', k:'shelter' },
-  trench:{ t:'Killed holding the line', x:'A drone finds your corner of the trench. Other prisoners drag you back to the dormitory, bleeding.', l:'Shoot the drones while they are still far out: once one dives at you, you have a second. Reload between waves, never with a drone close.', k:null },
-  cold:{ t:'Collapsed from the cold', x:'You fall asleep in the snow and wake up in the dormitory, shaking.', l:'Find a coat, stay by a fire, and keep the dormitory stove fed with wood at night.', k:'stove' },
-  shot:{ t:'Shot during the escape', x:'A bullet takes your legs from under you in the snow. They drag you back through the wire.', l:'Out in the field, keep moving, crouch and use the dead trees for cover. A rifle from the armory lets you fight back; the jammer keeps the drones off you.', k:null },
-  hunger:{ t:'Collapsed from hunger', x:'Your legs stop holding you. Someone shares half a ration with you.', l:'Eat bread with R when your food runs low. Food turns up in the refectory every morning.', k:null },
-  wounds:{ t:'Too badly hurt to go on', x:'You collapse. Other prisoners carry you inside.', l:'Health returns slowly when you are warm and fed.', k:null }
+  caught:{ t:'Caught by a guard', x:'A guard grabs your collar and drags you behind the barracks. One shot echoes across the camp. Nobody asks about you again.' },
+  tower:{ t:'Shot from the watchtower', x:'The tower guard found you on the red ground and kept firing until you fell.' },
+  exhausted:{ t:'Collapsed from exhaustion', x:'You have not slept properly for a day and a half. Your legs fold under you and the snow comes up to meet you. You do not get up.' },
+  mine:{ t:'A mine', x:'The blast throws you into the snow. After that, you do not feel the cold any more.' },
+  drone:{ t:'Hit by a drone', x:'The buzzing stops, then the world turns white.' },
+  shell:{ t:'Killed in the shelling', x:'The whistle, then nothing. A shell lands too close.' },
+  trench:{ t:'Killed holding the line', x:'A drone finds your corner of the trench. Your name is crossed off a list that evening.' },
+  cold:{ t:'Frozen', x:'You sit down in the snow to rest, just for a moment. You never get up.' },
+  shot:{ t:'Shot during the escape', x:'A bullet takes your legs from under you in the snow. The second one is to make sure.' },
+  hunger:{ t:'Starved', x:'Your legs stop holding you. In the morning, the others carry you out of the barracks.' },
+  wounds:{ t:'Dead of your wounds', x:'You collapse in the snow, bleeding, and do not wake up.' }
 };
 
 /* ---------- state ---------- */
@@ -669,18 +668,13 @@ BREAK.push(Object.assign(hut({ cx:20, cz:28, w:8, d:6, c:0x5d6658, roofC:0x3b4a3
 BREAK.push(Object.assign(hut({ cx:26, cz:44, w:8, d:5, c:0x5d6658, roofC:0x3b4a3c, side:'w', name:'office' }), { id:'office', name:'the office door', open:false, learn:null }));
 function openHut(o){ const d = hut(o); walls.splice(walls.indexOf(d.wall), 1); d.vis.visible = false; return d; }
 openHut({ cx:-54, cz:18, w:10, d:7, c:0x8e8c82, roofC:ROOF, side:'e', name:'infirmary' });
-openHut({ cx:-62, cz:-22, w:8, d:6, c:0x6b5a44, roofC:0x3b3a36, side:'n', name:'bath' });
 // commandant's office: desk and a filing cabinet
 box(2, .8, .9, 0x5f4e3c, 27.6, .4, 44.6); wall(26.6, 28.6, 44.15, 45.05, .9); box(.7, 1.6, .6, 0x4a4f45, 29.4, .8, 42.4); wall(29.05, 29.75, 42.1, 42.7, 1.6);
 // infirmary: two cots and the medicine cabinet
 bed(-56.4, 15.4, 0xd6d2c6); bed(-56.4, 20.6, 0xd6d2c6);
 const MEDIC = { x:-50.1, z:15.2 };
 box(.6, 1.7, 1.1, 0xe2ded3, MEDIC.x, .85, MEDIC.z); box(.62, .3, .3, 0xb3262c, MEDIC.x - .01, 1.35, MEDIC.z); box(.62, .08, .7, 0xb3262c, MEDIC.x - .01, 1.35, MEDIC.z); wall(MEDIC.x - .3, MEDIC.x + .3, MEDIC.z - .55, MEDIC.z + .55, 1.7);
-// bathhouse: a hot stove that never goes out
-const BATH = { x:-63.6, z:-20.4 };
-box(1, 1, 1, 0x2a2c2e, BATH.x, .5, BATH.z); box(.25, 2.4, .25, 0x2a2c2e, BATH.x, 2, BATH.z); wall(BATH.x - .5, BATH.x + .5, BATH.z - .5, BATH.z + .5, 1.1);
-{ const f = new THREE.Mesh(new THREE.BoxGeometry(.5, .25, .05), new THREE.MeshBasicMaterial({ color:0xff7a2a })); f.position.set(BATH.x + .52, .45, BATH.z); f.rotation.y = Math.PI / 2; scene.add(f); const l = new THREE.PointLight(0xff8a3a, 7, 9, 2); l.position.set(BATH.x + 1, 1, BATH.z); scene.add(l); }
-box(3.2, .45, .9, 0x7a6852, -59.6, .23, -24.2); wall(-61.2, -58, -24.65, -23.75, .5);
+barracks(-52, 32, 14, 8, 'D'); barracks(-62, -22, 12, 8, 'E');
 // workshop: an open shelter with a workbench, tyres and a toolbox
 { const cx = -48, cz = -27; [[-4,-2.6],[4,-2.6],[-4,2.6],[4,2.6]].forEach(([a,b]) => { box(.22, 2.8, .22, 0x3b3328, cx + a, 1.4, cz + b); wall(cx + a - .11, cx + a + .11, cz + b - .11, cz + b + .11); });
   box(8.8, .15, 6, 0x56524a, cx, 2.85, cz); box(8.6, .08, 5.8, SNOW, cx, 2.95, cz);
@@ -883,7 +877,8 @@ sign('Woodpile', 'firewood · hiding spot', -31, 1.25, -23.4, 0, { posts:true, h
 sign('Wrecked truck', 'hiding spot', 8, 1.2, -27.2, 0, { posts:true, h:.75 });
 sign('East fence', 'restricted · the forest is beyond', F - .25, 1.75, 10, -RE, { ru:'ЗАПРЕТНАЯ ЗОНА', red:true });
 sign('Infirmary', 'bandages · rest', -48.78, 2, 15.4, RE, { ru:'САНЧАСТЬ' });
-sign('Bathhouse', 'always warm', -64.7, 2, -25.22, Math.PI, { ru:'БАНЯ' });
+sign('Barracks D', 'prisoners', -44.78, 2, 29.6, RE, { ru:'КАЗАРМА Г' });
+sign('Barracks E', 'prisoners', -55.78, 2, -24.4, RE, { ru:'КАЗАРМА Д' });
 sign('Workshop', 'tools · a toolbox to hide things', -48, 1.4, -23.5, 0, { ru:'МАСТЕРСКАЯ', posts:true });
 sign('Latrines', '', -66, 1.9, 40.58, Math.PI, { ru:'УБОРНАЯ' });
 sign('Roll call', 'every morning at 07:00', -28, 1.3, 40.6, 0, { ru:'ПЛАЦ', posts:true });
@@ -891,7 +886,7 @@ sign('Commandant', 'restricted · office', 21.78, 2, 42.3, -RE, { ru:'КОМЕН
 label('Grey box', SWITCH.x + .25, 2.05, SWITCH.z, .45, 'a switch', 6);
 label('Medicine cabinet', MEDIC.x - .6, 2.1, MEDIC.z, .45, 'E for bandages', 7);
 label('Forest', 82, 8, -6, 2.2, 'the way out');
-label('Your bed', MYBED.x, 1.15, MYBED.z, .5, 'E to sleep, any hour');
+label('Your bed', MYBED.x, 1.15, MYBED.z, .5);
 label('Wardrobe', WARD.x, 2.85, WARD.z, .5, 'E to open · hiding place');
 label('Stove', stove.x, 1.95, stove.z, .5, 'E to add wood');
 
@@ -938,10 +933,19 @@ const INMATES = [
   { id:'ahmed', name:'Ahmed', from:'Alexandria, Egypt', look:{ skin:0x8a5e3f, top:0x55604f, legs:0x2f3236, hat:'cap', hatColor:0x3a3a3a }, day:[1.6,6.4], night:[-24.6,12.3], note:'A student, before. They told him the contract was for a university. Hangs around the yard.' },
   { id:'patrick', name:'Patrick', from:'Kampala, Uganda', look:{ skin:0x3a2416, top:0x5e5a48, legs:0x34383d, hat:'hood', hatColor:0x6a5a3a }, day:[8.6,19.2], night:[-21.4,15.9], note:'A mechanic. Keeps the guards’ generator running, so he knows their house. South end of the yard.' },
   { id:'mamadou', name:'Mamadou', from:'Dakar, Senegal', look:{ skin:0x2f1d12, top:0x4f5a4a, legs:0x2c3034, hat:'cap', hatColor:0x6b2e2a }, day:[-27.4,-21], night:[-18.8,12.2], note:'A fisherman. Chops wood by the woodpile.' },
+  { id:'kofi', name:'Kofi', from:'Accra, Ghana', bar:'C', look:{ skin:0x4a2c1c, top:0x55604a, legs:0x2d3135, hat:'cap', hatColor:0x4b5a3a }, day:[-46,-12], night:[-55,-2], note:'A mason. Lays the new barracks floors. Knows the guards’ habits.' },
+  { id:'ibrahim', name:'Ibrahim', from:'Bamako, Mali', bar:'C', look:{ skin:0x5c3a26, top:0x5a5f52, legs:0x34383d, hat:'hood', hatColor:0x3e4a5a }, day:[-51,11], night:[-49,-6], note:'Sweeps the infirmary. Knows where the bandages are.' },
+  { id:'emmanuel', name:'Emmanuel', from:'Kinshasa, DR Congo', bar:'D', look:{ skin:0x2e1c12, top:0x4f5a4a, legs:0x2b2f33 }, day:[-36,30], night:[-54,31], note:'A choir singer, before. Sings under his breath in barracks D.' },
+  { id:'abdi', name:'Abdi', from:'Mogadishu, Somalia', bar:'D', look:{ skin:0x6a4430, top:0x5e5a48, legs:0x303438, hat:'cap', hatColor:0x6b2e2a }, day:[-14,-30], night:[-48,33.5], note:'Has been in the trench three times and came back every time.' },
+  { id:'thabo', name:'Thabo', from:'Maseru, Lesotho', bar:'E', look:{ skin:0x5a3826, top:0x50604e, legs:0x34383d, hat:'hood', hatColor:0x5a4a3a }, day:[-44,-30], night:[-64,-20], note:'A miner. Works in the workshop and keeps the toolbox.' },
+  { id:'chinedu', name:'Chinedu', from:'Enugu, Nigeria', bar:'E', look:{ skin:0x3a2416, top:0x606a5c, legs:0x2c3034, hat:'cap', hatColor:0x2c3b52 }, day:[-30,38], night:[-60,-24], note:'Stands at the front of every roll call. Watches the guards change shift.' },
+  { id:'moussa', name:'Moussa', from:'Niamey, Niger', bar:'C', look:{ skin:0x4f3020, top:0x4b5848, legs:0x303438 }, day:[-60,4], night:[-51,-2], note:'A night watchman, before. Never seems to sleep.' },
+  { id:'samuel', name:'Samuel', from:'Kigali, Rwanda', bar:'D', look:{ skin:0x5c3a26, top:0x55604f, legs:0x2f3236, hat:'cap', hatColor:0x3a3a3a }, day:[-10,30], night:[-50,30.6], note:'A clerk, before. Cleans the commandant’s office windows from outside.' },
   { id:'sipho', name:'Sipho', from:'Durban, South Africa', look:{ skin:0x4f3020, top:0x4b5848, legs:0x303438, hat:'hood', hatColor:0x5b3f2a }, day:[-9.8,3.9], night:[-17.6,14.6], note:'Here the longest. Keeps to himself by the fire barrel near the dormitory.' }
 ];
 const DOOR_B = [-13.4, 14];
-INMATES.forEach(m => { m.c = makeChar(m.look); scene.add(m.c.g); m.said = new Set(); m.x = m.tx = m.day[0]; m.z = m.tz = m.day[1]; m.wait = 3; m.tag = label(m.name, m.x, 2.35, m.z, .5, m.from.split(', ')[1], 9); });
+const BAR_DOOR = { B:[-13.4, 14], C:[-43.4, -4], D:[-43.4, 32], E:[-54.4, -22] };
+INMATES.forEach(m => { m.bar = m.bar || 'B'; m.c = makeChar(m.look); scene.add(m.c.g); m.said = new Set(); m.x = m.tx = m.day[0]; m.z = m.tz = m.day[1]; m.wait = 3; m.tag = label(m.name, m.x, 2.35, m.z, .5, m.from.split(', ')[1], 9); });
 const CUT_RIDDLE = { 6:'where the guards look out but never look down', 2:'behind the place where they lock up the supplies', 7:'where we stack what keeps us warm' };
 
 /* ---------- guards ---------- */
@@ -1014,7 +1018,7 @@ const ITEM = {
   food:{ n:'Bread', c:0xc9a36a, s:[.4,.25,.3], use:() => `Select it on your hotbar and ${kb(LCL)} to eat (or press ${kb('R')}). Restores food and a little health.` },
   wood:{ n:'Firewood', c:0x6b5440, s:[.9,.25,.3], use:() => `Take it to the stove in the dormitory and press ${kb('E')} (or ${kb(LCL)} with it selected). The stove keeps the dormitory warm at night.` },
   bullets:{ n:'Bullets', c:0x4b5a33, s:[.35,.22,.25], contra:1, use:() => `Ammunition for the rifle. Keep them anywhere on your hotbar; the rifle uses them. Contraband: hide them before inspections.` },
-  rifle:{ n:'Rifle', c:0x202224, s:[1.2,.12,.18], contra:1, use:() => `Select it on your hotbar: ${kb(LCL)} shoots where the crosshair points, ${kb(RCL)} aims closer. It needs bullets. It knocks down guards and drones. Held in your hands inside the camp, it gets you hunted; on the hotbar but not in your hands, nobody notices.` },
+  rifle:{ n:'Rifle', c:0x202224, s:[1.2,.12,.18], contra:1, use:() => `Select it on your hotbar: ${kb(LCL)} shoots where the crosshair points, hold ${kb(isTouch ? 'Aim' : 'Shift')} to aim closer. It needs bullets. It knocks down guards and drones. Held in your hands inside the camp, it gets you hunted; on the hotbar but not in your hands, nobody notices.` },
   jammer:{ n:'Signal jammer', c:0x3d4a3a, s:[.4,.3,.3], contra:1, use:() => `Select it and ${kb(LCL)} (or press ${kb('G')}) to switch it on or off. While it runs, drones and cameras nearby go blind. The blue bar on its slot is the battery.` },
   cutters:{ n:'Wire cutters', c:0x5a2a24, s:[.36,.06,.12], contra:1, use:() => `Walk up to the east fence and hold ${kb('E')} (or hold ${kb(LCL)} with them selected) to cut through. Contraband: hide them before inspections.` },
   coat:{ n:'Padded coat', c:0x39452f, s:[.7,.2,.5], use:() => `Worn in your coat slot (press ${kb('I')} to see it). You lose warmth much more slowly.` }
@@ -1355,7 +1359,7 @@ function interact(n){
     if (slot >= 0 && !P.slots[P.sel]) P.sel = slot;
     if (!S.seenItems.has(ty)){ S.seenItems.add(ty); itemModal(ty); }
     else notify('Picked up', `${ITEM[ty].n}${got > 1 ? ' ×' + got : ''}`, ITEM[ty].contra ? 'w' : '');
-    hintOnce('hotbar', `Items go on your hotbar. ${kb('1')}–${kb('9')} or the mouse wheel to choose, ${kb(LCL)} to use, ${kb('I')} for your inventory.`, 9);
+    hintOnce('hotbar', `Items go on your hotbar. ${kb('1')}–${kb('9')}, ${kb('←')} ${kb('→')} or the mouse wheel to choose, ${kb(LCL)} to use, ${kb('I')} for your inventory.`, 9);
   }
   if (n.kind === 'stash') openInv(n.s);
   if (n.kind === 'bed'){ const why = sleepBlock(); if (why) log(why); else openSleepMenu(); }
@@ -1438,7 +1442,7 @@ function inmateLines(m){
   ];
   if (m.id === 'tunde') return [
     ['intro', true, "Tunde. Lagos. Security work, they said. Now I carry wire for their fence repairs."],
-    ['zones', true, "Stay off the red ground. The whole east side of the camp is theirs: the guard house, the armory, the shed, the tower, the fence. They don't ask questions there.", 'restricted'],
+    ['zones', true, "The whole east side of the camp is red ground: the guard house, the armory, the shed, the tower, the fence. In daylight, one step on it and they all come running. Only at night, in the dark, can a man move there.", 'restricted'],
     ['cut', !P.inv.cutters, "The guard who patches the east fence wears his wire cutters on his belt all day. At night they hang in the guard house, on the nail by his bunk.", 'cutters', giveCutClue, 'cutters'],
     ['tower', true, "The tower light sweeps the east side, slowly. If it catches you on the red ground, he shoots. When it has passed you, count to ten.", 'tower']
   ];
@@ -1456,11 +1460,44 @@ function inmateLines(m){
     ['tins', true, "Some nights I dream of the tins in the supply shed. Meat. Real meat."],
     ['shell', true, "When the shells come, I go under my bed and pray. Laugh if you want. I am still alive.", 'shelter']
   ];
+  if (m.id === 'kofi') return [
+    ['intro', true, "Kofi. Accra. I was a mason. Now I lay floors for the barracks they keep building. More of us arrive every week."],
+    ['day', true, "In daylight, do not even look at the red ground. Somebody always sees, and then they all come running. At night it is another story.", 'restricted'],
+    ['shift', true, "The guards change at midnight. For a few minutes, nobody is where he should be."]
+  ];
+  if (m.id === 'ibrahim') return [
+    ['intro', true, "Ibrahim. Bamako. They promised me a job in a hospital. I sweep the infirmary. That is close, no?"],
+    ['med', true, "The white cabinet in the infirmary has bandages. Once a day, before the guards notice it is lighter."]
+  ];
+  if (m.id === 'emmanuel') return [
+    ['intro', true, "Emmanuel. Kinshasa. I sang in a choir. Here I sing quietly, so the guards do not hear."],
+    ['shell', true, "When the whistle comes, do not run around. Find a bed and get under it. I have seen men on the floor next to me who did not.", 'shelter']
+  ];
+  if (m.id === 'abdi') return [
+    ['intro', true, "Abdi. Mogadishu. I have been in that trench three times. Three times I came back."],
+    ['trench', true, "Shoot the drones while they are still far, over the trees. When one turns and dives at you, it is already too late. And never reload when one is close.", 'trench']
+  ];
+  if (m.id === 'thabo') return [
+    ['intro', true, "Thabo. Maseru. I worked in the mines in Johannesburg. This cold is worse than any shaft."],
+    ['tool', true, "The toolbox in the workshop is mine to keep. The guards never open it. If you need to hide something, it is safer than the wardrobe."]
+  ];
+  if (m.id === 'chinedu') return [
+    ['intro', true, "Chinedu. Enugu. I stand at the front of every roll call so they see I am still here."],
+    ['night', true, "At night, stay in the dark. Away from the fire barrels and away from the tower light. Out there, standing still is your friend.", 'curfew']
+  ];
+  if (m.id === 'moussa') return [
+    ['intro', true, "Moussa. Niamey. I was a night watchman. Funny, no? Now I am the one being watched."],
+    ['sleep', true, "Sleep when you can, even in the day. A man who has not slept two days falls down and does not get up.", 'sleep']
+  ];
+  if (m.id === 'samuel') return [
+    ['intro', true, "Samuel. Kigali. I was a clerk. Now I wash the commandant's windows, from the outside."],
+    ['papers', true, "Our passports are in a drawer in his office, on the red ground by the south gate. I have seen the pile. Mine is on top."]
+  ];
   if (m.id === 'patrick') return [
     ['intro', true, "Patrick. Kampala. A mechanic. They make me keep their generator running."],
     ['house', true, "At night the off-duty guards sleep in the guard house. The north door sticks: lean on it and it gives. Inside, crouch. They sleep light.", 'guardhouse'],
     ['day', true, "In the day one of them always sits at the table in there, drinking tea. Don't even think about it."],
-    ['eaves', true, "In the evening two of them drink tea at that table and talk too much. Under the back window of their house you can hear every word.", 'eavesdrop', null, 'listen']
+    ['eaves', true, "Late at night two of them drink tea at that table and talk too much. Under the back window of their house you can hear every word.", 'eavesdrop', null, 'listen']
   ];
   if (m.id === 'mamadou') return [
     ['intro', true, "Mamadou. Dakar. I was a fisherman. The sea never froze like this."],
@@ -1482,7 +1519,8 @@ const FILLER = {
   tendai:["Listen. You hear the drones before you see them.", "I taught geography. Now I know this field better than any map."],
   ahmed:["My mother sends messages to a phone they took from me.", "Count the guards when they change. Always one missing."],
   patrick:["The generator coughs at midnight. Like me.", "They never lock the fuel. Only the people."],
-  mamadou:["At home the boats go out before sunrise. Here nothing goes out.", "Split the log along the grain. Less noise."]
+  mamadou:["At home the boats go out before sunrise. Here nothing goes out.", "Split the log along the grain. Less noise."],
+  kofi:["More of us every week."], ibrahim:["Bandages, once a day."], emmanuel:["Under a bed. Remember."], abdi:["Far out, over the trees."], thabo:["The toolbox. Nobody looks."], chinedu:["Stay in the dark."], moussa:["Sleep, brother."], samuel:["Mine is on top."]
 };
 function talkInmate(m){
   const t = S.tk;
@@ -1535,7 +1573,7 @@ addEventListener('keydown', e => {
   if (S.state === 'inv'){ invKey(e); return; }
   if (S.state !== 'play'){ menuKey(e); return; }
   if (S.sleep) return;
-  if (['KeyW','KeyA','KeyS','KeyD','Space','ArrowUp','ArrowDown','Tab'].includes(e.code)) e.preventDefault();
+  if (['KeyW','KeyA','KeyS','KeyD','Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(e.code)) e.preventDefault();
   if (S.trench){
     if (e.code === 'KeyR') trenchReload();
     if (e.code === 'KeyF' || e.code === 'Space') trenchShoot();
@@ -1554,6 +1592,8 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyG') toggleJam();
   if (e.code === 'KeyI' || e.code === 'Tab') openInv(null);
   if (/^Digit[1-9]$/.test(e.code)) selectSlot(+e.code.slice(5) - 1);
+  if (e.code === 'ArrowRight') selectSlot(P.sel + 1);
+  if (e.code === 'ArrowLeft') selectSlot(P.sel - 1);
   if (e.code === 'KeyC') P.crouch = !P.crouch;
   if (e.code === 'KeyR') eat();
   if (e.code === 'KeyF'){ const i = P.slots.findIndex(x => x && x.type === 'rifle'); if (i >= 0){ P.sel = i; fire(); } else log('You have no rifle.'); }
@@ -1681,7 +1721,10 @@ function collide(){
 }
 function movePlayer(dt){
   let f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
-  let s = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
+  let s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
+  const shiftAim = (keys.ShiftLeft || keys.ShiftRight) && heldType() === 'rifle';
+  if (shiftAim) P.aim = true; else if (P.shiftAimed) P.aim = false;
+  P.shiftAimed = shiftAim;
   if (T.jid !== null && Math.hypot(T.jx, T.jy) > .15){ f -= T.jy; s += T.jx; }
   const fx = -Math.sin(S.yaw), fz = -Math.cos(S.yaw), rx = Math.cos(S.yaw), rz = -Math.sin(S.yaw);
   let mx = fx * f + rx * s, mz = fz * f + rz * s; const ml = Math.hypot(mx, mz);
@@ -1797,6 +1840,11 @@ function huntPlayer(g){ if (!g || g.down || g.still) return; g.pur = { x:P.x, z:
 function updateGuards(dt){
   const night = isNight(), susp = suspicious(), kind = S.suspKind, notor = 1 + S.notoriety * .15, intA = interiors.find(r => r.name === 'A');
   let maxDet = 0;
+  // in daylight the red ground is watched from everywhere: the guards rush at you at once
+  if (!night && !S.attack && !S.chase && !S.pending && !outside() && restricted() && !guards.some(g => g.pur)){
+    guards.filter(g => !g.still && !g.down).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)).slice(0, 3).forEach(huntPlayer);
+    banner('Seen on the red ground in daylight', true, 3); log('There are eyes everywhere in daylight. The guards are running at you.', 'w'); learn('restricted'); learn('seize');
+  }
   guards.forEach((g, gi) => {
     let tx, tz, moving = false, sp = 2.1;
     if (g.down > 0){
@@ -2021,10 +2069,10 @@ function updateMarkers(dt){
   if (S.gaps.some(g => g.close)) updateGaps();
 }
 function updateNPCs(dt){
-  const night = isNight(), intB = interiors.find(r => r.name === 'B');
+  const night = isNight();
   INMATES.forEach((m, i) => {
-    const home = night ? m.night : m.day;
-    if (S.attack === 'assault'){ m.tx = -21 + i * 6; m.tz = -32.2; }
+    const home = night ? m.night : m.day, intB = interiors.find(r => r.name === m.bar), DOOR_B = BAR_DOOR[m.bar];
+    if (S.attack === 'assault'){ m.tx = -28 + i * 3.6; m.tz = -32.2; }
     else if (S.attack === 'shelling'){ m.tx = m.night[0]; m.tz = m.night[1]; }
     else if (Math.hypot(m.tx - home[0], m.tz - home[1]) > 2.6){ m.tx = home[0]; m.tz = home[1]; }
     // go through the barracks B door instead of the walls
@@ -2049,7 +2097,7 @@ function updateNPCs(dt){
 function updateMeters(dt){
   const night = isNight(), ins = insideB();
   let w = -D.warm * (night ? 1.6 : 1) * (P.inv.coat ? .55 : 1);
-  if (ins){ w = ins.name === 'A' && stove.fuel > 0 || ins.name === 'bath' ? 2.2 : w * .35; }
+  if (ins){ w = ins.name === 'A' && stove.fuel > 0 ? 2.2 : w * .35; }
   if (nearFire()) w = 2.4;
   P.warm = clamp(P.warm + w * dt, 0, 100);
   P.food = clamp(P.food - D.food * (P.sprint ? 1.6 : 1) * dt, 0, 100);
@@ -2144,7 +2192,7 @@ const CONVO = [
   ['Guard, Sergei', 'Then keep the shed locked, idiot. Pour me more tea.']
 ];
 function updateEavesdrop(dt){
-  const f = frac(), evening = f > .47 && f < .64 && !S.attack;
+  const f = frac(), evening = f > .62 && f < .8 && !S.attack;
   houseEve.g.visible = evening;
   if (S.know.has('switch') || !evening || S.chase){ S.convo = null; return; }
   const near = Math.hypot(P.x - LISTEN.x, P.z - LISTEN.z) < 2.3;
@@ -2293,7 +2341,7 @@ const QUESTS = {
   coat:{ t:() => 'Take the dead man’s coat in barracks B', done:() => haveAny('coat'), hint:() => 'It lies on a bed in barracks B, north of your dormitory.' },
   sipho:{ t:() => 'Bring Sipho a piece of bread', done:() => S.tk.siphoTold, hint:() => 'He waits by the fire barrel near your dormitory.' },
   cutters:{ t:() => 'Steal the wire cutters from the guard house', done:() => haveAny('cutters') || S.gaps.length > 0, hint:() => S.know.has('guardhouse') ? 'At night, by a bunk. Force the north door and crouch inside.' : 'Only at night. Patrick knows that house.' },
-  listen:{ t:() => 'Listen under the guard house back window', done:() => S.know.has('switch'), hint:() => 'In the evening, about 17:00 to 21:00. Stay right under the lit window.' },
+  listen:{ t:() => 'Listen under the guard house back window', done:() => S.know.has('switch'), hint:() => 'After dark, from about 21:00 until the shelling starts. Stay right under the lit window.' },
   armory:{ t:() => 'Optional: take a rifle or the jammer from the armory', opt:true, done:() => haveAny('rifle') || haveAny('jammer'), hint:() => 'Cameras watch both of its doors.' },
   camoff:{ t:() => 'Optional: switch off the armory cameras', opt:true, done:() => S.armCamOff, hint:() => 'The grey box in the supply shed, behind the crates.' },
   escape:{ t:() => 'Escape east, through the wire, to the forest', done:() => false, subs:() => [{ t:'Wire cutters', d:P.inv.cutters || S.gaps.length > 0 }, { t:'A warm coat, worn', d:P.inv.coat }, { t:`Bread for the road (${Math.min(P.inv.food, 2)}/2)`, d:P.inv.food >= 2 }, { t:S.know.has('cutspot') ? 'Cut the wire straight east of the dormitory door' : 'Get through the east fence', d:outside() }], hint:() => 'At night or during the shelling. Watch the tower light.' }
@@ -2360,7 +2408,7 @@ function updateHUD(dt, seen, dr){
   if (seen > .25) hintOnce('crouch', `Press ${kb('C')} to crouch. Guards and drones notice you less.`, 6);
   if (S.near && S.near.kind === 'inmate') hintOnce('talk', `Press ${kb('E')} to talk. ${kb('E')} or a click moves the conversation on.`, 6);
   if (P.inv.food > 0 && !S.tk.ate) hintOnce('eat', `Select the bread on your hotbar and ${kb(LCL)} to eat it (or press ${kb('R')}).`, 7);
-  if (heldType() === 'rifle') hintOnce('rifle', `${kb(LCL)} to shoot where the circle points, hold ${kb(RCL)} to aim. Holding it in the camp gets you hunted.`, 8);
+  if (heldType() === 'rifle') hintOnce('rifle', `${kb(LCL)} to shoot where the circle points, hold ${kb(isTouch ? 'Aim' : 'Shift')} to aim. Holding it in the camp gets you hunted.`, 8);
   if (heldType() === 'cutters' && P.x > F - 8) hintOnce('cut', `Walk up to the wire and hold ${kb(LCL)} or ${kb('E')} to cut.`, 7);
   S.hurtFlash = Math.max(0, S.hurtFlash - dt * 1.5);
   const danger = Math.max(S.hurtFlash, P.warm < 15 ? .4 : 0, P.hp < 25 ? .5 : 0);
@@ -2378,7 +2426,7 @@ function update(dt){
   const f = (S.t / DAY) % 1, day = Math.floor(S.t / DAY) + 1;
   if (day !== S.day) morning(false);
   setLight(lightLevel(f));
-  if (!S.attack && f > .72 && f < .9 && S.lastAttackDay !== day){ S.lastAttackDay = day; startAttack(); }
+  if (!S.attack && f > .8 && f < .92 && S.lastAttackDay !== day){ S.lastAttackDay = day; startAttack(); }
   if (P.under && S.attack !== 'shelling'){ crawlOut(); log('The shelling stops. You crawl out from under the bed.'); }
   S.near = S.pending ? null : interactables();
   movePlayer(dt);
@@ -2389,7 +2437,7 @@ function update(dt){
   if (P.jamOn){ P.jamBat -= dt; if (P.jamBat <= 0){ P.jamBat = 0; P.jamOn = false; log('The jammer battery is dead.'); } }
   jamRing.visible = P.jamOn; jamRing.position.set(P.x, .09, P.z); jamRing.material.opacity = .18 + .1 * Math.sin(S.t * 6);
   if (!S.attack) tracers.forEach(t => { if (t.t > 0){ t.t -= dt; if (t.t <= 0) t.l.visible = false; } });
-  if (restricted()) hintOnce('rz', 'Red ground: the whole east side of the camp is restricted. If a guard sees you here, he chases you and takes everything you carry.', 7);
+  if (restricted()) hintOnce('rz', 'Red ground: the east side of the camp. In daylight the guards rush at you the moment you step on it. Only at night can you sneak in.', 8);
   items.forEach((it, i) => { if (it.type === 'cutters') return; it.m.position.y = .3 + Math.sin(S.t * 2 + i) * .06; it.m.rotation.y += dt * .6; });
   barrels.forEach((b, i) => { const k = 1 + Math.sin(S.t * 11 + i * 3) * .12; b.flame.scale.set(k, k + Math.sin(S.t * 7) * .1, k); b.light.intensity = 10 + Math.sin(S.t * 13 + i) * 2; });
   S.nextFlash -= dt; if (S.nextFlash <= 0){ S.nextFlash = rand(2, 7) * (isNight() ? .6 : 1.5); horizonLight.position.x = rand(-80, 80); horizonLight.intensity = 900; sfx.boom(.12); }
@@ -2591,14 +2639,14 @@ function howHTML(){
   const row = (k, t) => `<tr><td>${k}</td><td>${t}</td></tr>`;
   return `<h3>How to play</h3><p class="muted">Escape the camp. Nobody will tell you how: look around, talk to the other inmates and remember what they say. Your current task is at the top left; press ${kb('J')} for the journal.</p>
   <h4>Controls</h4><table class="keys">
-  ${row(MOVE() + ' / arrows', 'Move')}
+  ${row(MOVE() + ' / ' + kb('↑') + kb('↓'), 'Move')}
   ${row(kb('Mouse'), 'Look around (click the game first, or drag with the left button)')}
-  ${row(kb('Shift'), 'Run (uses more food)')}
+  ${row(kb('Shift'), 'Run (uses more food). With the rifle in your hands: aim')}
   ${row(kb('C'), 'Crouch: guards and drones notice you less')}
   ${row(kb('E'), 'Take, talk (and move a conversation on), open a hiding place, feed the stove, sleep')}
-  ${row(kb('1') + '–' + kb('9') + ' / wheel', 'Choose an item on your hotbar')}
+  ${row(kb('1') + '–' + kb('9') + ' / ' + kb('←') + kb('→') + ' / wheel', 'Choose an item on your hotbar')}
   ${row(kb(LCL), 'Use the selected item: eat, shoot, switch the jammer, cut the wire (hold)')}
-  ${row(kb(RCL), 'Aim the rifle')}
+  ${row(kb('Shift') + ' / ' + kb(RCL), 'Aim the rifle')}
   ${row(kb('I') + kb('Tab'), 'Inventory: rearrange, wear the coat, drop things')}
   ${row(kb('Hold E'), 'Cut the wire (with cutters), force a door')}
   ${row(kb('R') + ' ' + kb('G') + ' ' + kb('F'), 'Shortcuts: eat, jammer, shoot')}
@@ -2610,11 +2658,12 @@ function howHTML(){
   ${row('Food', 'Drops all the time. Bread comes to the refectory every morning.')}
   ${row('Rest', 'Sleep in your bed at any hour and choose when to wake. 36 hours without at least 2 hours of sleep and you collapse.')}
   ${row('Stamina', 'The green bar above the hotbar. Running drains it; guards on your trail do not get tired.')}
-  ${row('Guards', 'The pale fans on the ground show what they see. The whole east side is red ground. Seen there, or with a rifle in your hands, the guards hunt you wherever you run until they catch you: they take everything you carry and search your wardrobe. The tower guard shoots. Outside after dark or cutting the wire, they shoot too.')}
+  ${row('Guards', 'The pale fans on the ground show what they see. The whole east side is red ground: in daylight the guards rush at you as soon as you step on it, so go only at night. Seen there at night, or with a rifle in your hands, the guards hunt you wherever you run until they catch you: they take everything you carry and search your wardrobe. The tower guard shoots. Outside after dark or cutting the wire, they shoot too.')}
   ${row('Break-ins', 'Every locked building can be forced: hold E at its door or window. The guards repair it the next morning.')}
   ${row('Cameras', 'The blue fans. If one sees you where you should not be, the nearest guards come to look. A jammer blinds them, and some of them can be switched off, if you find out how.')}
   ${row('Drones', 'They only come once you are on the run. The red circles show where they can spot you: get under a tree, or switch on a jammer.')}
   ${row('Escape', 'Once you are through the wire, the alarm goes up and guards come after you. Run for the forest.')}
+  ${row('Death', 'There is no second chance. If you die, the game is over and you start again from the beginning.')}
   ${row('Inspections', 'Guards search you, and sometimes the dormitory wardrobe. Hide contraband first: open a hiding place with E and move items across.')}
   ${row('Shelling', 'Get under a bed (E next to any bed). A roof alone will not save you.')}
   ${row('The trench', 'After the shelling, every prisoner is driven into the trench to shoot down drones. Hold the line for bread and a little trust, or use the chaos to run east.')}
@@ -2636,7 +2685,7 @@ function journalHTML(){
 function statsHTML(){
   const s = Math.floor(S.playT || 0), hms = [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(n => String(n).padStart(2, '0')).join(':');
   const st = (k, v) => `<div class="stat">${k}<i></i><b>${v}</b></div>`;
-  return `${st('Play time', hms)}${st('Day', S.day)}${st('Attempts', S.fails + 1)}${st('Character', CHARS[S.char].name)}${st('Difficulty', D.name)}
+  return `${st('Play time', hms)}${st('Day', S.day)}${st('Character', CHARS[S.char].name)}${st('Difficulty', D.name)}
   ${st('Hours awake', Math.floor(S.awake || 0))}${D.tasks ? `<h4>Current task</h4><p>${esc((S.lastTasks || taskState()).main)}</p>` : ''}`;
 }
 function optsHTML(){
@@ -2650,7 +2699,7 @@ function optsHTML(){
   <p class="muted">Movement uses the physical key positions, so it works on both layouts. The layout setting changes which letters the game shows.</p>`;
 }
 function aboutHTML(){
-  return `<h3>About</h3><p>One-Way Ticket is a prototype about African men recruited with fake job offers and sent to the front line of the war in Ukraine. Kwame, Brian and the other inmates are fictional composites; the pattern of their recruitment comes from news reports.</p>
+  return `<h3>About</h3><p>One-Way Ticket is a game about African men recruited with fake job offers and sent to the front line of the war in Ukraine. Kwame, Brian and the other inmates are fictional composites; the pattern of their recruitment comes from news reports.</p>
   <h4>Read more</h4><p><a href="https://www.aljazeera.com/amp/news/2026/2/25/ukraine-claims-russia-enlisting-over-1700-african-mercenaries" target="_blank" rel="noopener">Al Jazeera</a> · <a href="https://africacenter.org/spotlight/russia-deceptive-war-recruitment-ensnares-africans/" target="_blank" rel="noopener">Africa Center for Strategic Studies</a> · <a href="https://www.fpri.org/article/2026/04/false-promises-russian-military-trafficking-in-africa/" target="_blank" rel="noopener">FPRI</a></p>`;
 }
 function panel(n){ return n === 'how' ? howHTML() : n === 'opts' ? optsHTML() : n === 'about' ? aboutHTML() : n === 'journal' ? journalHTML() : statsHTML(); }
@@ -2691,14 +2740,11 @@ function itemModal(ty){
 function fail(kind){
   const r = REASONS[kind] || REASONS.wounds;
   sfx.siren(false);
-  S.state = 'fail'; S.fails++; S.notoriety++; learn(r.k); if (kind === 'mine') learn('tracks');
+  S.state = 'fail'; S.fails++; clearTrench(); clearChase();
   if (document.pointerLockElement) document.exitPointerLock();
-  const cons = ['You lose everything you were carrying.'];
-  if (D.loseStash && stashes.some(s => s.items.length)) cons.push('They tear the camp apart. Your hiding places are empty.');
-  cons.push('The guards will watch you more closely now.');
-  $('#fKick').textContent = `Attempt ${S.fails} failed`;
+  $('#fKick').textContent = 'Game over';
   const side = $('#failSide'); side.dataset.panel = '';
-  side.innerHTML = `<h3 class="big">${r.t}</h3><p>${r.x}</p><div class="lesson"><b>What you learned</b><p>${r.l}</p></div><p class="muted">${cons.join(' ')}</p><h4>Everything you know</h4><ul class="know">${knowHTML()}</ul>`;
+  side.innerHTML = `<h3 class="big">${r.t}</h3><p>${r.x}</p><p class="muted">${CHARS[S.char].name} · day ${S.day} · ${D.name}. There is no second chance. Start again from the beginning.</p>`;
   sfx.drone(0, 0); show('fail');
 }
 function win(){
@@ -2706,7 +2752,7 @@ function win(){
   S.state = 'win'; if (document.pointerLockElement) document.exitPointerLock();
   const c = CHARS[S.char];
   $('#wKick').textContent = `Escaped · day ${S.day}`;
-  $('#wText').textContent = `${c.epilogue} (${S.fails + 1} attempt${S.fails ? 's' : ''}, ${D.name}.)`;
+  $('#wText').textContent = `${c.epilogue} (Day ${S.day}, ${D.name}.)`;
   $('#hud').hidden = true; sfx.drone(0, 0); show('win');
 }
 function pauseGame(name){
