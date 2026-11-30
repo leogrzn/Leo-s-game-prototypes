@@ -483,7 +483,7 @@ const KNOW = {
   cutspot:'Cut the wire straight east of the dormitory door, where the tank tracks begin.',
   shellgap:'Night shelling can break the east fence.',
   shelter:'When the shells fall, get under a bed. Any bed: in the barracks, the infirmary, even the guard house.',
-  trench:'After the shelling the guards drive every prisoner into the trench to shoot at drones. Holding the line earns bread and some trust. Or you use the chaos: nobody watches the east fence then.',
+  trench:'After the shelling the guards drive every prisoner into the trench to shoot at drones. Every prisoner must go. Holding the line earns bread and some trust.',
   drones:'Drones only come once you are on the run. Under trees they lose you, and a jammer blinds them.',
   stove:'The dormitory stove keeps you alive at night if you feed it wood.'
 };
@@ -834,6 +834,7 @@ function label(text, x, y, z, size = 1.5, sub, far){
 }
 /* ---------- wooden signs ---------- */
 function sign(title, sub, x, y, z, ry, o = {}){
+  sub = '';
   const c = document.createElement('canvas'), g = c.getContext('2d'), FONT = '"Alegreya Sans", "Segoe UI", Arial, sans-serif', T = title.toUpperCase();
   g.font = `800 64px ${FONT}`; let w = g.measureText(T).width;
   if (sub){ g.font = `600 30px ${FONT}`; w = Math.max(w, g.measureText(sub).width); }
@@ -1302,10 +1303,11 @@ const cap = s => s[0].toUpperCase() + s.slice(1);
 function interactables(){
   if (P.under) return { kind:'outbed', x:P.x, z:P.z, r:9 };
   const out = [];
-  if (S.attack === 'shelling') BEDS.forEach(b => out.push({ kind:'underbed', b, x:b.x, z:b.z, r:1.9 }));
+  const here = insideB(), sameRoom = (x, z) => interiors.find(r => inRect(r, x, z)) === here;
+  if (S.attack === 'shelling') BEDS.forEach(b => { if (sameRoom(b.x, b.z)) out.push({ kind:'underbed', b, x:b.x, z:b.z, r:1.9 }); });
   if (S.attack === 'assault' && !S.trench && P.z < -30.6 && P.z > -36 && Math.abs(P.x) < 30) out.push({ kind:'trench', x:P.x, z:P.z, r:5 });
-  out.push({ kind:'medic', x:MEDIC.x - .8, z:MEDIC.z, r:1.6 });
-  items.forEach(i => out.push({ kind:'item', it:i, x:i.x, z:i.z, r:1.7 }));
+  if (sameRoom(MEDIC.x - .8, MEDIC.z)) out.push({ kind:'medic', x:MEDIC.x - .8, z:MEDIC.z, r:1.6 });
+  items.forEach(i => { if (sameRoom(i.x, i.z)) out.push({ kind:'item', it:i, x:i.x, z:i.z, r:1.7 }); });
   stashes.forEach(s => out.push({ kind:'stash', s, x:s.x, z:s.z, r:1.8 }));
   out.push({ kind:'stove', x:stove.x + .6, z:stove.z, r:1.8 });
   out.push({ kind:'bed', x:MYBED.x, z:MYBED.z + 1.1, r:1.4 });
@@ -1424,7 +1426,7 @@ function talkAlly(){
     ['cams', true, "They put cameras on their buildings. Little red lights. If one sees you on the red ground, the guards hunt you down.", 'cameras'],
     ['sleep', true, "Sleep when you can, any hour. Your bed is the one with the red blanket. Two days without sleep and you drop.", 'sleep'],
     ['shell', true, "When the shells come, get under a bed. Any bed. A roof will not stop a shell. And sometimes the fence breaks.", 'shelter'],
-    ['trench', S.attacksSeen > 0, "After the shells they drive us into the trench with rifles to shoot at the drones. Hold the line and they give you bread. Or run east while nobody looks.", 'trench']
+    ['trench', S.attacksSeen > 0, "After the shells they drive us into the trench with rifles to shoot at the drones. Nobody is spared. Hold the line and they give you bread.", 'trench']
   ];
   startDlg(who, lines.filter(l => l[1]).map(l => ({ t:l[2], fx:S.said.has(l[0]) ? null : lineFx(S.said, l) })));
 }
@@ -1577,7 +1579,6 @@ addEventListener('keydown', e => {
   if (S.trench){
     if (e.code === 'KeyR') trenchReload();
     if (e.code === 'KeyF' || e.code === 'Space') trenchShoot();
-    if (e.code === 'KeyE' && !e.repeat) endTrench(false);
     if (e.code === 'Escape' || e.code === 'KeyP') pauseGame();
     return;
   }
@@ -1841,10 +1842,15 @@ function updateGuards(dt){
   const night = isNight(), susp = suspicious(), kind = S.suspKind, notor = 1 + S.notoriety * .15, intA = interiors.find(r => r.name === 'A');
   let maxDet = 0;
   // in daylight the red ground is watched from everywhere: the guards rush at you at once
-  if (!night && !S.attack && !S.chase && !S.pending && !outside() && restricted() && !guards.some(g => g.pur)){
-    guards.filter(g => !g.still && !g.down).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)).slice(0, 3).forEach(huntPlayer);
-    banner('Seen on the red ground in daylight', true, 3); log('There are eyes everywhere in daylight. The guards are running at you.', 'w'); learn('restricted'); learn('seize');
-  }
+  if (!night && !S.attack && !S.chase && !S.pending && !outside() && restricted()){
+    if (!S.redT){
+      guards.filter(g => !g.still && !g.down).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)).slice(0, 3).forEach(huntPlayer);
+      log('There are eyes everywhere in daylight. Guards are running at you from every side.', 'w'); learn('restricted'); learn('seize');
+    }
+    S.redT = (S.redT || 0) + dt;
+    banner(`Get off the red ground! ${Math.max(1, Math.ceil(2.5 - S.redT))}`, true, .3);
+    if (S.redT >= 2.5) seize(null, 'A guard');
+  } else S.redT = 0;
   guards.forEach((g, gi) => {
     let tx, tz, moving = false, sp = 2.1;
     if (g.down > 0){
@@ -2049,7 +2055,7 @@ function updateAttack(dt){
       else { x = rand(-68, 36); z = rand(-36, 48); }
       markers.push({ m:marker(x, z), x, z, t:1.6, gap:x === F }); sfx.whistle();
     }
-    if (S.attackT > 22){ S.attack = 'assault'; S.attackT = 0; if (P.under){ crawlOut(); } banner('Everyone to the trench!', true, 3); log('The guards are driving every prisoner into the trench to fight the drones. Nobody is watching the east fence.', 'w'); learn('trench'); }
+    if (S.attackT > 22){ S.attack = 'assault'; S.attackT = 0; if (P.under){ crawlOut(); } if (!outside() && !S.chase && S.state === 'play' && !S.pending){ closeDlg(); S.sleep = false; $('#sleepov').classList.remove('on'); setTimeout(() => { if (S.attack === 'assault' && !S.trench && S.state === 'play' && !outside()) startTrench(); }, 1200); } banner('Everyone to the trench!', true, 3); log('Guards kick the doors open and drive every prisoner into the trench, rifles at their backs.', 'w'); learn('trench'); }
   } else if (S.attack === 'assault'){
     flashes.forEach(f => { if (Math.random() < dt * 4){ f.visible = true; f.position.set(rand(-40, 40), rand(.5, 2), rand(-75, -50)); setTimeout(() => f.visible = false, 70); } });
     tracers.forEach(tr => { tr.t -= dt; if (tr.t <= 0 && Math.random() < dt * 3){ const a = new THREE.Vector3(rand(-40, 40), 1.2, rand(-75, -50)), b = new THREE.Vector3(rand(-30, 30), 1.2, rand(-36, -30)); tr.l.geometry.setFromPoints([a, b]); tr.l.visible = true; tr.t = .12; sfx.shot(clamp(1 - Math.hypot(P.x - b.x, P.z - b.z) / 70, .05, .5)); } else if (tr.t <= 0) tr.l.visible = false; });
@@ -2155,13 +2161,13 @@ function updateHouse(dt){
   if (!inHouse || S.chase){ HOUSE.det = Math.max(0, HOUSE.det - dt); HOUSE.wake = Math.max(0, HOUSE.wake - dt * .3); return Math.max(HOUSE.det, HOUSE.wake); }
   if (!night){
     HOUSE.det += (P.crouch ? 1.1 : 1.8) * dt;
-    if (HOUSE.det >= 1){ HOUSE.det = 0; seize(null, 'The guard at the table'); P.x = 20; P.z = 23.4; }
+    if (HOUSE.det >= 1){ HOUSE.det = 0; seize(null, 'The guard at the table'); }
     return HOUSE.det;
   }
   const near = Math.min(...houseSleep.map(c => Math.hypot(P.x - c.g.position.x + .9, P.z - c.g.position.z)));
   if (near < 2.6) HOUSE.wake += (P.crouch ? (P.moving ? .12 : .04) : (P.moving ? .9 : .4)) * dt;
   else HOUSE.wake = Math.max(0, HOUSE.wake - .15 * dt);
-  if (HOUSE.wake >= 1){ HOUSE.wake = 0; seize(null, 'A guard wakes up, grabs you and'); P.x = 20; P.z = 23.4; }
+  if (HOUSE.wake >= 1){ HOUSE.wake = 0; seize(null, 'A sleeping guard wakes up,'); }
   return HOUSE.wake;
 }
 /* being caught on the red ground: everything you carry is taken, then your wardrobe is searched */
@@ -2173,7 +2179,10 @@ function seize(g, who){
   ['rifle', 'cutters', 'jammer'].forEach(k => { if (inv[k]){ inv[k] = false; S.lost.push(k); taken.push(ITEM[k].n.toLowerCase()); } });
   if (inv.bullets){ inv.bullets = 0; S.lost.push('bullets'); taken.push('bullets'); }
   P.jamOn = false; S.notoriety++; hurt(10, 'wounds'); guards.forEach(x => { if (x.pur) x.pur = null; });
-  log(`${who || 'The guard'} pins you to the ground${taken.length ? ' and takes everything: ' + taken.join(', ') : '. You have nothing on you'}.`, 'w');
+  if (P.under){ P.under = null; player.body.rotation.x = 0; }
+  P.x = -20; P.z = -5.4; P.vx = P.vz = 0; P.crouch = false; P.aim = false; S.yaw = -Math.PI / 2; S.redT = 0; S.winT = 0; S.cutT = 0;
+  banner('Arrested', true, 3);
+  log(`${who || 'A guard'} pins you to the ground and drags you back to the dormitory. ${taken.length ? 'He takes everything you carry: ' + taken.join(', ') + '.' : 'You had nothing on you.'}`, 'w');
   learn('seize');
   const searcher = g || guards.filter(x => !x.still).sort((a, b) => Math.hypot(a.x - WARD.x, a.z - WARD.z) - Math.hypot(b.x - WARD.x, b.z - WARD.z))[0];
   if (searcher){ searcher.pur = null; searcher.inv = null; searcher.ward = {}; log('He is going to search your wardrobe too.', 'w'); }
@@ -2265,16 +2274,16 @@ function startTrench(){
   if (S.trench) return;
   if (!tdr.length) for (let i = 0; i < 10; i++){ const d = makeDrone(); d.ring.visible = false; d.g.visible = false; d.on = false; tdr.push(d); }
   for (const k in keys) keys[k] = false; S.mouseHeld = false; P.aim = false; P.crouch = false;
-  P.x = clamp(P.x, -28, 28); P.z = TRENCH_Z;
+  P.x = clamp(P.x, -28, 28); P.z = TRENCH_Z; if (P.under){ P.under = null; player.body.rotation.x = 0; }
   S.trench = { t:0, dur:D.trenchDur, kills:0, spawn:1.2, ammo:5, rl:0, cd:0, hits:0 };
   S.tyaw = 0; S.tpitch = .14; player.g.visible = false; fpRifle.visible = true;
   document.body.classList.add('intrench'); learn('trench');
-  hintOnce('trench', isTouch ? 'Drag to aim, tap Use to fire, Reload when empty. Shoot the drones before they dive on you.' : `Aim with the mouse, ${kb(LCL)} to fire, ${kb('R')} to reload. Shoot the drones before they dive on you. ${kb('E')} leaves the trench (desertion).`, 9);
+  hintOnce('trench', isTouch ? 'Drag to aim, tap Use to fire, Reload when empty. Shoot the drones before they dive on you.' : `Aim with the mouse, ${kb(LCL)} to fire, ${kb('R')} to reload. Shoot the drones before they dive on you. There is no way out until the attack breaks.`, 9);
   log('A sergeant shoves a rifle into your hands. "Drones! Shoot them down!"', 'w');
 }
 function clearTrench(){
   S.trench = null; if (player) player.g.visible = true; fpRifle.visible = false; document.body.classList.remove('intrench');
-  tdr.forEach(d => { d.on = false; d.g.visible = false; }); sfx.drone(0, 0);
+  tdr.forEach(d => { d.on = false; d.g.visible = false; }); sfx.drone(0, 0); hintT = 0; $('#hint').innerHTML = '';
 }
 function endTrench(held){
   const tr = S.trench; if (!tr) return;
@@ -2329,7 +2338,7 @@ function updateTrench(dt){
   if (S.pending){ S.pending.t -= dt; if (S.pending.t <= 0){ const k = S.pending.kind; clearTrench(); fail(k); return; } }
   if (tr.t >= tr.dur && !S.pending){ endTrench(true); return; }
   const left = Math.max(0, Math.ceil(tr.dur - tr.t)), ammo = Array.from({ length:5 }, (_, i) => `<i class="${i < tr.ammo ? '' : 'x'}"></i>`).join('');
-  const h = `<h4>Hold the line</h4><b>0:${String(left).padStart(2, '0')}</b><div class="row"><span>Drones down: ${tr.kills}</span><span class="ammo">${ammo}</span><span>${tr.rl > 0 ? 'Reloading…' : isTouch ? '' : 'R reload · E leave'}</span></div>`;
+  const h = `<h4>Hold the line</h4><b>0:${String(left).padStart(2, '0')}</b><div class="row"><span>Drones down: ${tr.kills}</span><span class="ammo">${ammo}</span><span>${tr.rl > 0 ? 'Reloading…' : isTouch ? '' : 'R reload'}</span></div>`;
   if (h !== S.trHTML){ $('#trenchHud').innerHTML = h; S.trHTML = h; }
   updateHUD(dt, 0, 0);
 }
@@ -2354,7 +2363,6 @@ function addQuest(id){
 }
 function taskState(){
   const active = S.quests.filter(q => !q.done).map(q => ({ id:q.id, main:QUESTS[q.id].t(), subs:QUESTS[q.id].subs ? QUESTS[q.id].subs() : [], hint:QUESTS[q.id].hint(), opt:!!QUESTS[q.id].opt, age:S.t - q.t0, isNew:q.isNew }));
-  if (S.attack === 'assault' && !S.trench && !outside()) active.unshift({ id:'trench', main:'Get to the trench and hold the line', subs:[], hint:'North of the yard, behind the sandbags. Or use the chaos: nobody watches the east fence.', age:999 });
   if (outside() || S.chase) active.unshift({ id:'run', main:S.chase ? 'Run. Lose them in the forest.' : 'Cross the field. Reach the trees.', subs:[], hint:S.know.has('tracks') ? 'Only on the tracks.' : 'Someone laid out this field. Think about how.', age:999 });
   active.sort((a, b) => (a.opt ? 1 : 0) - (b.opt ? 1 : 0));
   return { list:active, main:active.length ? active[0].main : 'Find a way out.', subs:active.length ? active[0].subs : [], id:active.length ? active[0].id : '' };
@@ -2666,7 +2674,7 @@ function howHTML(){
   ${row('Death', 'There is no second chance. If you die, the game is over and you start again from the beginning.')}
   ${row('Inspections', 'Guards search you, and sometimes the dormitory wardrobe. Hide contraband first: open a hiding place with E and move items across.')}
   ${row('Shelling', 'Get under a bed (E next to any bed). A roof alone will not save you.')}
-  ${row('The trench', 'After the shelling, every prisoner is driven into the trench to shoot down drones. Hold the line for bread and a little trust, or use the chaos to run east.')}
+  ${row('The trench', 'After the shelling, every prisoner is driven into the trench to shoot down drones. Nobody can refuse. Hold the line for bread and a little trust.')}
   ${row('Tasks', D.tasks ? 'People give you tasks when you talk to them. They appear at the top left.' : 'On Conscript there is no task list. Your journal keeps what people told you.')}
   </table>`;
 }
@@ -2764,7 +2772,7 @@ function pauseGame(name){
   if (name) setOn($('#pause').querySelector(`[data-act="${name}"]`));
 }
 show('title');
-window.__game = { get audio(){ return AC ? AC.state : 'none'; }, get trench(){ return S.trench; }, startTrench, endTrench, trenchShoot, hideUnder, crawlOut, BEDS, get tdr(){ return tdr; }, look, CAMS, BREAK, interactables, QUESTS, addQuest, openInv, closeInv, invClick, useHeld, selectSlot, advanceDlg, openSleepMenu, renderTasks, get dlg(){ return S.dlg; }, get cursor(){ return cursor; }, fire, get convo(){ return S.convo; }, wake, startSleep, sleepTick, labels, sim:(sec)=>{ for (let i = 0; i < sec * 20 && S.state === 'play'; i++) update(.05); }, keys, renderer, S, P, D:() => D, stashes, get mines(){ return mines; }, get guards(){ return guards; }, drones, tower, get items(){ return items; }, interact, startAttack, fail, INMATES, taskState, talkInmate, act, ready, eat };
+window.__game = { seize, get audio(){ return AC ? AC.state : 'none'; }, get trench(){ return S.trench; }, startTrench, endTrench, trenchShoot, hideUnder, crawlOut, BEDS, get tdr(){ return tdr; }, look, CAMS, BREAK, interactables, QUESTS, addQuest, openInv, closeInv, invClick, useHeld, selectSlot, advanceDlg, openSleepMenu, renderTasks, get dlg(){ return S.dlg; }, get cursor(){ return cursor; }, fire, get convo(){ return S.convo; }, wake, startSleep, sleepTick, labels, sim:(sec)=>{ for (let i = 0; i < sec * 20 && S.state === 'play'; i++) update(.05); }, keys, renderer, S, P, D:() => D, stashes, get mines(){ return mines; }, get guards(){ return guards; }, drones, tower, get items(){ return items; }, interact, startAttack, fail, INMATES, taskState, talkInmate, act, ready, eat };
 
 }
 </script>
