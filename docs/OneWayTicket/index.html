@@ -152,7 +152,7 @@ ul.tasks li.done::before{background:var(--red);border-color:var(--red)}
 #sleepov.on{opacity:.94}#sleepov h2{font-size:42px;text-transform:uppercase;letter-spacing:.08em}#sleepov span{color:var(--mute)}
 
 /* ===== v7: vitals, hotbar, tasks, dialogue box, inventory ===== */
-#meters{left:134px;bottom:22px;width:236px;gap:6px;padding:10px 12px 11px;background:linear-gradient(180deg,rgba(16,15,14,.82),rgba(8,8,9,.7));border:1px solid var(--line);box-shadow:0 6px 22px rgba(0,0,0,.45)}
+#meters{left:22px;bottom:132px;width:236px;gap:6px;padding:10px 12px 11px;background:linear-gradient(180deg,rgba(16,15,14,.82),rgba(8,8,9,.7));border:1px solid var(--line);box-shadow:0 6px 22px rgba(0,0,0,.45)}
 #compass{bottom:28px}
 .m{grid-template-columns:16px 56px 1fr;gap:8px;font-size:11px}
 .m em{display:grid;place-items:center;width:16px;height:16px}
@@ -227,6 +227,10 @@ ul.tasks li.done::before{background:var(--red);border-color:var(--red)}
 .sleepcard .mlist{max-width:380px}
 
 /* ===== v8: trench, touch controls, small screens ===== */
+#mapscr{position:fixed;inset:0;z-index:6;background:rgba(6,6,7,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+#mapc{box-shadow:0 20px 60px rgba(0,0,0,.7);border:3px solid #2a2622}
+.maphelp{color:var(--mute);font-size:13px}
+.mapopen #hud{visibility:hidden}
 #tmarks{position:absolute;inset:0;display:none}.intrench #tmarks{display:block}
 .tm{position:absolute;width:38px;height:38px;margin:-19px 0 0 -19px;border:2px solid #ffc04a;transform:rotate(45deg);box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 10px rgba(255,192,74,.5);display:none}
 .tm.dive{border-color:#ff3b30;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 14px rgba(255,59,48,.8);animation:pulse .4s infinite}
@@ -266,7 +270,7 @@ body.playing canvas{cursor:none}
   #obj{left:10px;top:8px;width:min(270px,38vw)}#obj .head{margin-bottom:4px}#obj .q{padding:5px 9px 6px 11px;margin-bottom:4px}#obj .q > b{font-size:13px}#obj li{font-size:11.5px}#obj .hint{font-size:11px}
   .clock{right:66px;top:6px}.clock b{font-size:22px}.clock span{font-size:10px}
   #notes{right:10px;top:60px;width:min(250px,33vw);gap:5px}.note{grid-template-columns:26px 1fr;gap:7px}.note .c{width:26px;height:26px;font-size:13px}.note span{font-size:12px}.note small{font-size:9.5px}
-  #meters{left:10px;bottom:10px;width:170px;padding:6px 8px;gap:3px}.m{grid-template-columns:13px 44px 1fr;gap:5px;font-size:9px}.m em,.m em svg{width:12px;height:12px}.m i{height:5px}
+  #meters{left:10px;bottom:86px;width:170px;padding:6px 8px;gap:3px}.m{grid-template-columns:13px 44px 1fr;gap:5px;font-size:9px}.m em,.m em svg{width:12px;height:12px}.m i{height:5px}
   #compass{display:none}
   #hotwrap{bottom:8px;gap:3px}.slot{width:40px;height:40px}.slot>b{font-size:13px}.slot>s{font-size:8px}#held{font-size:12px;min-height:16px}
   #dlg{bottom:62px;padding:14px 18px 14px;width:min(640px,70vw)}#dlg p{font-size:16px;min-height:2.6em}#dlg h5{font-size:11px;top:-12px}
@@ -321,12 +325,13 @@ body.playing canvas{cursor:none}
 <div id="fatigue"></div>
 <div id="sleepov"><h2>Sleeping</h2><span id="sleepClock"></span></div>
 <div id="invscr" hidden></div>
+<div id="mapscr" hidden><canvas id="mapc"></canvas><p class="maphelp">The camp. <kbd>M</kbd> or <kbd>Esc</kbd> to close.</p></div>
 <div id="touch" hidden>
   <div id="joyZone"></div><div id="joyBase"><i id="joyKnob"></i></div>
   <div id="tbtns">
     <button data-t="crouch">Crouch</button><button data-t="run">Run</button><button data-t="aim">Aim</button>
     <button data-t="inv">Bag</button><button data-t="e" class="big">E</button><button data-t="use" class="big">Use</button>
-    <button data-t="reload">Reload</button>
+    <button data-t="reload">Reload</button><button data-t="map">Map</button><button data-t="jump">Jump</button>
   </div>
   <button id="tbPause" data-t="pause">II</button>
 </div>
@@ -446,9 +451,9 @@ const LCL = isTouch ? 'Use' : 'Left click', RCL = isTouch ? 'Aim' : 'Right mouse
 
 /* ---------- tuning ---------- */
 const DIFF = {
-  story:    { name:'Story', desc:'Slower cold and hunger, fewer drones. Your tasks are listed at the top left, with hints when you are stuck.', hintAfter:30, tasks:2, trenchDur:40, trenchSpawn:3.2, trenchSpd:3, trenchDmg:12, purSpd:4.9, towerDmg:8, chasers:2, chaseSpd:4.6, shotDmg:7, pry:3, jam:90, warm:.32, food:.17, gRange:11, gNight:7, gGain:.7, drones:1, droneGain:.32, inspect:160, stashFind:0, loseStash:false, mines:34, cut:2.5, repair:90, hints:true, wardrobe:.15, tower:30, gate:false, extra:false, food0:8, bullets:3 },
-  survivor: { name:'Survivor', desc:'The intended balance. Your tasks are listed at the top left; hints only come after a long time.', hintAfter:100, tasks:1, trenchDur:45, trenchSpawn:2.7, trenchSpd:3.7, trenchDmg:18, purSpd:5.5, towerDmg:12, chasers:3, chaseSpd:5.3, shotDmg:10, pry:4.5, jam:60, warm:.5, food:.26, gRange:14, gNight:9, gGain:1, drones:2, droneGain:.5, inspect:110, stashFind:0, loseStash:false, mines:60, cut:4, repair:60, hints:false, wardrobe:.3, tower:36, gate:true, extra:false, food0:6, bullets:2 },
-  conscript:{ name:'Conscript', desc:'Scarce supplies, frequent searches, faster guards. No task list: you work out what to do from what people tell you.', hintAfter:1e9, tasks:0, trenchDur:50, trenchSpawn:2.2, trenchSpd:4.4, trenchDmg:24, purSpd:6.1, towerDmg:16, chasers:4, chaseSpd:5.9, shotDmg:13, pry:6, jam:45, warm:.75, food:.38, gRange:17, gNight:11, gGain:1.4, drones:3, droneGain:.7, inspect:75, stashFind:.35, loseStash:true, mines:85, cut:5, repair:35, hints:false, wardrobe:.5, tower:42, gate:true, extra:true, food0:4, bullets:2 }
+  story:    { name:'Story', desc:'Slower cold and hunger, fewer drones. Your tasks are listed at the top left, with hints when you are stuck.', hintAfter:30, tasks:2, trenchDur:40, trenchSpawn:3.2, trenchSpd:2.4, trenchDmg:12, purSpd:4.9, towerDmg:8, chasers:2, chaseSpd:4.6, shotDmg:7, pry:3, jam:90, warm:.32, food:.17, gRange:11, gNight:7, gGain:.7, drones:1, droneGain:.32, inspect:160, stashFind:0, loseStash:false, mines:34, cut:2.5, repair:90, hints:true, wardrobe:.15, tower:30, gate:false, extra:false, food0:8, bullets:3 },
+  survivor: { name:'Survivor', desc:'The intended balance. Your tasks are listed at the top left; hints only come after a long time.', hintAfter:100, tasks:1, trenchDur:45, trenchSpawn:2.7, trenchSpd:3.8, trenchDmg:18, purSpd:5.5, towerDmg:12, chasers:3, chaseSpd:5.3, shotDmg:10, pry:4.5, jam:60, warm:.5, food:.26, gRange:14, gNight:9, gGain:1, drones:2, droneGain:.5, inspect:110, stashFind:0, loseStash:false, mines:60, cut:4, repair:60, hints:false, wardrobe:.3, tower:36, gate:true, extra:false, food0:6, bullets:2 },
+  conscript:{ name:'Conscript', desc:'Scarce supplies, frequent searches, faster guards. No task list: you work out what to do from what people tell you.', hintAfter:1e9, tasks:0, trenchDur:50, trenchSpawn:2.2, trenchSpd:5.4, trenchDmg:24, purSpd:6.1, towerDmg:16, chasers:4, chaseSpd:5.9, shotDmg:13, pry:6, jam:45, warm:.75, food:.38, gRange:17, gNight:11, gGain:1.4, drones:3, droneGain:.7, inspect:75, stashFind:.35, loseStash:true, mines:85, cut:5, repair:35, hints:false, wardrobe:.5, tower:42, gate:true, extra:true, food0:4, bullets:2 }
 };
 const CHARS = {
   kwame: { name:'Kwame Mensah', short:'Kwame', age:31, from:'Kumasi, Ghana', was:'Taxi driver, still paying off his car', promised:'Delivery driver in Russia, $2,000 a month',
@@ -471,21 +476,21 @@ const CHARS = {
     epilogue:"Brian reaches the trees and keeps walking until the guns are a rumble behind him. His phone is gone, his passport is gone, but he remembers his mother's number by heart. That is where the next part starts." }
 };
 const KNOW = {
-  curfew:'At night, anyone outside the dormitory is a target for the guards.',
-  restricted:'The red ground is the guards’ ground: the whole east side of the camp. In daylight there are eyes everywhere: set foot on it and the guards come running. Only at night can you get in unseen.',
+  curfew:'At night the whole camp is forbidden. If a guard spots you, every guard comes looking where you were last seen. Stay out of sight long enough and they give up.',
+  restricted:'A barbed-wire barrier cuts the camp in two: east of it is the guards’ side. In daylight there are eyes everywhere: climb over (Space) and you are arrested. At night the whole camp is forbidden, but in the dark you can move unseen.',
   eastonly:'North is the front. West and south are mined wall to wall. Only east of the fence, the old tank road leads out.',
   armory:'The armory behind the guard house holds rifles, ammunition and a signal jammer. Cameras watch its front door and its back window.',
   eavesdrop:'Late at night two guards drink tea and talk. Under the back window of their house you can hear every word.',
-  switch:'The grey box behind the crates in the supply shed is the breaker for the armory cameras. Flip it and both go dark until morning.',
+  switch:'The grey box behind the crates in the supply shed is the breaker for every camera in the camp. Flip it and they all go dark until morning. Without that, nobody gets into the armory.',
   cameras:'Cameras with red lights watch the guards’ buildings and the east fence. If one sees you where you should not be, guards come.',
   jammer:'The jammer blinds nearby drones and cameras while its battery lasts. Select it and left-click (or press G).',
   wardrobe:'The dormitory wardrobe hides contraband, but guards search it during some inspections. The woodpile and the truck are safer.',
   sleep:'You can sleep in your bed at any hour and choose when to wake. Go 36 hours without at least 2 hours of sleep and you collapse.',
   cutters:'The guard who patches the east fence hangs his wire cutters in the guard house at night, by his bunk.',
   guardhouse:'At night the off-duty guards sleep in the guard house. Its north door can be forced; crouch inside or they wake. In daylight one of them sits at the table.',
-  seize:'Seen on the red ground, by a guard or a camera, and the guards hunt you down wherever you go. They never give up: once they catch you they take everything you carry, then search your wardrobe.',
+  seize:'Caught where you should not be, they march you back to your bunk, take everything you carry to the guard house (bullets go back to the armory), then search your wardrobe. What they took can be stolen back.',
   shed:'The supply shed holds tins of food. Its east door can be forced; the corner camera turns away, then back.',
-  tower:'The tower light sweeps the east side in a slow arc. If it finds you on the red ground, the guard up there opens fire.',
+  tower:'Three towers, three slow-sweeping lights. If one finds you beyond the barrier or by the outer fence, the guard up there opens fire. Nobody can reach him up there.',
   tracks:'The mines were laid off the old tank tracks.',
   cutspot:'Cut the wire straight east of the dormitory door, where the tank tracks begin.',
   shellgap:'Night shelling can break the east fence.',
@@ -496,7 +501,7 @@ const KNOW = {
 };
 const REASONS = {
   caught:{ t:'Caught by a guard', x:'A guard grabs your collar and drags you behind the barracks. One shot echoes across the camp. Nobody asks about you again.' },
-  tower:{ t:'Shot from the watchtower', x:'The tower guard found you on the red ground and kept firing until you fell.' },
+  tower:{ t:'Shot from the watchtower', x:'The tower guard found you and kept firing until you fell.' },
   exhausted:{ t:'Collapsed from exhaustion', x:'You have not slept properly for a day and a half. Your legs fold under you and the snow comes up to meet you. You do not get up.' },
   mine:{ t:'A mine', x:'The blast throws you into the snow. After that, you do not feel the cold any more.' },
   drone:{ t:'Hit by a drone', x:'The buzzing stops, then the world turns white.' },
@@ -625,6 +630,7 @@ const covers = [];     // open roofs (tent)
 function wall(x0, x1, z0, z1, h = 3){ walls.push({ x0:Math.min(x0,x1), x1:Math.max(x0,x1), z0:Math.min(z0,z1), z1:Math.max(z0,z1), h }); }
 
 /* ---------- ground ---------- */
+const MUDS = [], SIGNS = [];
 {
   const g = new THREE.PlaneGeometry(340, 280, 68, 56); g.rotateX(-Math.PI / 2);
   const p = g.attributes.position, col = [];
@@ -639,13 +645,14 @@ function wall(x0, x1, z0, z1, h = 3){ walls.push({ x0:Math.min(x0,x1), x1:Math.m
   const ground = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors:true, map:TEX.ground }));
   ground.receiveShadow = true; scene.add(ground);
   // trodden mud paths inside the camp
-  const mud = (x, z, w, d) => {
+  let mudY = .018;
+  const mud = (x, z, w, d) => { MUDS.push({ x, z, w, d }); mudY += .0025;
     const along = w > d, t = TEX.mud.clone(); t.needsUpdate = true; t.repeat.set(along ? 1 : w / 4, along ? w / 4 : d / 4);
     const pg = new THREE.PlaneGeometry(w, d); if (along){ const uv = pg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getY(i), uv.getX(i)); }
-    const m = new THREE.Mesh(pg, new THREE.MeshLambertMaterial({ color:0xb0a898, map:t })); m.rotation.x = -Math.PI / 2; m.position.set(x, .02, z); m.receiveShadow = true; scene.add(m); };
+    const m = new THREE.Mesh(pg, new THREE.MeshLambertMaterial({ color:0xb0a898, map:t })); m.rotation.x = -Math.PI / 2; m.position.set(x, mudY, z); m.receiveShadow = true; scene.add(m); };
   mud(8, -4, 46, 4); mud(0, 18, 4, 44); mud(-10, -12, 3, 20); mud(22, 4, 3, 36); mud(-8, 22, 30, 3);
   mud(-44, -4, 30, 3.5); mud(-40, 16, 3, 66); mud(-56, 30, 30, 3); mud(-28, 45, 22, 11); mud(0, 46, 4, 12); mud(-50, -28, 14, 9);
-  mud(0, -32.4, 62, 2.6);
+  mud(-9, -32.4, 42, 2.6);
 }
 const trackZ = x => -6 + 14 * Math.sin((x - 40) * .09);
 { // old tank tracks across the minefield
@@ -714,6 +721,15 @@ function gable(cx, cz, w, d, h, color, parent, wallC){
   // a stovepipe through the roof
   box(.3, 1.2, .3, 0x2d2f31, cx + (alongX ? w * .3 : 0), h + rise * .6 + .5, cz + (alongX ? 0 : d * .3), parent);
 }
+const DOORS = [];
+function leaf(hx, hz, along, len, color, ang, locked){
+  const p = new THREE.Group(); p.position.set(hx, 0, hz); scene.add(p);
+  const L = Math.abs(len);
+  if (along === 'z') box(.08, 2.3, L - .04, color, 0, 1.15, len / 2, p); else box(L - .04, 2.3, .08, color, len / 2, 1.15, 0, p);
+  box(.05, .05, .05, 0xb8b2a2, along === 'z' ? .06 : len * .85, 1.1, along === 'z' ? len * .85 : .06, p, false);
+  const d = { p, ang, cur:0, x:hx + (along === 'x' ? len / 2 : 0), z:hz + (along === 'z' ? len / 2 : 0), locked:locked || (() => false) };
+  DOORS.push(d); return d;
+}
 function barracks(cx, cz, w, d, name){
   const x0 = cx - w / 2, x1 = cx + w / 2, z0 = cz - d / 2, z1 = cz + d / 2, t = .3, h = 3;
   box(w, h, t, WOOD, cx, h / 2, z0); wall(x0, x1, z0 - t / 2, z0 + t / 2);
@@ -723,6 +739,7 @@ function barracks(cx, cz, w, d, name){
   box(t, h, seg, WOOD, x1, h / 2, z0 + seg / 2); wall(x1 - t / 2, x1 + t / 2, z0, z0 + seg);
   box(t, h, seg, WOOD, x1, h / 2, z1 - seg / 2); wall(x1 - t / 2, x1 + t / 2, z1 - seg, z1);
   box(t, .5, door * 2, WOOD, x1, h - .25, cz);
+  leaf(x1, cz - door, 'z', door, 0x5b4632, 1.4); leaf(x1, cz + door, 'z', -door, 0x5b4632, -1.4);
   const roof = new THREE.Group(); scene.add(roof);
   box(w + 1, .35, d + 1, ROOF, cx, h + .17, cz, roof); box(w + .8, .15, d + .8, SNOW, cx, h + .42, cz, roof);
   gable(cx, cz, w, d, h, ROOF, roof, WOOD);
@@ -760,6 +777,8 @@ function hut(o){
     const dwall = q.along === 'x' ? { x0:q.mid - dw, x1:q.mid + dw, z0:q.fixed - t / 2, z1:q.fixed + t / 2, h } : { x0:q.fixed - t / 2, x1:q.fixed + t / 2, z0:q.mid - dw, z1:q.mid + dw, h };
     walls.push(dwall);
     door = { wall:dwall, vis, x:q.along === 'x' ? q.mid : q.fixed + q.out * .9, z:q.along === 'x' ? q.fixed + q.out * .9 : q.mid };
+    door.leaf = q.along === 'x' ? leaf(q.mid - dw, q.fixed, 'x', dw * 2, 0x3b2f24, -q.out * 1.4) : leaf(q.fixed, q.mid - dw, 'z', dw * 2, 0x3b2f24, q.out * 1.4);
+    vis.visible = false;
   }
   const roof = new THREE.Group(); scene.add(roof);
   box(w + .8, .35, d + .8, roofC, cx, h + .17, cz, roof); box(w + .6, .15, d + .6, SNOW, cx, h + .4, cz, roof);
@@ -773,6 +792,7 @@ BREAK.push(Object.assign(hut({ cx:22, cz:-12, w:8, d:6, c:0x6d6a5c, roofC:ROOF, 
 BREAK.push(Object.assign(hut({ cx:20, cz:28, w:8, d:6, c:0x5d6658, roofC:0x3b4a3c, side:'n', name:'guard' }), { id:'guard', name:'the guard house door', open:false, learn:'guardhouse' }));
 BREAK.push(Object.assign(hut({ cx:26, cz:44, w:8, d:5, c:0x5d6658, roofC:0x3b4a3c, side:'w', name:'office' }), { id:'office', name:'the office door', open:false, learn:null }));
 function openHut(o){ const d = hut(o); walls.splice(walls.indexOf(d.wall), 1); d.vis.visible = false; return d; }
+BREAK.forEach(b => { if (b.leaf){ b.leaf.locked = () => !b.open; b.vis = new THREE.Group(); } });
 openHut({ cx:-54, cz:18, w:10, d:7, c:0x8e8c82, roofC:ROOF, side:'e', name:'infirmary' });
 // commandant's office: desk and a filing cabinet
 box(2, .8, .9, 0x5f4e3c, 27.6, .4, 44.6); wall(26.6, 28.6, 44.15, 45.05, .9); box(.7, 1.6, .6, 0x4a4f45, 29.4, .8, 42.4); wall(29.05, 29.75, 42.1, 42.7, 1.6);
@@ -817,24 +837,25 @@ const stove = { x:-27.4, z:-4, fuel:0 };
 box(.9, 1, .9, 0x2a2c2e, stove.x, .5, stove.z); box(.25, 2.2, .25, 0x2a2c2e, stove.x, 2, stove.z); wall(stove.x - .45, stove.x + .45, stove.z - .45, stove.z + .45, 1.1);
 const stoveFire = new THREE.Mesh(new THREE.BoxGeometry(.5, .25, .05), new THREE.MeshBasicMaterial({ color:0xff7a2a })); stoveFire.position.set(stove.x + .46, .45, stove.z); stoveFire.rotation.y = Math.PI / 2; scene.add(stoveFire);
 const stoveLight = new THREE.PointLight(0xff8a3a, 0, 9, 2); stoveLight.position.set(stove.x + 1, 1, stove.z); scene.add(stoveLight);
-// watchtower
+// watchtowers
 const TOWER = { x:37, z:-37 };
-{ const { x, z } = TOWER;
+function towerModel(x, z){
   [[-1.1,-1.1],[1.1,-1.1],[-1.1,1.1],[1.1,1.1]].forEach(([a,b]) => box(.25, 7, .25, 0x4b3f33, x + a, 3.5, z + b));
   box(3, .3, 3, 0x5f4e3c, x, 7, z); box(3, 1, .1, 0x5f4e3c, x, 7.6, z - 1.45); box(3, 1, .1, 0x5f4e3c, x, 7.6, z + 1.45); box(.1, 1, 3, 0x5f4e3c, x - 1.45, 7.6, z); box(.1, 1, 3, 0x5f4e3c, x + 1.45, 7.6, z);
   box(3.4, .25, 3.4, ROOF, x, 9.6, z); box(3.2, .12, 3.2, SNOW, x, 9.8, z);
   [[-1.2,-1.2],[1.2,-1.2],[-1.2,1.2],[1.2,1.2]].forEach(([a,b]) => box(.12, 2, .12, 0x4b3f33, x + a, 8.6, z + b));
   wall(x - 1.3, x + 1.3, z - 1.3, z + 1.3, 7); }
+towerModel(TOWER.x, TOWER.z); towerModel(XW + 3.5, ZN + 3.5); towerModel(XW + 3.5, ZS - 3.5);
 // wrecked truck, woodpile, trench sandbags, fire barrels, gate
 { box(6, 1.6, 2.6, 0x4c5544, 8, 1.3, -30); box(2, 1.4, 2.4, 0x434b3d, 11.4, 2.6, -30); [[6,-31.4],[6,-28.6],[10,-31.4],[10,-28.6]].forEach(([a,b]) => { const w = new THREE.Mesh(new THREE.CylinderGeometry(.55, .55, .4, 10), mat(0x222222)); w.rotation.x = Math.PI / 2; w.position.set(a, .55, b); scene.add(w); }); wall(5, 12.4, -31.4, -28.6, 2.6);
   for (let i = 0; i < 9; i++){ const l = new THREE.Mesh(new THREE.CylinderGeometry(.22, .22, 3, 7), mat(0x6b5440)); l.rotation.z = Math.PI / 2; l.position.set(-31, .25 + Math.floor(i / 3) * .42, -26 - 1 + (i % 3) * .46 + (Math.floor(i / 3) % 2) * .2); l.castShadow = true; scene.add(l); }
   wall(-32.6, -29.4, -27.3, -25, 1.3);
-  for (let x = -30; x <= 30; x += 1.2){ box(1.1, .5, .7, 0x8c8064, x, .25 + (Math.round(x / 1.2) % 2) * .02, -33.5, scene, false); box(1.1, .5, .7, 0x8c8064, x + .6, .75, -33.6, scene, false); }
-  for (let x = -29; x <= 29; x += 2) box(1.8, .06, 1.2, 0x6b5440, x, .04, -32.4, scene, false);
+  for (let x = -30; x <= 11.6; x += 1.2){ box(1.1, .5, .7, 0x8c8064, x, .25 + (Math.round(x / 1.2) % 2) * .02, -33.5, scene, false); box(1.1, .5, .7, 0x8c8064, x + .6, .75, -33.6, scene, false); }
+  for (let x = -29; x <= 11; x += 2) box(1.8, .06, 1.2, 0x6b5440, x, .04, -32.4, scene, false);
   for (let i = 0; i < 26; i++){ const c = new THREE.Mesh(new THREE.CircleGeometry(rand(1.2, 3), 14), mat(0x6f6a62)); c.rotation.x = -Math.PI / 2; c.position.set(rand(-60, 36), .03, rand(-98, -44)); scene.add(c); }
   box(6, 2.8, .2, 0x3d3f40, -3, 1.4, ZS); box(6, 2.8, .2, 0x3d3f40, 3, 1.4, ZS);
 }
-const barrels = [{ x:-8, z:2 }, { x:13, z:10 }];
+const barrels = [{ x:-8, z:2 }, { x:6, z:10 }];
 barrels.forEach(b => {
   const c = new THREE.Mesh(new THREE.CylinderGeometry(.45, .45, 1, 10), mat(0x3a3330)); c.position.set(b.x, .5, b.z); c.castShadow = true; scene.add(c); wall(b.x - .45, b.x + .45, b.z - .45, b.z + .45, 1);
   b.flame = new THREE.Group(); b.flame.position.set(b.x, 1.02, b.z); scene.add(b.flame);
@@ -891,7 +912,9 @@ const ARM = { cx:30, cz:22, w:7, d:6, open:false };
   [-2, -1, 0, 1, 2].forEach(o => { const r = box(.08, 1.1, .1, 0x1e1f21, cx + o * .9, 1.15, z0 + .78); r.rotation.x = .15; });
   box(1.2, .8, .8, 0x4b5a33, x0 + 1.2, .4, z1 - .7); wall(x0 + .6, x0 + 1.8, z1 - 1.1, z1 - .3, .8);
 }
+ARM.door.visible = false; const armLeaf = leaf(ARM.cx - ARM.w / 2, ARM.cz - .7, 'z', 1.4, 0x3b2f24, -1.4);
 BREAK.push({ id:'armoryDoor', name:'the armory door', x:ARM.cx - ARM.w / 2 - .9, z:ARM.cz, wall:ARM.doorWall, vis:ARM.door, open:false, learn:'armory' });
+armLeaf.locked = () => !BREAK.find(b => b.id === 'armoryDoor').open; BREAK.find(b => b.id === 'armoryDoor').vis = new THREE.Group();
 BREAK.push({ id:'armory', name:'the armory window', x:ARM.cx + ARM.w / 2 + .8, z:ARM.cz, wall:ARM.winWall, vis:ARM.boards, open:false, learn:'armory' });
 function setOpen(b, open){
   b.open = open; b.vis.visible = !open; if (b.id === 'armory') ARM.open = open;
@@ -900,6 +923,12 @@ function setOpen(b, open){
   if (!open && i < 0) walls.push(b.wall);
 }
 function openArmory(open){ setOpen(BREAK.find(b => b.id === 'armory'), open); }
+const BX = 13.5;   // the barrier: everything east of it belongs to the guards
+{ for (let z = ZN; z <= ZS + .01; z += 2.5){ box(.16, 1.45, .16, 0x4a4f45, BX, .72, z); }
+  [.35, .75, 1.15].forEach(y => box(.05, .05, ZS - ZN, 0x8b9196, BX, y, (ZN + ZS) / 2, scene, false));
+  for (let z = ZN + 1.25; z < ZS; z += 2.5){ const x = box(.03, .03, 2.6, 0x8b9196, BX, .75, z, scene, false); x.rotation.x = .38; const y = box(.03, .03, 2.6, 0x8b9196, BX, .75, z, scene, false); y.rotation.x = -.38; }
+  for (let z = ZN + 6; z < ZS; z += 18){ const g = new THREE.Group(); g.position.set(BX - .12, 1, z); g.rotation.y = -Math.PI / 2; scene.add(g); box(.9, .55, .04, 0xf0e9d8, 0, 0, 0, g, false); box(.8, .12, .045, 0xc0251b, 0, .1, 0, g, false); box(.8, .06, .045, 0xc0251b, 0, -.12, 0, g, false); }
+  wall(BX - .1, BX + .1, ZN, ZS, 1.3); }
 /* ---------- restricted ground ---------- */
 const RZ = [
   { n:'the guard house', x0:11, x1:27, z0:20.5, z1:36 },
@@ -908,11 +937,10 @@ const RZ = [
   { n:'the watchtower', x0:30, x1:40, z0:-40, z1:-28 },
   { n:'the commandant’s office', x0:20, x1:32, z0:40, z1:52 },
   { n:'the east fence', x0:33, x1:40, z0:ZN, z1:ZS },
-  { n:'the gate', x0:-8, x1:8, z0:44, z1:ZS, draw:true },
-  { n:'the east side of the camp', x0:10, x1:40, z0:ZN, z1:ZS, draw:true }
+  { n:'the guards’ side of the camp', x0:BX, x1:40, z0:ZN, z1:ZS }
 ];
-const restricted = () => RZ.find(r => inRect(r, P.x, P.z));
-RZ.filter(r => r.draw).forEach(r => { const m = new THREE.Mesh(new THREE.PlaneGeometry(r.x1 - r.x0, r.z1 - r.z0), new THREE.MeshBasicMaterial({ color:0xb3262c, transparent:true, opacity:.14, depthWrite:false })); m.rotation.x = -Math.PI / 2; m.position.set((r.x0 + r.x1) / 2, .045, (r.z0 + r.z1) / 2); scene.add(m); });
+const restricted = () => P.x > BX && P.x < F + .3 && RZ.find(r => inRect(r, P.x, P.z));
+
 /* ---------- stove fuel bar ---------- */
 const stoveBar = new THREE.Group(); stoveBar.position.set(stove.x, 1.5, stove.z); scene.add(stoveBar);
 const sbBg = new THREE.Mesh(new THREE.PlaneGeometry(1.04, .14), new THREE.MeshBasicMaterial({ color:0x0b0b0b, transparent:true, opacity:.8, depthWrite:false }));
@@ -943,7 +971,7 @@ function label(text, x, y, z, size = 1.5, sub, far){
 }
 /* ---------- wooden signs ---------- */
 function sign(title, sub, x, y, z, ry, o = {}){
-  sub = '';
+  sub = ''; SIGNS.push({ t:title, x, z });
   const c = document.createElement('canvas'), g = c.getContext('2d'), FONT = '"Alegreya Sans", "Segoe UI", Arial, sans-serif', T = title.toUpperCase();
   g.font = `800 64px ${FONT}`; let w = g.measureText(T).width;
   if (sub){ g.font = `600 30px ${FONT}`; w = Math.max(w, g.measureText(sub).width); }
@@ -1050,7 +1078,13 @@ function animChar(c, speed, dt, crouch = false){
 /* ---------- player ---------- */
 const P = { x:-20, z:-4, vx:0, vz:0, face:Math.PI / 2, warm:80, food:70, hp:100, crouch:false, aim:false };
 let player = null;
-function buildPlayer(){ if (player) scene.remove(player.g); player = makeChar(CHARS[S.char].look); scene.add(player.g); }
+function buildPlayer(look){ const pos = player ? player.g.position.clone() : null, ry = player ? player.g.rotation.y : 0; if (player) scene.remove(player.g); player = makeChar(look || CHARS[S.char].look); if (pos){ player.g.position.copy(pos); player.g.rotation.y = ry; } scene.add(player.g); }
+function applyLook(){
+  const look = Object.assign({}, CHARS[S.char].look), o = P.outfit || {};
+  if (o.top){ look.top = CLOTH[o.top].top; if (CLOTH[o.top].hood){ look.hat = 'hood'; look.hatColor = CLOTH[o.top].hood; } }
+  if (o.hat){ look.hat = CLOTH[o.hat].hat; look.hatColor = CLOTH[o.hat].hatColor; }
+  buildPlayer(look); handG.userData.t = undefined; dressCoat();
+}
 const allyKey = () => S.char === 'kwame' ? 'brian' : 'kwame';
 let ally = null;
 
@@ -1070,10 +1104,10 @@ const INMATES = [
   { id:'chinedu', name:'Chinedu', from:'Enugu, Nigeria', bar:'E', look:{ skin:0x3a2416, top:0x606a5c, legs:0x2c3034, hat:'cap', hatColor:0x2c3b52 }, day:[-30,38], night:[-60,-24], note:'Stands at the front of every roll call. Watches the guards change shift.' },
   { id:'moussa', name:'Moussa', from:'Niamey, Niger', bar:'C', look:{ skin:0x4f3020, top:0x4b5848, legs:0x303438 }, day:[-60,4], night:[-51,-2], note:'A night watchman, before. Never seems to sleep.' },
   { id:'samuel', name:'Samuel', from:'Kigali, Rwanda', bar:'D', look:{ skin:0x5c3a26, top:0x55604f, legs:0x2f3236, hat:'cap', hatColor:0x3a3a3a }, day:[-10,30], night:[-50,30.6], note:'A clerk, before. Cleans the commandant’s office windows from outside.' },
-  { id:'sipho', name:'Sipho', from:'Durban, South Africa', look:{ skin:0x4f3020, top:0x4b5848, legs:0x303438, hat:'hood', hatColor:0x5b3f2a }, day:[-9.8,3.9], night:[-17.6,14.6], note:'Here the longest. Keeps to himself by the fire barrel near the dormitory.' }
+  { id:'sipho', bar:'E', name:'Sipho', from:'Durban, South Africa', look:{ skin:0x4f3020, top:0x4b5848, legs:0x303438, hat:'hood', hatColor:0x5b3f2a }, day:[-9.8,3.9], night:[-17.6,14.6], note:'Here the longest. Keeps to himself by the fire barrel near the dormitory.' }
 ];
 const DOOR_B = [-13.4, 14];
-const BAR_DOOR = { B:[-13.4, 14], C:[-43.4, -4], D:[-43.4, 32], E:[-54.4, -22] };
+const BAR_DOOR = { A:[-13.6, -4], B:[-13.4, 14], C:[-43.4, -4], D:[-43.4, 32], E:[-54.4, -22] };
 INMATES.forEach(m => { m.bar = m.bar || 'B'; m.c = makeChar(m.look); scene.add(m.c.g); m.said = new Set(); m.x = m.tx = m.day[0]; m.z = m.tz = m.day[1]; m.wait = 3; m.tag = label(m.name, m.x, 2.35, m.z, .5, m.from.split(', ')[1], 9); });
 const CUT_RIDDLE = { 6:'where the guards look out but never look down', 2:'behind the place where they lock up the supplies', 7:'where we stack what keeps us warm' };
 
@@ -1083,12 +1117,13 @@ const coneGeo = new THREE.CircleGeometry(1, 20, -.55, 1.1); coneGeo.rotateX(-Mat
 let guards = [];
 function makeGuard(path, opts = {}){
   const c = makeChar(guardLook); scene.add(c.g);
-  const cone = new THREE.Mesh(coneGeo, new THREE.MeshBasicMaterial({ color:0xf0a830, transparent:true, opacity:.26, depthWrite:false })); cone.position.y = .06; scene.add(cone);
-  const g = { c, cone, path, i:1, x:path[0][0], z:path[0][1], a:0, look:0, wait:0, det:0, still:!!opts.still, baseA:opts.a || 0 };
+  const cone = fanMesh(0xffe7a0, .2);
+  const g = { c, cone, path, i:1, x:path[0][0], z:path[0][1], a:0, look:0, wait:0, det:0, still:!!opts.still, baseA:opts.a || 0, hp:2 };
+  if (!isTouch){ g.light = new THREE.SpotLight(0xfff1c8, 0, 18, .42, .6, 1.4); scene.add(g.light, g.light.target); }
   return g;
 }
 function buildGuards(){
-  guards.forEach(g => { scene.remove(g.c.g); scene.remove(g.cone); });
+  guards.forEach(g => { scene.remove(g.c.g); scene.remove(g.cone); if (g.light) scene.remove(g.light, g.light.target); });
   guards = [ makeGuard([[-12,-12],[-12,22],[5,22],[5,-12]]), makeGuard([[30,-26],[30,14],[12,14],[12,-26]]), makeGuard([[36.6,-30],[36.6,46]]), makeGuard([[-40,-34],[-40,47],[-68,47],[-68,-34]]) ];
   if (D.gate) guards.push(makeGuard([[0,48]], { still:true, a:-Math.PI / 2 }));
   if (D.extra) guards.push(makeGuard([[-35,34],[-35,-34],[-10,-32],[-35,-34]]));
@@ -1108,12 +1143,43 @@ CAMS.forEach((c, i) => {
   c.led = new THREE.Mesh(new THREE.SphereGeometry(.05, 6, 6), new THREE.MeshBasicMaterial({ color:0xff2020 })); c.led.position.set(.2, .17, 0); g.add(c.led);
   c.head = g; c.t = i * 3; c.det = 0; c.cd = 0;
   if (c.pole){ box(.14, c.y, .14, 0x3a3b3c, c.x, c.y / 2, c.z); wall(c.x - .2, c.x + .2, c.z - .2, c.z + .2, 4.5); }
-  c.cone = new THREE.Mesh(camGeo, new THREE.MeshBasicMaterial({ color:0x7fc8ff, transparent:true, opacity:.18, depthWrite:false })); c.cone.position.set(c.x, .075, c.z); scene.add(c.cone);
+  c.cone = fanMesh(0x7fc8ff, .18);
 });
-const tower = { a:0, t:0, det:0 };
-const towerGuard = makeChar(guardLook); towerGuard.g.position.set(TOWER.x, 7.15, TOWER.z); scene.add(towerGuard.g);
-const towerCone = new THREE.Mesh(new THREE.CircleGeometry(1, 20, -.26, .52).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color:0xf0d060, transparent:true, opacity:.24, depthWrite:false })); towerCone.position.set(TOWER.x, .07, TOWER.z); scene.add(towerCone);
-const spot = new THREE.SpotLight(0xfff4d0, 0, 70, .24, .5, 1.6); spot.position.set(TOWER.x, 8.2, TOWER.z); scene.add(spot, spot.target);
+/* vision fans that stop at walls */
+function fanMesh(color, op){
+  const n = 16, g = new THREE.BufferGeometry(), pos = new Float32Array((n + 2) * 3), idx = [];
+  for (let i = 0; i < n; i++) idx.push(0, i + 1, i + 2);
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(idx);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color, transparent:true, opacity:op, depthWrite:false, side:THREE.DoubleSide })); m.frustumCulled = false; m.n = n; scene.add(m); return m;
+}
+function rayHit(x, z, dx, dz, r){
+  let best = r;
+  for (const o of occluders){
+    if (x > o.x0 && x < o.x1 && z > o.z0 && z < o.z1) continue;
+    let t0 = 0, t1 = best;
+    if (Math.abs(dx) < 1e-6){ if (x < o.x0 || x > o.x1) continue; } else { let a = (o.x0 - x) / dx, b = (o.x1 - x) / dx; if (a > b) [a, b] = [b, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, b); }
+    if (Math.abs(dz) < 1e-6){ if (z < o.z0 || z > o.z1) continue; } else { let a = (o.z0 - z) / dz, b = (o.z1 - z) / dz; if (a > b) [a, b] = [b, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, b); }
+    if (t0 <= t1 && t0 < best) best = t0;
+  }
+  return best;
+}
+function setFan(m, x, z, a, half, r, y = .07){
+  const p = m.geometry.attributes.position.array, n = m.n; p[0] = x; p[1] = y; p[2] = z;
+  for (let i = 0; i <= n; i++){ const an = a - half + 2 * half * i / n, dx = Math.cos(an), dz = Math.sin(an), d = rayHit(x, z, dx, dz, r); p[(i + 1) * 3] = x + dx * d; p[(i + 1) * 3 + 1] = y; p[(i + 1) * 3 + 2] = z + dz * d; }
+  m.geometry.attributes.position.needsUpdate = true; m.geometry.computeBoundingSphere();
+}
+const TOWERS = [
+  { x:TOWER.x, z:TOWER.z, a0:-1.05, a1:1.8 },
+  { x:XW + 3.5, z:ZN + 3.5, a0:-.1, a1:1.65 },
+  { x:XW + 3.5, z:ZS - 3.5, a0:-1.65, a1:.1 }
+];
+TOWERS.forEach((T, i) => {
+  Object.assign(T, { t:i * 2.3, det:0, fire:0, cd:0, aim:null });
+  T.guard = makeChar(guardLook); T.guard.g.position.set(T.x, 7.15, T.z); scene.add(T.guard.g);
+  T.cone = fanMesh(0xf0d060, .22);
+  if (!isTouch || i === 0){ T.spot = new THREE.SpotLight(0xfff4d0, 0, 70, .24, .5, 1.6); T.spot.position.set(T.x, 8.2, T.z); scene.add(T.spot, T.spot.target); }
+});
+const tower = TOWERS[0], towerGuard = tower.guard, towerCone = tower.cone, spot = tower.spot;
 
 /* ---------- drones ---------- */
 const drones = [];
@@ -1153,6 +1219,11 @@ const ITEM = {
   tin:{ n:'Tinned meat', c:0x8b8f92, s:[.3,.25,.3], use:() => `Select it and ${kb(LCL)} to eat (or ${kb('R')} when you have no bread). Real food: restores a lot of hunger and some health.` },
   cigs:{ n:'Cigarettes', c:0xd8d2c0, s:[.28,.1,.16], use:() => `Select them and ${kb(LCL)} to smoke one. Pushes the tiredness back a few hours and warms you a little.` },
   bandage:{ n:'Bandage', c:0xe8e4da, s:[.22,.15,.22], use:() => `Select it and ${kb(LCL)} to dress your wounds (+30 health).` },
+  tracksuit:{ n:'Tracksuit jacket', c:0x2b4f8f, s:[.6,.15,.45], use:() => `Select it and ${kb(LCL)} to put it on. Changes how you look.` },
+  hoodie:{ n:'Black hoodie', c:0x2a2c2f, s:[.6,.15,.45], use:() => `Select it and ${kb(LCL)} to put it on. Changes how you look.` },
+  ushanka:{ n:'Fur hat', c:0x5a4632, s:[.35,.2,.35], use:() => `Select it and ${kb(LCL)} to put it on. Keeps your head warm.` },
+  beanie:{ n:'Knitted cap', c:0x8a2a2a, s:[.3,.15,.3], use:() => `Select it and ${kb(LCL)} to put it on. Changes how you look.` },
+  vodka:{ n:'Bottle of vodka', c:0xcfe3ea, s:[.14,.4,.14], use:() => `Select it and ${kb(LCL)} to drink.` },
   coat:{ n:'Padded coat', c:0x39452f, s:[.7,.2,.5], use:() => `Worn in your coat slot (press ${kb('I')} to see it). You lose warmth much more slowly.` }
 };
 let items = [];
@@ -1184,7 +1255,8 @@ const stashes = [
   { name:'the loose floorboard', x:-46.6, z:-1.3, items:[] },
   { name:'the latrine cistern', x:-66, z:44.3, items:[] }
 ];
-const STACK = { food:8, wood:6, bullets:40, rifle:1, cutters:1, jammer:1, coat:1, tin:6, cigs:10, bandage:5 };
+const STACK = { food:8, wood:6, bullets:40, rifle:1, cutters:1, jammer:1, coat:1, tin:6, cigs:10, bandage:5, tracksuit:1, hoodie:1, ushanka:1, beanie:1, vodka:3 };
+const CLOTH = { tracksuit:{ slot:'top', top:0x2b4f8f }, hoodie:{ slot:'top', top:0x2a2c2f, hood:0x2a2c2f }, ushanka:{ slot:'hat', hat:'ushanka', hatColor:0x5a4632 }, beanie:{ slot:'hat', hat:'cap', hatColor:0x8a2a2a } };
 const slotsCount = (sl, t) => sl.reduce((a, x) => a + (x && x.type === t ? x.n : 0), 0);
 const roomFor = (sl, t) => sl.reduce((a, x) => a + (!x ? STACK[t] : x.type === t ? STACK[t] - x.n : 0), 0);
 function addTo(sl, t, n){
@@ -1200,7 +1272,7 @@ P.inv = {};
 ['rifle', 'cutters', 'jammer'].forEach(t => Object.defineProperty(P.inv, t, { enumerable:true, get:() => slotsCount(P.slots, t) > 0, set:v => {
   const c = slotsCount(P.slots, t); if (!v && c) takeFrom(P.slots, t, c); else if (v && !c && addTo(P.slots, t, 1)) dropAt(t, 1); } }));
 Object.defineProperty(P.inv, 'coat', { enumerable:true, get:() => !!P.wear, set:v => { P.wear = v ? { type:'coat', n:1 } : null; dressCoat(); } });
-function dressCoat(){ if (player) player.torso.material = fabMat(P.wear ? 0x39452f : CHARS[S.char].look.top); }
+function dressCoat(){ if (player) player.torso.material = fabMat(P.wear ? 0x39452f : P.outfit && P.outfit.top ? CLOTH[P.outfit.top].top : CHARS[S.char].look.top); }
 const heldType = () => P.slots[P.sel] ? P.slots[P.sel].type : null;
 stashes.forEach(st => { st.slots = Array(9).fill(null); Object.defineProperty(st, 'items', { get:() => st.slots.filter(Boolean).map(x => x.type), set:v => { st.slots = Array(9).fill(null); v.forEach(t => addTo(st.slots, t, t === 'bullets' ? 5 : 1)); } }); });
 const stashHas = k => stashes.some(st => st.items.includes(k));
@@ -1376,15 +1448,17 @@ function newGame(){
   BREAK.forEach(b => setOpen(b, false)); S.armCamOff = false; breakerLever.position.y = 1.5; S.convo = null; clearChase(); guards.forEach(g => { g.pur = g.ward = g.inv = null; }); HOUSE.det = HOUSE.wake = 0;
   stashes.forEach(s => s.items = []);
   { // other prisoners have hidden things over the months: some of it is still there
-    const pool = [['coat', 1], ['tin', 2], ['tin', 1], ['cigs', 4], ['cigs', 2], ['bandage', 2], ['food', 2], ['bullets', 5], ['tin', 1], ['bandage', 1]];
+    const pool = [['coat', 1], ['tin', 2], ['tin', 1], ['cigs', 4], ['cigs', 2], ['bandage', 2], ['food', 2], ['bullets', 5], ['tin', 1], ['bandage', 1], ['tracksuit', 1], ['ushanka', 1], ['vodka', 1]];
     const hide = stashes.filter(st => !st.ward); pool.sort(() => Math.random() - .5);
     pool.forEach(([t, n], i) => addTo(hide[i % hide.length].slots, t, n));
+    groundItem('hoodie', -53, 33.9, 1, -1).dropped = true; groundItem('beanie', -63, -20.2, 1, -1).dropped = true; groundItem('vodka', 22.9, 25.9, 1, -1).dropped = true;
   }
   flags.forEach(f => scene.remove(f)); flags = [];
   placeMines();
   drones.forEach(d => { d.state = 'off'; d.g.visible = d.ring.visible = false; });
   INMATES.forEach(m => { m.x = m.tx = m.day[0]; m.z = m.tz = m.day[1]; m.wait = rand(2, 6); m.said = new Set(); m.door = false; m.last = ''; });
-  closeDlg(); guards.forEach(g => { g.down = 0; g.hp = 2; }); tower.fire = 0; tower.cd = 0; clearTrench(); P.under = null; S.medDay = 0; S.deserter = false; if (player) player.body.rotation.x = 0;
+  closeDlg(); guards.forEach(g => { g.down = 0; g.hp = 2; }); TOWERS.forEach(T => { T.det = 0; T.fire = 0; T.cd = 0; }); S.war = false; S.alert = null; S.escapee = null; S.escRoll = 0; S.drunkT = 0; S.allyPose = null; canvas.style.filter = '';
+  P.outfit = { top:null, hat:null }; P.jump = null; applyLook(); INMATES.forEach(m => { m.gone = false; m.escaping = false; m.pose = null; m.bed = null; m.c.body.rotation.x = 0; }); clearTrench(); P.under = null; S.medDay = 0; S.deserter = false; if (player) player.body.rotation.x = 0;
   eastSegs.forEach(s => s.g.visible = true);
   stove.fuel = 25; tower.det = 0;
   markers.splice(0).forEach(m => scene.remove(m.m)); tracers.forEach(t => t.l.visible = false);
@@ -1422,6 +1496,8 @@ const gapAt = z => S.gaps.some(g => Math.abs(z - g.z) < g.w / 2 - .25);
 /* ---------- daily rhythm ---------- */
 function morning(afterFail){
   S.day = Math.floor(S.t / DAY) + 1;
+  if (S.escapee){ const m = S.escapee; m.gone = true; m.escaping = false; S.escapee = null;
+    log(Math.random() < .5 ? `Shots in the night. In the morning ${m.name}'s bed is empty, and nobody says his name at roll call.` : `${m.name} never came back. Maybe he made it to the trees. Maybe.`, 'w'); }
   P.food = Math.min(100, P.food + 15);
   if (!afterFail){
     log('Morning ration: a heel of bread and weak tea.');
@@ -1430,7 +1506,7 @@ function morning(afterFail){
   for (let i = 0; i < 2; i++) if (items.filter(it => it.type === 'food').length < 4) spawnItem('food');
   if (!afterFail && Math.random() < .45){ const hide = stashes.filter(st => !st.ward); addTo(pick(hide).slots, pick(['tin', 'cigs', 'food', 'bandage']), 1); }
   if (items.filter(it => it.type === 'wood').length < 4){ spawnItem('wood'); if (D !== DIFF.conscript) spawnItem('wood'); }
-  if (S.armCamOff){ S.armCamOff = false; breakerLever.position.y = 1.5; if (S.know.has('switch')) log('A guard found the armory cameras switched off and turned them back on.', 'w'); }
+  if (S.armCamOff){ S.armCamOff = false; breakerLever.position.y = 1.5; if (S.know.has('switch')) log('A guard found the cameras switched off and turned them back on.', 'w'); }
   BREAK.forEach(b => { if (b.open){ setOpen(b, false); if (!afterFail){ log(`The guards found ${b.name} forced and repaired it.`, 'w'); S.notoriety += .5; } } });
   S.lost.splice(0).forEach(t => { if (t !== 'cutters' && ITEM_SPOTS[t]) spawnItem(t); });
   S.inspectT = D.inspect;
@@ -1451,7 +1527,7 @@ function interactables(){
   out.push({ kind:'stove', x:stove.x + .6, z:stove.z, r:1.8 });
   out.push({ kind:'bed', x:MYBED.x, z:MYBED.z + 1.1, r:1.4 });
   out.push({ kind:'ally', x:ally.g.position.x, z:ally.g.position.z, r:2.2 });
-  if (!S.attack) INMATES.forEach(m => out.push({ kind:'inmate', m, x:m.x, z:m.z, r:2.3 }));
+  if (S.attack !== 'assault') INMATES.forEach(m => { if (m.gone || (m.escaping && (frac() > .9 || frac() < .05))) return; const p = m.pose ? { x:m.bed.x, z:m.bed.z } : m; if (sameRoom(p.x, p.z)) out.push({ kind:'inmate', m, x:p.x, z:p.z, r:2.3 }); });
   if (P.inv.cutters && P.x > F - 2.2 && P.x < F && P.z > ZN + 2 && P.z < ZS - 2 && !gapAt(P.z)) out.push({ kind:'fence', x:P.x, z:P.z, r:5 });
   BREAK.forEach(b => { if (!b.open) out.push({ kind:'break', b, x:b.x, z:b.z, r:1.6 }); });
   { const ins = insideB(); if (ins && ins.name === 'shed') out.push({ kind:'switch', x:SWITCH.x + .7, z:SWITCH.z + .3, r:1.6 }); }
@@ -1477,7 +1553,8 @@ function promptFor(n){
   if (n.kind === 'outbed') return S.attack === 'shelling' ? `Under the bed. ${k} Crawl out` : `${k} Crawl out`;
   if (n.kind === 'trench') return `${k} Take position and fight`;
   if (n.kind === 'medic') return S.medDay === S.day ? 'The cabinet is empty until tomorrow' : `${k} Take bandages`;
-  if (n.kind === 'switch') return S.know.has('switch') ? `${kb('E')} Switch the armory cameras ${S.armCamOff ? 'back on' : 'off'}` : `${kb('E')} Flip the switch on the grey box`;
+  if (n.kind === 'switch') return S.know.has('switch') ? `${kb('E')} Switch the cameras ${S.armCamOff ? 'back on' : 'off'}` : `${kb('E')} Flip the switch on the grey box`;
+  if (n.kind === 'break' && /^armory/.test(n.b.id) && !S.armCamOff) return 'A camera is watching this door. Switch the cameras off first.';
   if (n.kind === 'break') return S.winT > 0 ? `Forcing ${n.b.name}… ${Math.round(S.winT / D.pry * 100)}%` : `${kb('Hold E')} Force ${n.b.name}`;
   if (n.kind === 'fence') return S.cutT > 0 ? `Cutting… ${Math.round(S.cutT / D.cut * 100)}%` : `${kb('Hold E')} Cut the wire`;
   return '';
@@ -1507,7 +1584,7 @@ function interact(n){
   if (n.kind === 'stove' && P.inv.wood){ P.inv.wood--; stove.fuel += 110; t.fed = true; log('The stove crackles. Warmth spreads through the dormitory.'); learn('stove'); }
   if (n.kind === 'switch'){
     S.armCamOff = !S.armCamOff; breakerLever.position.y = S.armCamOff ? 1.36 : 1.5;
-    log(S.know.has('switch') ? (S.armCamOff ? 'The armory cameras go dark.' : 'The armory cameras come back on.') : 'Click. Somewhere a hum dies down. Nothing else seems to happen.');
+    log(S.know.has('switch') ? (S.armCamOff ? 'Every camera in the camp goes dark.' : 'The cameras come back on.') : 'Click. Somewhere a hum dies down. Nothing else seems to happen.');
   }
   if (n.kind === 'ally') talkAlly();
   if (n.kind === 'inmate') talkInmate(n.m);
@@ -1555,9 +1632,11 @@ const toDlg = (said, l) => { const me = l[2].startsWith('> '); return { t:me ? l
 const lineFx = (said, l) => () => { said.add(l[0]); learn(l[3]); if (l[4]) l[4](); if (l[5]) addQuest(l[5]); };
 // the line a person repeats afterwards: the one that gave you a task, else the last thing you learned from them
 const keyLine = ls => [...ls].reverse().find(l => l[5]) || [...ls].reverse().find(l => l[3]) || ls[ls.length - 1];
-const busy = () => guards.some(g => g.pur) ? 'No time to talk. A guard is after you.' : '';
+const busy = () => guards.some(g => g.pur) || S.war ? 'No time to talk. They are after you.' : '';
 function talkAlly(){
   const a = CHARS[allyKey()], who = a.short;
+  if (S.allyPose === 'sleep'){ startDlg(who, [{ t:pick(SLEEPY) }]); return; }
+  if (S.allyPose === 'under'){ startDlg(who, [{ t:"Get under a bed! Now!" }]); return; }
   const why = busy(); if (why){ log(why, 'w'); return; }
   const lines = [
     ['met', true, `Hey. You're the new one? I'm ${who}. ${a.from.split(', ')[1]}.`],
@@ -1567,7 +1646,7 @@ function talkAlly(){
     ['stove', true, "And look at this stove. Almost dead. Bring wood from the pile by the west fence, or tonight we freeze in our beds.", 'stove', null, 'stove'],
     ['p2', true, "> And after that?"],
     ['look', true, "After that you talk to people. Everybody here knows one small thing. You put the pieces together yourself."],
-    ['cams', true, "Careful with the little red lights on their buildings. Cameras. If one sees you on the red ground, the whole camp comes after you.", 'cameras'],
+    ['cams', true, "Careful with the little red lights on their buildings. Cameras. Kill the power to them and nobody watches the armory. Otherwise, one sees you and the whole camp comes.", 'cameras'],
     ['sleep', true, "Sleep when you can, day or night. Your bed is the one with the red blanket. A man who doesn't sleep for two days just... drops.", 'sleep'],
     ['shell', true, "And when you hear the whistle, get under a bed. Any bed. A roof won't stop a shell.", 'shelter'],
     ['trench', S.attacksSeen > 0, "After the shells they push all of us into the trench with rifles to shoot at their drones. Nobody gets out of it. Hold on, and afterwards they throw you some bread.", 'trench']
@@ -1590,23 +1669,23 @@ function inmateLines(m){
   ];
   if (m.id === 'tunde') return [
     ['intro', true, "Tunde. Lagos. They said security job. Now I carry rolls of wire for their fence."],
-    ['zones', true, "You see the red ground? The whole east side is theirs. Guard house, armory, the shed, the tower. In the day, one step on it and they all come running.", 'restricted'],
+    ['zones', true, "You see the barbed wire across the camp? Everything past it is theirs. Guard house, armory, the shed. In the day, climb over and they all come running.", 'restricted'],
     ['p1', true, "> And at night?"],
     ['night', true, "At night... it's dark. A man can move there, if he's careful."],
     ['cut', !P.inv.cutters, "The guard who fixes the east fence carries his wire cutters on his belt all day. At night he hangs them on a nail by his bunk, in the guard house. Every night, the same nail.", 'cutters', giveCutClue, 'cutters'],
-    ['tower', true, "And watch the tower. The light goes slowly, side to side. If it finds you on the red ground, he shoots. When it has passed you, count to ten, then move.", 'tower']
+    ['tower', true, "And watch the tower. The light goes slowly, side to side. If it finds you past the wire, he shoots. When it has passed you, count to ten, then move.", 'tower']
   ];
   if (m.id === 'tendai') return [
     ['intro', true, "Tendai, from Harare. I taught geography. Now I am learning it all over again."],
     ['east', true, "Look around. North is the front. West and south, the sappers mined everything, fence to fence. The only way out is east, along the old road the tanks used.", 'eastonly', null, 'escape'],
     ['p1', true, "> East. Through the fence."],
-    ['armory', true, "Through the fence, yes. If you go, think about the armory behind the guard house. Rifles, bullets, and a little box that blinds the drones. Cameras on both doors, though.", 'armory', null, 'armory'],
+    ['armory', true, "Through the fence, yes. If you go, think about the armory behind the guard house. Rifles, bullets, and a little box that blinds the drones. But the cameras on its doors never sleep. Nobody gets in while they are on.", 'armory', null, 'armory'],
     ['drones', true, "The drones stay over the front. But the moment someone runs, they come. Under the trees, they can't see you.", 'drones'],
     ['curfew', true, "One more thing. After dark, anyone they catch outside gets shot. No questions. So you stay in... unless you are leaving for good.", 'curfew']
   ];
   if (m.id === 'ahmed') return [
     ['intro', true, "Ahmed. Alexandria. I was a student. They told me the contract was for a university. A university!"],
-    ['seize', true, "If they see you on the red ground, a guard or a camera, they come for you. Running back to the yard doesn't help: they know where you were.", 'seize'],
+    ['seize', true, "In the day, if they see you past the wire, they come for you and you will not get away. At night it's different: hide, stay hidden, and after a while they give up.", 'seize'],
     ['p1', true, "> And then?"],
     ['every', true, "Then they take everything you have. Bread, wood, your coat. And they turn your wardrobe upside down. That's why the smart ones hide things in more than one place."],
     ['tins', true, "Some nights I dream of the tins in the supply shed. Meat. Real meat."],
@@ -1614,7 +1693,7 @@ function inmateLines(m){
   ];
   if (m.id === 'kofi') return [
     ['intro', true, "Kofi, from Accra. I was a mason back home. Here I lay floors for the new barracks. They keep bringing more of us."],
-    ['day', true, "In daylight, don't even look at the red ground. Somebody always sees, and then they all come. At night, that's another story.", 'restricted'],
+    ['day', true, "In daylight, don't even look past the wire. Somebody always sees, and then they all come. At night, that's another story.", 'restricted'],
     ['p1', true, "> Where do you keep your things?"],
     ['floor', true, "Me? Under a loose board in barracks C, just inside the door. I laid that floor myself. Don't tell anybody."],
     ['shift', true, "Oh, and the guards change at midnight. For a few minutes, nobody is quite where he should be."]
@@ -1685,6 +1764,17 @@ const FILLER = {
 };
 function talkInmate(m){
   const t = S.tk;
+  if (m.pose === 'sleep'){ startDlg(m.name, [{ t:pick(SLEEPY) }]); return; }
+  if (m.pose === 'under'){ startDlg(m.name, [{ t:"Get down! Get under a bed, are you crazy?" }]); return; }
+  if (m.escaping){
+    startDlg(m.name, [
+      { t:"Shh! Get down, you'll get us both shot!" },
+      { t:"What are you doing out here?", who:CHARS[S.char].short },
+      { t:"Same as you, maybe. I'm leaving tonight. East, through the wire, when the tower light turns away." },
+      { t:"Come with me? ...No? Then if I make it, I'll tell your family you're alive." },
+      { t:"And if I don't, you never saw me. Go back to your bed, brother. Now." }]);
+    return;
+  }
   const why = busy(); if (why){ log(why, 'w'); return; }
   if (!t.met.has(m.id)){ t.met.add(m.id); notify('Journal', `You met ${esc(m.name)}, from ${esc(m.from)}.`, 'k'); }
   if (m.id === 'sipho' && t.siphoAsked && !t.siphoTold && P.inv.food > 0){
@@ -1717,6 +1807,8 @@ function useHeld(){
   if (ty === 'food') eat();
   else if (ty === 'tin') eatTin();
   else if (ty === 'cigs'){ if (S.t - (S.smokeT || -99) < 15) log('You just had one. Save them.'); else { S.smokeT = S.t; takeFrom(P.slots, 'cigs', 1); S.awake = Math.max(0, S.awake - 4); P.warm = Math.min(100, P.warm + 6); log('You light a cigarette and hold the smoke in. For a while the tiredness backs off.'); } }
+  else if (CLOTH[ty]){ const sl = CLOTH[ty].slot, old = P.outfit[sl]; P.outfit[sl] = ty; P.slots[P.sel] = old ? { type:old, n:1 } : null; applyLook(); log(`You put on the ${ITEM[ty].n.toLowerCase()}.`); }
+  else if (ty === 'vodka'){ takeFrom(P.slots, 'vodka', 1); S.drunkT = 20; P.warm = Math.min(100, P.warm + 12); log('You take a long pull from the bottle. It burns all the way down.'); }
   else if (ty === 'bandage'){ takeFrom(P.slots, 'bandage', 1); P.hp = Math.min(100, P.hp + 30); log('You wrap the bandage tight. The bleeding stops.'); }
   else if (ty === 'rifle') fire();
   else if (ty === 'jammer') toggleJam();
@@ -1738,6 +1830,7 @@ const keys = {};
 addEventListener('keydown', e => {
   if (e.target && e.target.matches && e.target.matches('input')) return;
   if (S.state === 'inv'){ invKey(e); return; }
+  if (S.state === 'map'){ if (['KeyM', 'Escape', 'KeyP'].includes(e.code)){ e.preventDefault(); closeMap(); } return; }
   if (S.state !== 'play'){ menuKey(e); return; }
   if (S.sleep) return;
   if (['KeyW','KeyA','KeyS','KeyD','Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(e.code)) e.preventDefault();
@@ -1757,6 +1850,8 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyE' && S.near && S.near.kind !== 'fence' && S.near.kind !== 'break') interact(S.near);
   if (e.code === 'KeyG') toggleJam();
   if (e.code === 'KeyI' || e.code === 'Tab') openInv(null);
+  if (e.code === 'KeyM') openMap();
+  if (e.code === 'Space') jumpBarrier();
   if (/^Digit[1-9]$/.test(e.code)) selectSlot(+e.code.slice(5) - 1);
   if (e.code === 'ArrowRight') selectSlot(P.sel + 1);
   if (e.code === 'ArrowLeft') selectSlot(P.sel - 1);
@@ -1847,6 +1942,8 @@ if (isTouch){
       else if (a === 'crouch'){ key('keydown', 'KeyC'); key('keyup', 'KeyC'); b.classList.toggle('lit', P.crouch); }
       else if (a === 'inv') openInv(null);
       else if (a === 'reload') trenchReload();
+      else if (a === 'map') openMap();
+      else if (a === 'jump') jumpBarrier();
       else if (a === 'pause') pauseGame();
     }, { passive:false });
     b.addEventListener('touchend', e => { e.preventDefault(); b.classList.remove('on'); if (a === 'e') key('keyup', 'KeyE'); if (a === 'use'){ S.mouseHeld = false; if (!keys.KeyE) S.cutT = 0; } }, { passive:false });
@@ -1854,6 +1951,7 @@ if (isTouch){
   $('#hotbar').addEventListener('touchstart', e => { const sl = e.target.closest('.slot'); if (!sl) return; e.preventDefault(); selectSlot([...sl.parentNode.children].indexOf(sl)); }, { passive:false });
 }
 $('#dlg').addEventListener('click', () => { if (S.state === 'play') advanceDlg(); });
+$('#mapscr').addEventListener('click', closeMap);
 document.addEventListener('pointerlockchange', () => {
   const was = S.locked; S.locked = document.pointerLockElement === canvas;
   if (was && !S.locked && S.state === 'play') pauseGame();
@@ -1871,12 +1969,12 @@ function fire(){
   let hit = null;
   drones.forEach(d => { if (d.state === 'off' || d.state === 'dead') return; const r = rayDist(d.x, d.y, d.z, 80); if (r && r.d < 1.4 && (!hit || r.t < hit.t)) hit = { d, t:r.t }; });
   chasers.forEach(ch => { if (ch.down) return; const r = rayDist(ch.x, 1.25, ch.z, 70); if (r && r.d < .85 && (!hit || r.t < hit.t)) hit = { ch, t:r.t }; });
-  guards.forEach(g => { if (g.down > 0) return; const r = rayDist(g.x, 1.2, g.z, 70); if (r && r.d < .8 && !segBlocked(P.x, P.z, g.x, g.z) && (!hit || r.t < hit.t)) hit = { g, t:r.t }; });
+  guards.forEach(g => { if (g.down > 0 || g.dead || g.hidden) return; const r = rayDist(g.x, 1.2, g.z, 70); if (r && r.d < .8 && !segBlocked(P.x, P.z, g.x, g.z) && (!hit || r.t < hit.t)) hit = { g, t:r.t }; });
   { const tr = new THREE.Vector3().copy(o).addScaledVector(dir, hit ? hit.t : 40); const tt = tracers.find(t => t.t <= 0) || tracers[0]; tt.l.geometry.setFromPoints([new THREE.Vector3(P.x, 1.35, P.z), tr]); tt.l.visible = true; tt.t = .08; }
-  if (hit && hit.g){ const g = hit.g; g.hp = (g.hp || 2) - 1; if (g.hp <= 0){ knockDown(g); log('The guard goes down in the snow. He will not stay down for long.', 'w'); } else { log('You hit him. He staggers.'); if (!g.pur) g.pur = { x:P.x, z:P.z }; } }
+  if (hit && hit.g){ const g = hit.g; startWar(); g.hp = (g.hp || 2) - 1; if (g.hp <= 0){ killGuard(g); log('The guard drops into the snow and does not move.', 'w'); } else log('You hit him. He staggers and shouts for the others.', 'w'); }
   if (hit && hit.d){ explode(hit.d.x, hit.d.y - .5, hit.d.z, 2, null, 0); killDrone(hit.d); log('You shot the drone down.'); }
   if (hit && hit.ch){ const ch = hit.ch; ch.hp--; if (ch.hp <= 0){ ch.down = true; ch.c.g.rotation.x = -Math.PI / 2; ch.c.g.position.y = .35; log('The guard goes down in the snow.'); } else log('You hit him. He keeps coming.'); }
-  if (!S.attack && !S.chase && !outside()){ let n = 0; guards.forEach(g => { if (!g.down && !g.still && Math.hypot(g.x - P.x, g.z - P.z) < 36){ g.pur = { x:P.x, z:P.z }; g.inv = g.ward = null; n++; } }); S.notoriety += .5; if (n){ banner('The shot gave you away. Guards are coming', true, 3); } log('The shot echoes across the camp. Every guard heard it.', 'w'); }
+  if (!S.attack && !S.chase && !outside() && !S.war){ S.notoriety += .5; if (isNight()) raiseAlert(P.x, P.z); else { liveGuards().filter(g => Math.hypot(g.x - P.x, g.z - P.z) < 40).forEach(g => { g.pur = { x:P.x, z:P.z }; }); banner('The shot gave you away. Guards are coming', true, 3); } log('The shot echoes across the camp. Every guard heard it.', 'w'); }
 }
 function killDrone(d){ d.state = 'dead'; d.t = 35; d.g.visible = d.ring.visible = false; }
 
@@ -1893,12 +1991,14 @@ function collide(){
   for (const t of treesC){ const dx = P.x - t.x, dz = P.z - t.z, d = Math.hypot(dx, dz), m = r + t.r; if (d < m && d > 1e-4){ P.x = t.x + dx / d * m; P.z = t.z + dz / d * m; } }
 }
 function movePlayer(dt){
+  if (updateJump(dt)){ animChar(player, 2, dt); return; }
   let f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
   let s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
   const shiftAim = (keys.ShiftLeft || keys.ShiftRight) && heldType() === 'rifle';
   if (shiftAim) P.aim = true; else if (P.shiftAimed) P.aim = false;
   P.shiftAimed = shiftAim;
   if (T.jid !== null && Math.hypot(T.jx, T.jy) > .15){ f -= T.jy; s += T.jx; }
+  if (S.drunkT > 0){ f = -f; s = -s; }
   const fx = -Math.sin(S.yaw), fz = -Math.cos(S.yaw), rx = Math.cos(S.yaw), rz = -Math.sin(S.yaw);
   let mx = fx * f + rx * s, mz = fz * f + rz * s; const ml = Math.hypot(mx, mz);
   const rest = 1 - S.awake / 36;
@@ -1906,7 +2006,7 @@ function movePlayer(dt){
   const speed = (P.aim ? 2 : P.crouch ? 2 : sprint ? 6.8 : 4) * (rest < .15 ? .8 : 1);
   if (ml > 1){ mx /= ml; mz /= ml; }
   const cutting = (keys.KeyE || (S.mouseHeld && heldType() === 'cutters')) && S.near && S.near.kind === 'fence';
-  const prying = keys.KeyE && S.near && S.near.kind === 'break';
+  const prying = keys.KeyE && S.near && S.near.kind === 'break' && (!/^armory/.test(S.near.b.id) || S.armCamOff);
   if (cutting || prying || S.pending || S.sleep || P.under){ mx = mz = 0; }
   P.vx = lerp(P.vx, mx * speed, Math.min(1, dt * 12)); P.vz = lerp(P.vz, mz * speed, Math.min(1, dt * 12));
   const px = P.x; P.x += P.vx * dt; P.z += P.vz * dt;
@@ -1978,7 +2078,8 @@ function updateCamera(dt){
   camera.position.set(camTarget.x + ox * d, Math.max(.4, camTarget.y + oy * d), camTarget.z + oz * d);
   camera.lookAt(camTarget);
   if (S.shake > 0){ camera.position.x += rand(-1, 1) * S.shake * .3; camera.position.y += rand(-1, 1) * S.shake * .3; S.shake = Math.max(0, S.shake - dt * 1.8); }
-  const ins = insideB(); interiors.forEach(r => r.roof.visible = r !== ins);
+  if (insC && camera.position.y > 2.6){ camera.position.y = 2.6; camera.lookAt(camTarget); }
+  if (S.drunkT > 0){ const tt = performance.now() / 1000, k = clamp(Math.min(S.drunkT, 20 - S.drunkT) / 3, 0, 1); camera.rotateZ(Math.sin(tt * 1.1) * .09 * k); camera.position.y += Math.sin(tt * 1.7) * .08 * k; }
 }
 
 /* ---------- lighting ---------- */
@@ -2004,116 +2105,185 @@ function suspicious(){
   if (restricted()) return k(1.3, 'pursue');
   if (P.x < XW + 3 || P.z < ZN + 3 || P.z > ZS - 3) return k(1, 'pursue');
   if (heldType() === 'rifle') return k(1, 'pursue');
-  if (isNight() && !insideB()) return k(1, 'fail');
+  if (isNight() && !insideB() && !P.under) return k(1, 'night');
   return k(0, '');
 }
 const DOOR_A = [-13.6, -4];
 function knockDown(g){ g.down = 40; g.hp = 2; g.pur = g.inv = g.ward = null; g.det = 0; g.c.g.rotation.x = -Math.PI / 2; g.c.g.position.y = .3; g.cone.visible = false; }
-function standUp(g){ g.down = 0; g.c.g.rotation.x = 0; g.c.g.position.y = 0; g.cone.visible = true; }
-function huntPlayer(g){ if (!g || g.down || g.still) return; g.pur = { x:P.x, z:P.z }; g.inv = g.ward = null; g.wait = 0; }
+function standUp(g){ g.down = 0; g.dead = false; g.c.g.rotation.x = 0; g.c.g.position.y = 0; g.c.g.visible = true; g.hidden = false; }
+function killGuard(g){ g.dead = true; g.pur = g.inv = g.ward = g.sp = null; g.c.g.rotation.x = -Math.PI / 2; g.c.g.position.y = .3; g.cone.visible = false; if (g.light) g.light.intensity = 0; }
+const liveGuards = () => guards.filter(g => !g.still && !g.down && !g.dead && !g.hidden);
+function huntPlayer(g){
+  if (!g || g.down || g.dead || g.still) return;
+  if (isNight()){ raiseAlert(P.x, P.z); return; }
+  g.pur = { x:P.x, z:P.z }; g.inv = g.ward = null; g.wait = 0;
+}
+const GUARD_LINES = {
+  spot:["Hey! You! Stop right there!", "Stoi! Stop, you dog!", "Where do you think you're going, rat?", "Hey, you! Back in your hole!", "I see you! Don't move!"],
+  search:["He was here a second ago.", "Check behind the barracks!", "Come out, come out... I'll find you.", "Spread out! He can't be far.", "Look under the trucks, idiot!", "Shine the light over there!"],
+  giveup:["Forget it. He's in his bunk by now.", "Probably froze to death somewhere. Back to the post.", "Enough. I'm not freezing my feet for one rat."],
+  arrest:["Got you, you rat!", "Thought you were clever, eh?", "Empty your pockets. All of it.", "Walk. Back to your hole. Move!"],
+  war:["He's got a rifle! Shoot him!", "Kill him! Kill him!", "Man down! Open fire!", "Shoot that animal!"],
+  chatter:["Cold as hell today.", "Three more weeks and I go home to Tver.", "Who took my cigarettes? I'll find out.", "Keep walking. Don't look at me.", "More of you arriving on Tuesday, the sergeant says.", "Move along, move along.", "What are you staring at?", "If the lieutenant asks, I was here all night.", "Davai, keep moving.", "My wife writes that the potatoes froze this year.", "You smell like a dead dog. Wash.", "Hands out of your pockets, idiot."]
+};
+function guardSay(kind, force){ if (!force && S.t - (S.gsayT || -99) < 7) return; S.gsayT = S.t; S.subQ = []; S.subCur = null; say('Guard', pick(GUARD_LINES[kind])); }
+function raiseAlert(x, z){
+  if (S.war) return;
+  const first = !S.alert;
+  S.alert = { x, z, t:60, ph:S.alert ? S.alert.ph : rand(0, 6) };
+  if (first){ banner('Spotted! Get out of sight', true, 3); guardSay('spot', true); learn('curfew'); guards.forEach(g => { g.sp = null; g.pur = null; }); }
+}
+function startWar(){
+  if (S.war) return;
+  S.war = true; S.alert = null; guards.forEach(g => { g.pur = g.ward = g.inv = g.sp = null; g.cd = rand(.6, 1.6); });
+  banner('Every guard is shooting at you!', true, 3); guardSay('war', true);
+}
+const SEARCH_LIMIT = { x0:XW + 2, x1:F - 1, z0:ZN + 2, z1:ZS - 2 };
 function updateGuards(dt){
   const night = isNight(), susp = suspicious(), kind = S.suspKind, notor = 1 + S.notoriety * .15, intA = interiors.find(r => r.name === 'A');
-  let maxDet = 0;
-  // in daylight the red ground is watched from everywhere: the guards rush at you at once
-  if (!night && !S.attack && !S.chase && !S.pending && !outside() && restricted()){
-    if (!S.redT){
-      guards.filter(g => !g.still && !g.down).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)).slice(0, 3).forEach(huntPlayer);
-      log('There are eyes everywhere in daylight. Guards are running at you from every side.', 'w'); learn('restricted'); learn('seize');
-    }
+  const shelling = S.attack === 'shelling' && !S.war;
+  let maxDet = 0, anySees = false;
+  // in daylight the guards' side is watched from everywhere: no way to escape an arrest
+  if (!night && !S.attack && !S.chase && !S.pending && !S.war && !outside() && restricted()){
+    if (!S.redT){ liveGuards().sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)).slice(0, 3).forEach(g => { g.pur = { x:P.x, z:P.z }; }); guardSay('spot', true); learn('restricted'); }
     S.redT = (S.redT || 0) + dt;
-    banner(`Get off the red ground! ${Math.max(1, Math.ceil(2.5 - S.redT))}`, true, .3);
-    if (S.redT >= 2.5) seize(null, 'A guard');
+    if (S.redT >= 2.5){ guardSay('arrest', true); seize(null, 'A guard'); }
   } else S.redT = 0;
+  if (S.alert && !night) S.alert = null;
   guards.forEach((g, gi) => {
-    let tx, tz, moving = false, sp = 2.1;
-    if (g.down > 0){
-      g.down -= dt; g.c.g.position.set(g.x, .3, g.z);
-      if (g.down <= 0){ standUp(g); if (!S.chase && !outside()) huntPlayer(g); }
-      return;
+    if (g.dead){ g.c.g.position.set(g.x, .3, g.z); return; }
+    let tx, tz, moving = false, sp = 2.1, faceP = false;
+    if (g.down > 0){ g.down -= dt; g.c.g.position.set(g.x, .3, g.z); if (g.down <= 0) standUp(g); return; }
+    // shelling: the guards hide under their bunks in the guard house
+    if (shelling){
+      if (!g.hidden){ tx = 20; tz = 28; sp = 4.5; if (Math.hypot(g.x - 20, g.z - 28) < .8){ g.hidden = true; g.c.g.visible = false; g.cone.visible = false; if (g.light) g.light.intensity = 0; return; } }
+      else return;
+    } else if (g.hidden){ g.hidden = false; g.c.g.visible = true; g.x = 20; g.z = 24.2; }
+    if (S.chase || (S.attack === 'assault' && !S.war)){ g.inv = g.pur = g.ward = g.sp = null; }
+    const dx0 = P.x - g.x, dz0 = P.z - g.z, dist = Math.hypot(dx0, dz0);
+    if (tx === undefined){
+      if (S.war){ faceP = true; if (!g.still && dist > 13){ tx = P.x; tz = P.z; sp = D.purSpd; } else { tx = g.x; tz = g.z; } }
+      else if (S.attack === 'assault'){ tx = -24 + gi * 8; tz = -31.5; sp = 4.2; }
+      else if (g.pur){ tx = g.pur.x; tz = g.pur.z; sp = D.purSpd; }
+      else if (S.alert && !g.still){
+        if (g.chasing){ tx = S.alert.x; tz = S.alert.z; sp = D.purSpd; }
+        else {
+          if (!g.sp || (Math.hypot(g.x - g.sp.x, g.z - g.sp.z) < .6 && (g.sp.w -= dt) <= 0)){
+            const a = S.alert.ph + gi * 2.39 + rand(-.7, .7), r = rand(2.5, 11);
+            g.sp = { x:clamp(S.alert.x + Math.cos(a) * r, SEARCH_LIMIT.x0, SEARCH_LIMIT.x1), z:clamp(S.alert.z + Math.sin(a) * r, SEARCH_LIMIT.z0, SEARCH_LIMIT.z1), w:rand(1.5, 3.2) };
+          }
+          tx = g.sp.x; tz = g.sp.z; sp = 3.4;
+        }
+      }
+      else if (g.ward){
+        if (!g.ward.door && !inRect(intA, g.x, g.z) && Math.hypot(g.x - DOOR_A[0], g.z - DOOR_A[1]) > .6){ tx = DOOR_A[0]; tz = DOOR_A[1]; }
+        else { g.ward.door = true; tx = WARD.x; tz = WARD.z - 1.1; }
+        sp = 3;
+      }
+      else if (g.inv){ tx = g.inv.x; tz = g.inv.z; g.inv.t -= dt; if (g.inv.t <= 0) g.inv = null; sp = 3.6; }
+      else { [tx, tz] = g.still ? g.path[0] : g.path[g.i]; }
     }
-    if (S.chase || S.attack === 'assault'){ g.inv = g.pur = g.ward = null; }
-    if (S.attack === 'assault'){ tx = -24 + gi * 14; tz = -31.5; sp = 4.2; }
-    else if (g.pur){ tx = g.pur.x; tz = g.pur.z; sp = D.purSpd; }
-    else if (g.ward){
-      if (!g.ward.door && !inRect(intA, g.x, g.z) && Math.hypot(g.x - DOOR_A[0], g.z - DOOR_A[1]) > .6){ tx = DOOR_A[0]; tz = DOOR_A[1]; }
-      else { g.ward.door = true; tx = WARD.x; tz = WARD.z - 1.1; }
-      sp = 3;
-    }
-    else if (g.inv){ tx = g.inv.x; tz = g.inv.z; g.inv.t -= dt; if (g.inv.t <= 0) g.inv = null; sp = 3.6; }
-    else { [tx, tz] = g.still ? g.path[0] : g.path[g.i]; }
     const mx = tx - g.x, mz = tz - g.z, md = Math.hypot(mx, mz);
-    if (md > .3 && (g.wait <= 0 || g.inv || g.pur || g.ward)){ g.x += mx / md * sp * dt; g.z += mz / md * sp * dt; g.a = Math.atan2(mz, mx); moving = true; }
+    const busyG = g.inv || g.pur || g.ward || S.alert || S.war || shelling;
+    if (md > .3 && (g.wait <= 0 || busyG)){ g.x += mx / md * sp * dt; g.z += mz / md * sp * dt; g.a = Math.atan2(mz, mx); moving = true; }
     else if (g.ward && g.ward.door){ searchWardrobe(); g.ward = null; g.wait = 2; }
-    else if (g.inv || g.pur){ g.a += dt * 1.2; }
+    else if (g.inv || g.pur || (S.alert && !g.still)){ g.a += dt * 1.4 * (gi % 2 ? 1 : -1); }
     else if (S.attack === 'assault'){ g.a = -Math.PI / 2; }
     else if (g.still){ g.a = g.baseA; }
-    else if (!S.attack){ if (g.wait <= 0) g.wait = rand(1.5, 3.5); g.wait -= dt; if (g.wait <= 0) g.i = (g.i + 1) % g.path.length; }
-    g.look = g.pur || g.ward ? 0 : moving ? Math.sin(S.t * .9 + gi) * .35 : Math.sin(S.t * .6 + gi * 2) * .9;
+    else if (!S.attack && !S.war){ if (g.wait <= 0) g.wait = rand(1.5, 3.5); g.wait -= dt; if (g.wait <= 0) g.i = (g.i + 1) % g.path.length; }
+    if (faceP) g.a = Math.atan2(dz0, dx0);
+    g.look = g.pur || g.ward || S.war || g.chasing ? 0 : moving ? Math.sin(S.t * .9 + gi) * .35 : Math.sin(S.t * .6 + gi * 2) * .9;
     const facing = g.a + g.look;
-    const range = (night ? D.gNight : D.gRange) * (S.attack === 'assault' ? .35 : S.attack === 'shelling' ? .6 : 1) * (g.inv || g.pur ? 1.3 : 1);
-    const dx = P.x - g.x, dz = P.z - g.z, dist = Math.hypot(dx, dz);
-    let ad = Math.atan2(dz, dx) - facing; while (ad > Math.PI) ad -= Math.PI * 2; while (ad < -Math.PI) ad += Math.PI * 2;
-    const sees = (dist < range && Math.abs(ad) < .55 || dist < 1.8) && !segBlocked(g.x, g.z, P.x, P.z);
-    if (g.pur){
-      g.pur.x = P.x; g.pur.z = P.z;            // they know where you went; they do not give up
-      if (dist < 1.5 && !S.pending && !S.sleep) seize(g);
+    // eyes: a short flashlight beam at night, almost the whole camp in daylight
+    const fov = night ? .55 : .85;
+    const range = S.war ? 45 : (night ? D.gNight * (S.alert ? 1.4 : 1) : 45) * (S.attack === 'assault' ? .35 : 1);
+    let ad = Math.atan2(dz0, dx0) - facing; while (ad > Math.PI) ad -= Math.PI * 2; while (ad < -Math.PI) ad += Math.PI * 2;
+    const clear = !segBlocked(g.x, g.z, P.x, P.z) && !P.under;
+    const sees = (dist < range && Math.abs(ad) < fov || dist < 1.8) && clear;
+    if (S.war){
+      g.cd = (g.cd || 1) - dt;
+      if (clear && dist < 45 && g.cd <= 0 && !S.pending){
+        g.cd = rand(1.1, 1.9); tracerShot(g.x, g.z, 1.4); sfx.shot(clamp(1 - dist / 60, .25, .9));
+        const p = .35 * (1 - dist / 50) * (P.crouch ? .7 : 1) * (inCover() ? .4 : 1) * (P.moving ? .75 : 1);
+        if (Math.random() < p) hurt(D.shotDmg, 'shot');
+      }
+    } else if (g.pur){
+      g.pur.x = P.x; g.pur.z = P.z;
+      if (dist < 1.5 && !S.pending && !S.sleep){ guardSay('arrest', true); seize(g); }
+    } else if (S.alert && night && !g.still){
+      if (sees){ anySees = true; g.chasing = true; S.alert.x = P.x; S.alert.z = P.z; S.alert.t = 60; if (dist < 1.5 && !S.pending){ guardSay('arrest', true); seize(g); } }
+      else if (g.chasing && Math.hypot(g.x - S.alert.x, g.z - S.alert.z) < 1){ g.chasing = false; g.sp = null; }
+      if (Math.random() < dt * .08) guardSay('search');
     } else if (!g.ward){
       if (sees && susp > 0 && !S.chase) g.det += D.gGain * susp * notor * (1.15 - dist / range) * (P.crouch ? .55 : 1) * .55 * dt;
       else g.det = Math.max(0, g.det - .22 * dt);
+      if (g.det > .35 && !g.noticed){ g.noticed = true; guardSay('spot'); }
+      if (g.det < .05) g.noticed = false;
       if (g.det >= 1){
         g.det = 0;
         if (kind === 'fail') failSoon('caught', .2);
-        else { huntPlayer(g); banner('A guard is coming for you', true, 3); learn('seize'); }
+        else if (night){ raiseAlert(P.x, P.z); g.chasing = true; }
+        else { g.pur = { x:P.x, z:P.z }; banner('A guard is coming for you', true, 3); learn('seize'); }
       }
+      if (!night && dist < 7 && !S.attack && Math.random() < dt * .05) guardSay('chatter');
     }
-    maxDet = Math.max(maxDet, g.pur ? 1 : g.det);
+    maxDet = Math.max(maxDet, g.pur || g.chasing ? 1 : g.det);
     g.c.g.position.set(g.x, 0, g.z);
     g.c.g.rotation.y = Math.PI / 2 - facing;
     animChar(g.c, moving ? (sp > 3 ? 4 : 2) : 0, dt);
-    g.cone.position.set(g.x, .06, g.z); g.cone.rotation.y = -facing; g.cone.scale.set(range, 1, range);
-    const hot = g.det > .05 || g.pur;
-    g.cone.material.color.setHex(hot ? 0xff5a3a : 0xf0a830); g.cone.material.opacity = hot ? .38 : .26;
+    const showCone = night && !S.war && !g.hidden;
+    g.cone.visible = showCone;
+    if (showCone){ setFan(g.cone, g.x, g.z, facing, fov, range); const hot = g.det > .05 || g.pur || g.chasing; g.cone.material.color.setHex(hot ? 0xff5a3a : 0xffe7a0); g.cone.material.opacity = hot ? .3 : .2; }
+    if (g.light){ g.light.intensity = showCone ? 70 : 0; g.light.position.set(g.x, 1.6, g.z); g.light.target.position.set(g.x + Math.cos(facing) * 6, 0, g.z + Math.sin(facing) * 6); }
   });
-  // tower: sweeps the east side
-  tower.t += dt;
-  const sweep = (Math.sin(tower.t * .42) + 1) / 2;
-  let ta = lerp(-1.05, 1.8, sweep);
-  if (tower.fire > 0){ const pa = Math.atan2(P.z - TOWER.z, P.x - TOWER.x); tower.aim = tower.aim == null ? ta : tower.aim + clamp(pa - tower.aim, -2.5 * dt, 2.5 * dt); ta = tower.aim; tower.t = Math.asin(clamp((ta - -1.05) / (1.8 + 1.05) * 2 - 1, -1, 1)) / .42; }
-  else tower.aim = null;
-  const trange = D.tower * (isNight() ? .8 : 1) * (S.attack ? .5 : 1);
-  towerCone.rotation.y = -ta; towerCone.scale.set(trange, 1, trange);
-  towerGuard.g.rotation.y = Math.PI / 2 - ta;
-  spot.target.position.set(TOWER.x + Math.cos(ta) * 22, 0, TOWER.z + Math.sin(ta) * 22);
-  { const dx = P.x - TOWER.x, dz = P.z - TOWER.z, dist = Math.hypot(dx, dz); let ad = Math.atan2(dz, dx) - ta; while (ad > Math.PI) ad -= Math.PI * 2; while (ad < -Math.PI) ad += Math.PI * 2;
-    const tsusp = S.chase ? 0 : outside() ? 1.6 : (P.x > F - 4.5 || S.cutT > 0 || restricted()) ? 1.2 : 0;
-    if (dist < trange && Math.abs(ad) < .27 && tsusp && !segBlocked(TOWER.x, TOWER.z, P.x, P.z)) tower.det += D.gGain * tsusp * notor * .7 * (P.crouch ? .6 : 1) * dt;
-    else tower.det = Math.max(0, tower.det - .3 * dt);
-    const los = dist < trange * 1.25 && !segBlocked(TOWER.x, TOWER.z, P.x, P.z) && !insideB();
-    if (tower.det >= 1){
-      tower.det = 0; tower.fire = 6; learn('tower');
-      banner('The tower guard is shooting at you!', true, 3);
-      if (!outside()){ const g = guards.filter(x => !x.still && !x.down && !x.pur).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z))[0]; huntPlayer(g); }
+  if (S.alert){
+    if (anySees) S.alert.t = 60; else S.alert.t -= dt;
+    if (S.alert.t <= 0){ S.alert = null; guards.forEach(g => { g.sp = null; g.chasing = false; }); guardSay('giveup', true); log('The guards give up the search.'); }
+  }
+  // the watchtowers
+  TOWERS.forEach(T => {
+    T.t += dt;
+    let ta = lerp(T.a0, T.a1, (Math.sin(T.t * .42) + 1) / 2);
+    if (T.fire > 0){ const pa = Math.atan2(P.z - T.z, P.x - T.x); let dd = pa - (T.aim == null ? ta : T.aim); while (dd > Math.PI) dd -= Math.PI * 2; while (dd < -Math.PI) dd += Math.PI * 2; T.aim = (T.aim == null ? ta : T.aim) + clamp(dd, -2.5 * dt, 2.5 * dt); ta = T.aim; }
+    else T.aim = null;
+    const trange = D.tower * (night ? .8 : 1) * (S.attack ? .5 : 1);
+    setFan(T.cone, T.x, T.z, ta, .26, trange, .08);
+    T.guard.g.rotation.y = Math.PI / 2 - ta;
+    if (T.spot) T.spot.target.position.set(T.x + Math.cos(ta) * 22, 0, T.z + Math.sin(ta) * 22);
+    const dx = P.x - T.x, dz = P.z - T.z, dist = Math.hypot(dx, dz); let ad = Math.atan2(dz, dx) - ta; while (ad > Math.PI) ad -= Math.PI * 2; while (ad < -Math.PI) ad += Math.PI * 2;
+    let tsusp = S.chase ? 0 : outside() || S.cutT > 0 ? 1.6 : restricted() || P.x > F - 4.5 ? 1.2 : night && !insideB() && !P.under ? .9 : 0;
+    if (S.war) tsusp = 2;
+    const los = !segBlocked(T.x, T.z, P.x, P.z) && !insideB() && !P.under;
+    if (dist < trange && Math.abs(ad) < .27 && tsusp && los) T.det += D.gGain * tsusp * notor * .7 * (P.crouch ? .6 : 1) * dt;
+    else T.det = Math.max(0, T.det - .3 * dt);
+    if (T.det >= 1){
+      T.det = 0;
+      if (S.war || outside() || S.cutT > 0 || restricted()){ T.fire = 6; learn('tower'); banner('The tower guard is shooting at you!', true, 3); }
+      else if (night) raiseAlert(P.x, P.z);
     }
-    if (tower.fire > 0){
-      tower.fire -= dt; tower.cd -= dt;
-      if (los && tsusp) tower.fire = Math.max(tower.fire, 2.5);
-      if (los && tower.cd <= 0 && !S.pending && !S.sleep){
-        tower.cd = rand(.9, 1.4);
-        tracerShot(TOWER.x, TOWER.z, 7.6); sfx.shot(clamp(1 - dist / 70, .25, .9));
-        const p = .6 * (P.moving ? (P.sprint ? .55 : .75) : 1) * (P.crouch ? .75 : 1) * (inCover() ? .35 : 1) * (1 - dist / (trange * 1.6));
+    if (S.war && los && dist < trange * 1.7) T.fire = Math.max(T.fire, 2);
+    if (T.fire > 0){
+      T.fire -= dt; T.cd -= dt;
+      if (los && tsusp > 1) T.fire = Math.max(T.fire, 2.5);
+      if (los && dist < trange * 1.7 && T.cd <= 0 && !S.pending && !S.sleep){
+        T.cd = S.war ? rand(.7, 1.1) : rand(.9, 1.4);
+        tracerShot(T.x, T.z, 7.6); sfx.shot(clamp(1 - dist / 70, .25, .9));
+        const p = (S.war ? .75 : .6) * (P.moving ? (P.sprint ? .55 : .75) : 1) * (P.crouch ? .75 : 1) * (inCover() ? .35 : 1) * Math.max(.25, 1 - dist / (trange * 1.8));
         if (Math.random() < p) hurt(D.towerDmg, 'tower');
       }
     }
-    towerCone.material.color.setHex(tower.det > .05 || tower.fire > 0 ? 0xff5a3a : 0xf0d060); maxDet = Math.max(maxDet, tower.fire > 0 ? 1 : tower.det); }
+    T.cone.material.color.setHex(T.det > .05 || T.fire > 0 ? 0xff5a3a : 0xf0d060);
+    maxDet = Math.max(maxDet, T.fire > 0 ? 1 : T.det);
+  });
   return maxDet;
 }
 function updateCameras(dt){
   const susp = suspicious(); let maxDet = 0;
   CAMS.forEach(c => {
     c.t += dt;
-    const jam = P.jamOn && Math.hypot(P.x - c.x, P.z - c.z) < 16, off = c.circuit && S.armCamOff;
+    const jam = P.jamOn && Math.hypot(P.x - c.x, P.z - c.z) < 16, off = S.armCamOff;
     const a = lerp(c.a0, c.a1, (Math.sin(c.t * .35) + 1) / 2);
-    c.head.rotation.y = -a; c.cone.rotation.y = -a; c.cone.scale.set(c.r, 1, c.r); c.cone.visible = !jam && !off && !S.chase;
+    c.head.rotation.y = -a; c.cone.visible = !jam && !off && !S.chase; if (c.cone.visible) setFan(c.cone, c.x + Math.cos(a) * .3, c.z + Math.sin(a) * .3, a, .32, c.r, .075);
     c.led.visible = !jam && !off && Math.sin(S.t * 6 + c.x) > 0;
     c.cd = Math.max(0, c.cd - dt);
     if (jam || off || S.chase || S.attack === 'assault'){ c.det = Math.max(0, c.det - dt); return; }
@@ -2128,9 +2298,11 @@ function updateCameras(dt){
   return maxDet;
 }
 function camAlarm(){
-  S.notoriety += .5; learn('cameras'); learn('seize'); banner('A camera saw you. They are coming for you', true, 3);
+  S.notoriety += .5; learn('cameras');
+  if (isNight()){ raiseAlert(P.x, P.z); log('A red light blinked at you. The guards are on their way to where you were.', 'w'); return; }
+  learn('seize'); banner('A camera saw you. They are coming for you', true, 3);
   log('A red light blinked at you. The guards know where you are now, and they will not stop until they have you.', 'w');
-  guards.filter(g => !g.still && !g.down).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)).slice(0, 2).forEach(huntPlayer);
+  liveGuards().sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)).slice(0, 2).forEach(g => { g.pur = { x:P.x, z:P.z }; });
 }
 function updateDrones(dt){
   const want = S.chase && S.chase.t > 3 ? D.drones + 2 : 0;
@@ -2228,7 +2400,7 @@ function updateAttack(dt){
       else { x = rand(-68, 36); z = rand(-36, 48); }
       markers.push({ m:marker(x, z), x, z, t:1.6, gap:x === F }); sfx.whistle();
     }
-    if (S.attackT > 22){ S.attack = 'assault'; S.attackT = 0; if (P.under){ crawlOut(); } if (!outside() && !S.chase && S.state === 'play' && !S.pending){ closeDlg(); S.sleep = false; $('#sleepov').classList.remove('on'); setTimeout(() => { if (S.attack === 'assault' && !S.trench && S.state === 'play' && !outside()) startTrench(); }, 1200); } banner('Everyone to the trench!', true, 3); log('Guards kick the doors open and drive every prisoner into the trench, rifles at their backs.', 'w'); learn('trench'); }
+    if (S.attackT > 22){ S.attack = 'assault'; S.attackT = 0; if (P.under){ crawlOut(); } if (!outside() && !S.chase && !S.war && S.state === 'play' && !S.pending){ closeDlg(); S.sleep = false; $('#sleepov').classList.remove('on'); setTimeout(() => { if (S.attack === 'assault' && !S.trench && S.state === 'play' && !outside()) startTrench(); }, 1200); } banner('Everyone to the trench!', true, 3); log('Guards kick the doors open and drive every prisoner into the trench, rifles at their backs.', 'w'); learn('trench'); }
   } else if (S.attack === 'assault'){
     flashes.forEach(f => { if (Math.random() < dt * 4){ f.visible = true; f.position.set(rand(-40, 40), rand(.5, 2), rand(-75, -50)); setTimeout(() => f.visible = false, 70); } });
     tracers.forEach(tr => { tr.t -= dt; if (tr.t <= 0 && Math.random() < dt * 3){ const a = new THREE.Vector3(rand(-40, 40), 1.2, rand(-75, -50)), b = new THREE.Vector3(rand(-30, 30), 1.2, rand(-36, -30)); tr.l.geometry.setFromPoints([a, b]); tr.l.visible = true; tr.t = .12; sfx.shot(clamp(1 - Math.hypot(P.x - b.x, P.z - b.z) / 70, .05, .5)); } else if (tr.t <= 0) tr.l.visible = false; });
@@ -2247,35 +2419,64 @@ function updateMarkers(dt){
   S.gaps.forEach(g => { if (g.src === 'shell' && !S.attack){ g.timer -= dt; if (g.timer <= 0){ g.close = true; log('Guards have patched the hole in the east fence.'); } } });
   if (S.gaps.some(g => g.close)) updateGaps();
 }
+function bedFor(bar, k){
+  const r = interiors.find(x => x.name === bar);
+  const beds = BEDS.filter(b => inRect(r, b.x, b.z) && !(b.x === MYBED.x && b.z === MYBED.z));
+  return beds[k % beds.length];
+}
+const besideBed = (b, bar) => { const r = interiors.find(x => x.name === bar); return [b.x + .3, b.z + (b.z < (r.z0 + r.z1) / 2 ? 1.05 : -1.05)]; };
+function pose(c, mode, b){
+  if (mode === 'sleep'){ c.g.position.set(b.x + .82, .74, b.z); c.g.rotation.y = Math.PI / 2; c.body.rotation.x = -Math.PI / 2; }
+  else if (mode === 'under'){ c.g.position.set(b.x - .8, .07, b.z); c.g.rotation.y = Math.PI / 2; c.body.rotation.x = Math.PI / 2; }
+  else c.body.rotation.x = 0;
+}
+function rollEscapee(){
+  if (S.escRoll === S.day) return; S.escRoll = S.day;
+  if (S.escapee || Math.random() > .35) return;
+  const c = INMATES.filter(m => !m.gone && m.id !== 'sipho'); if (!c.length) return;
+  const m = pick(c); m.escaping = true; m.esc = pick([[8, rand(-24, -10)], [7, rand(16, 30)], [-33.5, -21], [-12, 30]]); S.escapee = m;
+}
 function updateNPCs(dt){
-  const night = isNight();
+  const night = isNight(), danger = S.attack === 'shelling' || S.war;
+  if (night && !S.attack) rollEscapee();
   INMATES.forEach((m, i) => {
-    const home = night ? m.night : m.day, intB = interiors.find(r => r.name === m.bar), DOOR_B = BAR_DOOR[m.bar];
-    if (S.attack === 'assault'){ m.tx = -28 + i * 3.6; m.tz = -32.2; }
-    else if (S.attack === 'shelling'){ m.tx = m.night[0]; m.tz = m.night[1]; }
+    if (m.gone){ m.c.g.visible = false; m.tag.visible = false; return; }
+    if (!m.bed){ const same = INMATES.filter(x => x.bar === m.bar); m.bed = bedFor(m.bar, same.indexOf(m)); }
+    const intB = interiors.find(r => r.name === m.bar), DOOR_B = BAR_DOOR[m.bar];
+    let mode = S.attack === 'assault' && !S.war ? 'trench' : danger ? 'under' : m.escaping ? (frac() > .9 || frac() < .05 ? 'gone' : 'escape') : night ? 'sleep' : 'day';
+    if (mode === 'gone'){ m.c.g.visible = false; m.tag.visible = false; m.pose = null; return; }
+    m.c.g.visible = true; m.tag.visible = true;
+    if (m.pose && m.pose !== mode){ const [bx, bz] = besideBed(m.bed, m.bar); m.x = bx; m.z = bz; m.pose = null; pose(m.c, 'stand'); }
+    if (m.pose){ pose(m.c, m.pose, m.bed); m.tag.position.set(m.bed.x, 1.6, m.bed.z); animChar(m.c, 0, dt); return; }
+    const home = mode === 'trench' ? [-28 + i * 2.5, -32.2] : mode === 'escape' ? m.esc : mode === 'day' ? m.day : besideBed(m.bed, m.bar);
+    if (mode === 'trench' || mode === 'under' || mode === 'sleep' || mode === 'escape'){ m.tx = home[0]; m.tz = home[1]; }
     else if (Math.hypot(m.tx - home[0], m.tz - home[1]) > 2.6){ m.tx = home[0]; m.tz = home[1]; }
-    // go through the barracks B door instead of the walls
     let gx = m.tx, gz = m.tz;
     const inT = inRect(intB, m.tx, m.tz), inM = inRect(intB, m.x, m.z);
     if (inT === inM) m.door = false;
     else if (!m.door && Math.hypot(m.x - DOOR_B[0], m.z - DOOR_B[1]) < .7) m.door = true;
     if (inT !== inM && !m.door){ gx = DOOR_B[0]; gz = DOOR_B[1]; }
-    const near = !S.attack && Math.hypot(P.x - m.x, P.z - m.z) < 3.2;
+    const near = mode === 'day' && Math.hypot(P.x - m.x, P.z - m.z) < 3.2;
     const dx = gx - m.x, dz = gz - m.z, d = Math.hypot(dx, dz);
     let sp = 0;
-    if (!near && d > .3){ sp = S.attack ? 4 : 1.4; m.x += dx / d * sp * dt; m.z += dz / d * sp * dt; m.c.g.rotation.y = Math.atan2(dx, dz); }
-    else if (!near && !S.attack){ m.wait -= dt; if (m.wait <= 0){ m.tx = home[0] + rand(-1.4, 1.4); m.tz = home[1] + (inRect(intB, home[0], home[1]) ? rand(-.8, .8) : rand(-1.2, 1.2)); m.wait = rand(4, 10); } }
-    if (near) m.c.g.rotation.y = Math.atan2(P.x - m.x, P.z - m.z);
-    m.c.g.position.set(m.x, 0, m.z); animChar(m.c, sp, dt, S.attack === 'assault' && d < .5);
+    if (!near && d > .3){ sp = danger || S.attack ? 4.2 : mode === 'escape' ? 1.2 : 1.4; m.x += dx / d * sp * dt; m.z += dz / d * sp * dt; m.c.g.rotation.y = Math.atan2(dx, dz); }
+    else if ((mode === 'sleep' || mode === 'under') && d <= .3){ m.pose = mode; pose(m.c, mode, m.bed); return; }
+    else if (!near && mode === 'day'){ m.wait -= dt; if (m.wait <= 0){ m.tx = home[0] + rand(-1.4, 1.4); m.tz = home[1] + (inRect(intB, home[0], home[1]) ? rand(-.8, .8) : rand(-1.2, 1.2)); m.wait = rand(4, 10); } }
+    if (near || (mode === 'escape' && Math.hypot(P.x - m.x, P.z - m.z) < 4)) m.c.g.rotation.y = Math.atan2(P.x - m.x, P.z - m.z);
+    m.c.g.position.set(m.x, 0, m.z); animChar(m.c, sp, dt, (S.attack === 'assault' && d < .5) || mode === 'escape');
     m.tag.position.set(m.x, 2.35, m.z);
   });
-  const dx = P.x - ally.g.position.x, dz = P.z - ally.g.position.z;
-  if (Math.hypot(dx, dz) < 5) ally.g.rotation.y = Math.atan2(dx, dz);
+  // your friend sleeps too, and hides when it gets dangerous
+  const aBed = { x:-23, z:-.8 };
+  const amode = danger ? 'under' : isNight() && !S.attack ? 'sleep' : 'stand';
+  if (amode !== S.allyPose){ S.allyPose = amode; if (amode === 'stand'){ pose(ally, 'stand'); ally.g.position.set(-23.5, 0, -2.6); } else pose(ally, amode, aBed); }
+  if (amode === 'stand'){ const dx = P.x - ally.g.position.x, dz = P.z - ally.g.position.z; if (Math.hypot(dx, dz) < 5) ally.g.rotation.y = Math.atan2(dx, dz); }
   animChar(ally, 0, dt);
 }
+const SLEEPY = ["Mm... let me sleep, brother.", "Go to bed. They count us at dawn.", "Not now... I was dreaming of home.", "Shh. If they see you up, they see me too."];
 function updateMeters(dt){
   const night = isNight(), ins = insideB();
-  let w = -D.warm * (night ? 1.6 : 1) * (P.inv.coat ? .55 : 1);
+  let w = -D.warm * (night ? 1.6 : 1) * (P.inv.coat ? .55 : 1) * (P.outfit && P.outfit.hat === 'ushanka' ? .85 : 1);
   if (ins){ w = ins.name === 'A' && stove.fuel > 0 ? 2.2 : w * .35; }
   if (nearFire()) w = 2.4;
   P.warm = clamp(P.warm + w * dt, 0, 100);
@@ -2303,18 +2504,18 @@ function updateInspection(dt){
       S.inspectWarn = -1; S.inspectT = D.inspect;
       if (contra()){
         const lostNames = [];
-        if (P.inv.rifle){ P.inv.rifle = false; S.lost.push('rifle'); lostNames.push('rifle'); }
-        if (P.inv.cutters){ P.inv.cutters = false; S.lost.push('cutters'); lostNames.push('wire cutters'); }
-        if (P.inv.bullets){ P.inv.bullets = 0; S.lost.push('bullets'); lostNames.push('bullets'); }
-        if (P.inv.jammer){ P.inv.jammer = false; P.jamOn = false; S.lost.push('jammer'); lostNames.push('jammer'); }
-        S.notoriety++; log(`They found your ${lostNames.join(' and ')}. A rifle butt to the ribs.`, 'w'); hurt(15, 'wounds');
+        if (P.inv.rifle){ P.inv.rifle = false; confiscate('rifle', 1); lostNames.push('rifle'); }
+        if (P.inv.cutters){ P.inv.cutters = false; confiscate('cutters', 1); lostNames.push('wire cutters'); }
+        if (P.inv.bullets){ confiscate('bullets', P.inv.bullets); P.inv.bullets = 0; lostNames.push('bullets'); }
+        if (P.inv.jammer){ P.inv.jammer = false; P.jamOn = false; confiscate('jammer', 1); lostNames.push('jammer'); }
+        S.notoriety++; log(`They found your ${lostNames.join(' and ')} and carried ${lostNames.length > 1 ? 'them' : 'it'} off to the guard house${lostNames.includes('bullets') ? ' and the armory' : ''}. A rifle butt to the ribs.`, 'w'); hurt(15, 'wounds');
       } else log('Inspection over. They found nothing on you.');
       const w = stashes.find(s => s.ward);
       if (Math.random() < D.wardrobe){
-        if (w.items.length){ const n = w.items.length; S.lost.push(...w.items); w.items = []; S.notoriety += .5; log(`They turned the dormitory wardrobe inside out and took ${n} hidden item${n > 1 ? 's' : ''}.`, 'w'); }
+        if (w.items.length){ const n = w.items.length; w.slots.forEach(x => { if (x) confiscate(x.type, x.n); }); w.items = []; S.notoriety += .5; log(`They turned the dormitory wardrobe inside out and took ${n} hidden item${n > 1 ? 's' : ''}.`, 'w'); }
         else log('Guards emptied the dormitory wardrobe onto the floor. There was nothing to find.');
       }
-      if (D.stashFind && Math.random() < D.stashFind){ const s = stashes.filter(s => !s.ward && s.items.length); if (s.length){ const st = pick(s); S.lost.push(...st.items); st.items = []; log(`They searched ${st.name} and emptied it.`, 'w'); } }
+      if (D.stashFind && Math.random() < D.stashFind){ const s = stashes.filter(s => !s.ward && s.items.length); if (s.length){ const st = pick(s); st.slots.forEach(x => { if (x) confiscate(x.type, x.n); }); st.items = []; log(`They searched ${st.name} and emptied it.`, 'w'); } }
     }
   }
 }
@@ -2343,15 +2544,20 @@ function updateHouse(dt){
   if (HOUSE.wake >= 1){ HOUSE.wake = 0; seize(null, 'A sleeping guard wakes up,'); }
   return HOUSE.wake;
 }
-/* being caught on the red ground: everything you carry is taken, then your wardrobe is searched */
+const GH_SPOTS = [[19.3, 29.2], [17.4, 26.7], [20.4, 27.4], [23.3, 28.6], [18.6, 27.8]];
+function confiscate(type, n){
+  if (type === 'food' || type === 'wood') return;
+  const [x, z] = type === 'bullets' ? [rand(28.4, 31.4), rand(20.3, 23.6)] : pick(GH_SPOTS);
+  groundItem(type, x + rand(-.4, .4), z + rand(-.4, .4), n, -1).dropped = true;
+}
+/* being caught: everything you carry is taken, then your wardrobe is searched */
 function seize(g, who){
   const inv = P.inv, taken = [];
   if (inv.food){ taken.push(`${inv.food} bread`); inv.food = 0; }
   if (inv.wood){ taken.push('firewood'); inv.wood = 0; }
-  if (inv.coat){ inv.coat = false; S.lost.push('coat'); taken.push('your coat'); }
-  ['rifle', 'cutters', 'jammer'].forEach(k => { if (inv[k]){ inv[k] = false; S.lost.push(k); taken.push(ITEM[k].n.toLowerCase()); } });
-  if (inv.bullets){ inv.bullets = 0; S.lost.push('bullets'); taken.push('bullets'); }
-  P.slots.forEach((x, i) => { if (x){ taken.push(ITEM[x.type].n.toLowerCase()); P.slots[i] = null; } });
+  if (inv.coat){ inv.coat = false; confiscate('coat', 1); taken.push('your coat'); }
+  P.slots.forEach((x, i) => { if (x){ taken.push(ITEM[x.type].n.toLowerCase()); confiscate(x.type, x.n); P.slots[i] = null; } });
+  S.alert = null; guards.forEach(x => { x.chasing = false; x.sp = null; });
   P.jamOn = false; S.notoriety++; hurt(10, 'wounds'); guards.forEach(x => { if (x.pur) x.pur = null; });
   if (P.under){ P.under = null; player.body.rotation.x = 0; }
   P.x = -20; P.z = -5.4; P.vx = P.vz = 0; P.crouch = false; P.aim = false; S.yaw = -Math.PI / 2; S.redT = 0; S.winT = 0; S.cutT = 0;
@@ -2363,15 +2569,15 @@ function seize(g, who){
 }
 function searchWardrobe(){
   const w = stashes.find(s => s.ward);
-  if (w.items.length){ const n = w.items.length; S.lost.push(...w.items); w.items = []; log(`The guard turns your wardrobe out and takes ${n} hidden item${n > 1 ? 's' : ''}.`, 'w'); }
+  if (w.items.length){ const n = w.items.length; w.slots.forEach(x => { if (x) confiscate(x.type, x.n); }); w.items = []; log(`The guard turns your wardrobe out and takes ${n} hidden item${n > 1 ? 's' : ''} to the guard house.`, 'w'); }
   else log('The guard turns your wardrobe out. There is nothing in it.');
 }
 const houseEve = makeChar(guardLook); houseEve.g.position.set(23.6, 0, 27.6); houseEve.g.rotation.y = -Math.PI / 2; scene.add(houseEve.g);
 const CONVO = [
-  ['Guard, Sergei', 'Did the lieutenant shout at you again about the armory cameras?'],
-  ['Guard, Pavel', 'Every night. Those two cameras on the armory doors run on their own breaker.'],
+  ['Guard, Sergei', 'Did the lieutenant shout at you again about the cameras?'],
+  ['Guard, Pavel', 'Every night. All the cameras in this camp run on one breaker, you know that?'],
   ['Guard, Sergei', 'The grey box in the supply shed? Behind the crates?'],
-  ['Guard, Pavel', 'That one. Flip it and both cameras go dark. If he finds them off again, it is my head.'],
+  ['Guard, Pavel', 'That one. Flip it and every camera goes dark, the armory too. If he finds them off again, it is my head.'],
   ['Guard, Sergei', 'Then keep the shed locked, idiot. Pour me more tea.']
 ];
 function updateEavesdrop(dt){
@@ -2387,6 +2593,61 @@ function updateEavesdrop(dt){
   const [who, line] = CONVO[S.convo.i++];
   S.subQ = []; S.subCur = null; say(who, line); S.convo.t = clamp(line.length * .06, 3.2, 8) + .3;
 }
+function updateDoors(dt){
+  DOORS.forEach(d => {
+    let open = false;
+    if (!d.locked()){
+      const near = (x, z) => Math.abs(x - d.x) < 1.9 && Math.abs(z - d.z) < 1.9;
+      open = near(P.x, P.z) || near(ally.g.position.x, ally.g.position.z) || INMATES.some(m => !m.gone && !m.pose && near(m.x, m.z)) || guards.some(g => !g.dead && !g.hidden && near(g.x, g.z));
+    }
+    d.cur = lerp(d.cur, open ? d.ang : 0, Math.min(1, dt * 5)); d.p.rotation.y = d.cur;
+  });
+}
+function nearBarrier(){ return Math.abs(P.x - BX) < 1.15 && P.z > ZN + .5 && P.z < ZS - .5 && !P.jump; }
+function jumpBarrier(){
+  if (!nearBarrier() || S.pending || P.under || S.sleep) return;
+  P.jump = { t:0, x0:P.x, x1:P.x < BX ? BX + 1.1 : BX - 1.1 }; P.crouch = false;
+}
+function updateJump(dt){
+  const j = P.jump; if (!j) return false;
+  j.t += dt / .65; const k = Math.min(1, j.t);
+  P.x = lerp(j.x0, j.x1, k); P.vx = P.vz = 0;
+  player.g.position.set(P.x, Math.sin(k * Math.PI) * 1.05, P.z);
+  if (k >= 1) P.jump = null;
+  return true;
+}
+function openMap(){
+  if (S.state !== 'play' || S.sleep || S.dlg || S.trench) return;
+  S.state = 'map'; for (const k in keys) keys[k] = false; if (document.pointerLockElement) document.exitPointerLock();
+  $('#mapscr').hidden = false; document.body.classList.add('mapopen'); drawMap();
+}
+function closeMap(){ if (S.state !== 'map') return; $('#mapscr').hidden = true; document.body.classList.remove('mapopen'); S.state = 'play'; last = performance.now(); canvas.focus(); lockPointer(); }
+function drawMap(){
+  const cv = $('#mapc'), dpr = Math.min(2, devicePixelRatio || 1);
+  const bx0 = XW - 6, bx1 = 98, bz0 = ZN - 10, bz1 = ZS + 8, W = Math.min(innerWidth * .94, 1500), H = Math.min(innerHeight * .84, W * (bz1 - bz0) / (bx1 - bx0));
+  const sc = Math.min(W / (bx1 - bx0), H / (bz1 - bz0)), w = (bx1 - bx0) * sc, h = (bz1 - bz0) * sc;
+  cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + 'px'; cv.style.height = h + 'px';
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const X = x => (x - bx0) * sc, Y = z => (z - bz0) * sc, rect = (x0, z0, x1, z1) => [X(x0), Y(z0), (x1 - x0) * sc, (z1 - z0) * sc];
+  g.fillStyle = '#e8e3d6'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#dcd5c4'; g.fillRect(...rect(F, bz0, bx1, bz1));
+  g.save(); g.beginPath(); g.rect(...rect(43, -55, 75, 55)); g.clip(); g.strokeStyle = 'rgba(179,38,44,.25)'; g.lineWidth = 1; for (let i = -200; i < 400; i += 8){ g.beginPath(); g.moveTo(X(43) + i, Y(-55)); g.lineTo(X(43) + i + 120, Y(55)); g.stroke(); } g.restore();
+  g.fillStyle = '#a9b8a2'; g.fillRect(...rect(78, bz0, bx1, bz1));
+  g.fillStyle = 'rgba(70,60,50,.18)'; MUDS.forEach(m => g.fillRect(...rect(m.x - m.w / 2, m.z - m.d / 2, m.x + m.w / 2, m.z + m.d / 2)));
+  if (S.know.has('tracks')){ g.strokeStyle = '#6b5440'; g.setLineDash([4, 4]); g.lineWidth = 2; g.beginPath(); for (let x = 40.5; x < 80; x += 1){ const z = trackZ(x); x === 40.5 ? g.moveTo(X(x), Y(z)) : g.lineTo(X(x), Y(z)); } g.stroke(); g.setLineDash([]); }
+  g.fillStyle = 'rgba(179,38,44,.08)'; g.fillRect(...rect(BX, ZN, F, ZS));
+  occluders.forEach(o => { g.fillStyle = '#6b5f52'; g.fillRect(...rect(o.x0, o.z0, o.x1, o.z1)); g.strokeStyle = '#3b332b'; g.lineWidth = 1; g.strokeRect(...rect(o.x0, o.z0, o.x1, o.z1)); });
+  g.strokeStyle = '#2b2b2b'; g.lineWidth = 2.5; g.strokeRect(...rect(XW, ZN, F, ZS));
+  g.strokeStyle = '#b3262c'; g.lineWidth = 2; g.setLineDash([6, 4]); g.beginPath(); g.moveTo(X(BX), Y(ZN)); g.lineTo(X(BX), Y(ZS)); g.stroke(); g.setLineDash([]);
+  g.fillStyle = '#3b332b'; TOWERS.forEach(T => g.fillRect(X(T.x) - 4, Y(T.z) - 4, 8, 8));
+  g.font = `600 ${Math.max(10, sc * 2.1)}px "Alegreya Sans", sans-serif`; g.textAlign = 'center'; g.fillStyle = '#1e1a16';
+  SIGNS.forEach(sg => { g.fillText(sg.t, X(sg.x), Y(sg.z) - 4); });
+  g.fillStyle = '#4a6a44'; g.fillText('FOREST', X(88), Y(0)); g.fillStyle = '#b3262c'; g.fillText('MINES', X(59), Y(0)); g.fillText('THE FRONT', X(-10), Y(ZN - 5));
+  g.fillStyle = '#b3262c'; g.font = `700 ${Math.max(9, sc * 1.6)}px "Alegreya Sans", sans-serif`; g.fillText('GUARDS’ SIDE', X((BX + F) / 2), Y(ZS - 2));
+  const a = P.face; g.save(); g.translate(X(P.x), Y(P.z)); g.rotate(Math.PI - a); g.fillStyle = '#c0251b'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -10); g.lineTo(7, 8); g.lineTo(0, 4); g.lineTo(-7, 8); g.closePath(); g.stroke(); g.fill(); g.restore();
+  g.fillStyle = '#1e1a16'; g.font = '700 13px "Alegreya Sans", sans-serif'; g.fillText('YOU', X(P.x), Y(P.z) + 22);
+  g.textAlign = 'left'; g.font = '700 14px "Alegreya Sans", sans-serif'; g.fillText('N ↑', 12, 20);
+}
 function updateMines(){
   if (!outside() || S.pending) return;
   for (const m of mines){ if (Math.hypot(m.x - P.x, m.z - P.z) < 1.15){ explode(m.x, 0, m.z, 3, null, 0); addFlag(m); S.mineDeaths++; P.hp = Math.min(P.hp, 5); failSoon('mine', 1.1); return; } }
@@ -2400,7 +2661,7 @@ const canSleep = () => !sleepBlock();
 function sleepBlock(){
   if (S.attack) return 'Not now. Shells are falling.';
   if (S.chase || outside()) return 'Not now.';
-  if (guards.some(g => g.pur)) return 'A guard is coming for you. No time to sleep.';
+  if (guards.some(g => g.pur) || S.alert || S.war) return 'They are looking for you. No time to sleep.';
   if (S.inspectWarn >= 0) return 'Inspection. Stand by your bed.';
   return '';
 }
@@ -2444,6 +2705,7 @@ let tdr = [];
 scene.add(camera);
 const fpRifle = new THREE.Group(); camera.add(fpRifle); fpRifle.position.set(.2, -.2, -.62); fpRifle.scale.setScalar(.55); fpRifle.visible = false;
 box(.07, .09, .9, 0x232527, 0, 0, -.2, fpRifle, false); box(.08, .16, .3, 0x6b4a2e, 0, -.06, .2, fpRifle, false); box(.05, .14, .05, 0x232527, 0, -.12, -.05, fpRifle, false);
+const trFlare = new THREE.PointLight(0xffd9a0, 0, 90, 1.6); scene.add(trFlare);
 function startTrench(){
   if (S.trench) return;
   if (!tdr.length) for (let i = 0; i < 10; i++){
@@ -2454,7 +2716,7 @@ function startTrench(){
     tdr.push(d);
   }
   for (const k in keys) keys[k] = false; S.mouseHeld = false; P.aim = false; P.crouch = false;
-  P.x = clamp(P.x, -28, 28); P.z = TRENCH_Z; if (P.under){ P.under = null; player.body.rotation.x = 0; }
+  P.x = clamp(P.x, -28, 10); P.z = TRENCH_Z; if (P.under){ P.under = null; player.body.rotation.x = 0; }
   S.trench = { t:0, dur:D.trenchDur, kills:0, spawn:1.2, ammo:5, rl:0, cd:0, hits:0 };
   S.tyaw = 0; S.tpitch = .14; player.g.visible = false; fpRifle.visible = true;
   document.body.classList.add('intrench'); learn('trench');
@@ -2463,7 +2725,7 @@ function startTrench(){
 }
 function clearTrench(){
   S.trench = null; if (player) player.g.visible = true; fpRifle.visible = false; document.body.classList.remove('intrench');
-  tdr.forEach(d => { d.on = false; d.g.visible = false; if (d.mk) d.mk.style.display = 'none'; }); sfx.drone(0, 0); hintT = 0; $('#hint').innerHTML = '';
+  tdr.forEach(d => { d.on = false; d.g.visible = false; if (d.mk) d.mk.style.display = 'none'; }); sfx.drone(0, 0); trFlare.intensity = 0; hintT = 0; $('#hint').innerHTML = '';
 }
 function endTrench(held){
   const tr = S.trench; if (!tr) return;
@@ -2525,7 +2787,8 @@ function updateTrench(dt){
     d.mk.style.display = 'block'; d.mk.style.left = x + 'px'; d.mk.style.top = y + 'px';
     d.mk.className = 'tm' + (d.state === 'dive' ? ' dive' : '') + (off ? ' off' : '');
   });
-  setLight(Math.max(lightLevel(frac()), .55)); scene.fog.density = .004;   // flares light up no man's land
+  setLight(lightLevel(frac())); scene.fog.density = isNight() ? .016 : .004; if (isNight()){ TOWERS.forEach(T => { if (T.spot) T.spot.intensity = 0; }); sun.intensity = .12; hemi.intensity = .3; }
+  if (isNight()){ trFlare.intensity = Math.max(0, trFlare.intensity - dt * 160); if (trFlare.intensity < 80 && Math.random() < dt * .35){ trFlare.intensity = 420; trFlare.position.set(P.x + rand(-25, 25), 26, rand(-75, -50)); } trFlare.position.y -= dt * 1.5; } else trFlare.intensity = 0;
   sfx.drone(near, near);
   updateAttack(dt);
   if (S.pending){ S.pending.t -= dt; if (S.pending.t <= 0){ const k = S.pending.kind; clearTrench(); fail(k); return; } }
@@ -2545,7 +2808,7 @@ const QUESTS = {
   cutters:{ t:() => 'Steal the wire cutters from the guard house', done:() => haveAny('cutters') || S.gaps.length > 0, hint:() => S.know.has('guardhouse') ? 'At night, by a bunk. Force the north door and crouch inside.' : 'Only at night. Patrick knows that house.' },
   listen:{ t:() => 'Listen under the guard house back window', done:() => S.know.has('switch'), hint:() => 'After dark, from about 21:00 until the shelling starts. Stay right under the lit window.' },
   armory:{ t:() => 'Optional: take a rifle or the jammer from the armory', opt:true, done:() => haveAny('rifle') || haveAny('jammer'), hint:() => 'Cameras watch both of its doors.' },
-  camoff:{ t:() => 'Optional: switch off the armory cameras', opt:true, done:() => S.armCamOff, hint:() => 'The grey box in the supply shed, behind the crates.' },
+  camoff:{ t:() => 'Optional: switch off the cameras', opt:true, done:() => S.armCamOff, hint:() => 'The grey box in the supply shed, behind the crates.' },
   escape:{ t:() => 'Escape east, through the wire, to the forest', done:() => false, subs:() => [{ t:'Wire cutters', d:P.inv.cutters || S.gaps.length > 0 }, { t:'A warm coat, worn', d:P.inv.coat }, { t:`Bread for the road (${Math.min(P.inv.food, 2)}/2)`, d:P.inv.food >= 2 }, { t:S.know.has('cutspot') ? 'Cut the wire straight east of the dormitory door' : 'Get through the east fence', d:outside() }], hint:() => 'At night or during the shelling. Watch the tower light.' }
 };
 function addQuest(id){
@@ -2602,7 +2865,7 @@ function updateHUD(dt, seen, dr){
   $('#dronedet').classList.toggle('on', dr > .02); $('#dronedet b').style.width = dr * 100 + '%';
   const ph = promptFor(S.near); if (ph !== promptHTML){ $('#prompt').innerHTML = ph; promptHTML = ph; }
   $('#cross').style.display = heldType() === 'rifle' ? 'block' : 'none';
-  { const rz = restricted(); const zt = S.chase ? 'Escape · they are after you' : tower.fire > 0 ? 'The tower is shooting at you · get off the red ground' : guards.some(g => g.pur) ? 'Guards are hunting you · they will not give up' : rz ? `Restricted · ${rz.n}` : ''; if ($('#zone').textContent !== zt) $('#zone').textContent = zt; }
+  { const rz = restricted(); const zt = S.chase ? 'Escape · they are after you' : S.war ? 'Every guard is shooting at you' : TOWERS.some(T => T.fire > 0) ? 'The tower is shooting at you' : S.alert ? 'They are searching for you · stay out of sight' : guards.some(g => g.pur) ? 'Guards are coming for you' : rz ? `Guards’ side · ${rz.n}` : ''; if ($('#zone').textContent !== zt) $('#zone').textContent = zt; }
   $('#dial').style.transform = `rotate(${S.yaw}rad)`; document.querySelectorAll('#dial b').forEach(b => b.style.transform = `rotate(${-S.yaw}rad)`);
   bannerT -= dt; if (bannerT <= 0) $('#banner').textContent = '';
   hintT -= dt; if (hintT <= 0 && $('#hint').innerHTML) $('#hint').innerHTML = '';
@@ -2610,6 +2873,7 @@ function updateHUD(dt, seen, dr){
   if (S.near && S.near.kind === 'inmate') hintOnce('talk', `Press ${kb('E')} to talk. ${kb('E')} or a click moves the conversation on.`, 6);
   if (P.inv.food > 0 && !S.tk.ate) hintOnce('eat', `Select the bread on your hotbar and ${kb(LCL)} to eat it (or press ${kb('R')}).`, 7);
   if (heldType() === 'rifle') hintOnce('rifle', `${kb(LCL)} to shoot where the circle points, hold ${kb(isTouch ? 'Aim' : 'Shift')} to aim. Holding it in the camp gets you hunted.`, 8);
+  if (nearBarrier() && !restricted()) hintOnce('barrier', `${kb(isTouch ? 'Jump' : 'Space')} climbs over the barrier. In daylight, the guards arrest anyone on the other side.`, 7);
   if (heldType() === 'cutters' && P.x > F - 8) hintOnce('cut', `Walk up to the wire and hold ${kb(LCL)} or ${kb('E')} to cut.`, 7);
   S.hurtFlash = Math.max(0, S.hurtFlash - dt * 1.5);
   const danger = Math.max(S.hurtFlash, P.warm < 15 ? .4 : 0, P.hp < 25 ? .5 : 0);
@@ -2633,12 +2897,12 @@ function update(dt){
   movePlayer(dt);
   updateMeters(dt);
   const seen = Math.max(updateGuards(dt), updateCameras(dt), updateHouse(dt)), dr = updateDrones(dt);
-  updateAttack(dt); updateMarkers(dt); updateNPCs(dt); updateInspection(dt); updateMines(); updateChase(dt); updateCutters(); updateEavesdrop(dt);
+  updateAttack(dt); updateMarkers(dt); updateNPCs(dt); updateDoors(dt); if (S.drunkT > 0) S.drunkT -= dt; updateInspection(dt); updateMines(); updateChase(dt); updateCutters(); updateEavesdrop(dt);
   if (!P.inv.jammer) P.jamOn = false;
   if (P.jamOn){ P.jamBat -= dt; if (P.jamBat <= 0){ P.jamBat = 0; P.jamOn = false; log('The jammer battery is dead.'); } }
   jamRing.visible = P.jamOn; jamRing.position.set(P.x, .09, P.z); jamRing.material.opacity = .18 + .1 * Math.sin(S.t * 6);
   if (!S.attack) tracers.forEach(t => { if (t.t > 0){ t.t -= dt; if (t.t <= 0) t.l.visible = false; } });
-  if (restricted()) hintOnce('rz', 'Red ground: the east side of the camp. In daylight the guards rush at you the moment you step on it. Only at night can you sneak in.', 8);
+  if (restricted()) hintOnce('rz', 'The guards’ side of the camp. In daylight you are arrested at once. At night, stay in the dark.', 8);
   items.forEach((it, i) => { if (it.type === 'cutters') return; it.m.position.y = .3 + Math.sin(S.t * 2 + i) * .06; it.m.rotation.y += dt * .6; });
   barrels.forEach((b, i) => { const k = 1 + Math.sin(S.t * 11 + i * 3) * .12; b.flame.scale.set(k, k + Math.sin(S.t * 7) * .1, k); b.light.intensity = 10 + Math.sin(S.t * 13 + i) * 2; });
   S.nextFlash -= dt; if (S.nextFlash <= 0){ S.nextFlash = rand(2, 7) * (isNight() ? .6 : 1.5); horizonLight.position.x = rand(-80, 80); horizonLight.intensity = 900; sfx.boom(.12); }
@@ -2662,12 +2926,14 @@ let last = performance.now();
 function frame(now){
   requestAnimationFrame(frame);
   const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (S.drunkT > 0 && S.state === 'play'){ const k = clamp(Math.min(S.drunkT, 20 - S.drunkT) / 3, 0, 1), tt = now / 1000; canvas.style.filter = S.drunkT > 0 ? `hue-rotate(${Math.sin(tt * .7) * 70 * k}deg) saturate(${1 + .9 * k}) blur(${(.4 + .6 * Math.sin(tt * 1.3) ** 2) * k}px)` : ''; }
+  else if (canvas.style.filter && !(S.drunkT > 0)) canvas.style.filter = '';
   if (S.state === 'play'){ if (S.sleep) sleepTick(); else if (S.trench) updateTrench(dt); else if (S.dlg){ tickDlg(dt); updateSubs(dt); updateHUD(dt, 0, 0); } else update(dt); }
   else if (S.state === 'menu'){ setLight(.85); }
   edgeTurn(dt);
   { const pl = S.state === 'play' && !isTouch; if (pl !== S.playingCls){ S.playingCls = pl; document.body.classList.toggle('playing', pl); } }
   { const tShow = isTouch && S.state === 'play' && !S.sleep; if (tShow !== S.touchShown){ S.touchShown = tShow; $('#touch').hidden = !tShow; } }
-  sfx.music(S.state === 'play' && (S.trench || S.chase || S.attack || tower.fire > 0 || guards.some(g => g.pur)) ? 'tense' : 'calm');
+  sfx.music(S.state === 'play' && (S.trench || S.chase || S.attack || S.war || S.alert || TOWERS.some(T => T.fire > 0) || guards.some(g => g.pur)) ? 'tense' : 'calm');
   labels.forEach(l => { const d = camera.position.distanceTo(l.sp.position); const nd = l.far > 20 ? 10 : l.far > 12 ? 2 : 3; l.sp.material.opacity = clamp((l.far - d) / (l.far * .25), 0, 1) * clamp((d - nd) / (nd * .6 + 1), 0, 1); l.sp.visible = (S.opt.labels || l.far < 10) && l.sp.material.opacity > .01; });
   updateFx(dt); updateSnow(dt); updateCamera(dt); updateStoveBar();
   renderer.render(scene, camera);
@@ -2851,6 +3117,8 @@ function howHTML(){
   ${row(kb(LCL), 'Use the selected item: eat, shoot, switch the jammer, cut the wire (hold)')}
   ${row(kb('Shift') + ' / ' + kb(RCL), 'Aim the rifle')}
   ${row(kb('I') + kb('Tab'), 'Inventory: rearrange, wear the coat, drop things')}
+  ${row(kb('M'), 'Map of the camp')}
+  ${row(kb('Space'), 'Climb over the barbed-wire barrier')}
   ${row(kb('Hold E'), 'Cut the wire (with cutters), force a door')}
   ${row(kb('R') + ' ' + kb('G') + ' ' + kb('F'), 'Shortcuts: eat, jammer, shoot')}
   ${row(kb('J') + ' ' + kb('H'), 'Journal / this help')}
@@ -2861,9 +3129,9 @@ function howHTML(){
   ${row('Food', 'Drops all the time. Bread comes to the refectory every morning.')}
   ${row('Rest', 'Sleep in your bed at any hour and choose when to wake. 36 hours without at least 2 hours of sleep and you collapse.')}
   ${row('Stamina', 'The green bar above the hotbar. Running drains it; guards on your trail do not get tired.')}
-  ${row('Guards', 'The pale fans on the ground show what they see. The whole east side is red ground: in daylight the guards rush at you as soon as you step on it, so go only at night. Seen there at night, or with a rifle in your hands, the guards hunt you wherever you run until they catch you: they take everything you carry and search your wardrobe. The tower guard shoots. Outside after dark or cutting the wire, they shoot too.')}
+  ${row('Guards', 'In daylight the guards see almost the whole camp: past the barbed-wire barrier (Space to climb over) you are arrested at once. At night the whole camp is forbidden but they only see what their flashlight shows. Spotted at night, every guard searches where you were last seen: stay out of sight long enough and they give up. Shoot a guard and they all shoot back, with the towers.')}
   ${row('Break-ins', 'Every locked building can be forced: hold E at its door or window. The guards repair it the next morning.')}
-  ${row('Cameras', 'The blue fans. If one sees you where you should not be, the nearest guards come to look. A jammer blinds them, and some of them can be switched off, if you find out how.')}
+  ${row('Cameras', 'The blue fans. If one sees you where you should not be, the guards come. A jammer blinds them, and somewhere there is a switch that kills them all. The armory cannot be entered while they watch.')}
   ${row('Drones', 'They only come once you are on the run. The red circles show where they can spot you: get under a tree, or switch on a jammer.')}
   ${row('Escape', 'Once you are through the wire, the alarm goes up and guards come after you. Run for the forest.')}
   ${row('Death', 'There is no second chance. If you die, the game is over and you start again from the beginning.')}
@@ -2922,6 +3190,11 @@ const ITEM_TEXT = {
   cutters:['Heavy wire cutters, the handles wrapped in tape.', '"One clean cut. Then you run." Tunde'],
   rifle:['An old rifle with a worn strap. It will not win anything here.', ''],
   bullets:['A small box of rifle rounds. Five inside.', ''],
+  tracksuit:['A blue tracksuit jacket with three white stripes, a little too big.', ''],
+  hoodie:['A black hoodie, thin but clean. Somebody left it behind.', ''],
+  ushanka:['A fur hat with ear flaps. It smells of someone else’s tobacco.', ''],
+  beanie:['A red knitted cap, unravelling at the edge.', ''],
+  vodka:['A half-litre bottle of vodka, the cap still sealed.', '"For the cold," the label might as well say.'],
   tin:['A dented tin of stewed beef, the label in Russian. Heavy and beautiful.', '"Meat. Real meat." Ahmed'],
   cigs:['A crumpled pack of Russian cigarettes, half full.', '"One smoke and you can keep your eyes open a few more hours." Moussa'],
   bandage:['A roll of grey army bandage, still clean.', ''],
@@ -2934,6 +3207,11 @@ const ITEM_ART = {
   cutters:'<svg viewBox="0 0 200 200"><g stroke-linecap="round"><path d="M100 96L58 176M100 96l42 80" stroke="#b33a2e" stroke-width="16"/><path d="M100 96L84 30M100 96l16-66" stroke="#9aa0a6" stroke-width="12"/></g><circle cx="100" cy="96" r="9" fill="#e9e3d6"/></svg>',
   rifle:'<svg viewBox="0 0 200 200"><path d="M14 104h120l10-8h42v12l-40 6-18 22h-22l4-18H14z" fill="#2b2d2f" stroke="#111" stroke-width="3"/><path d="M60 108h40l-8 30h-20z" fill="#6b4a2e"/></svg>',
   jammer:'<svg viewBox="0 0 200 200"><rect x="52" y="86" width="96" height="70" rx="6" fill="#3d4a3a" stroke="#1d2318" stroke-width="4"/><g stroke="#1d2318" stroke-width="6" stroke-linecap="round"><path d="M72 86V44"/><path d="M100 86V34"/><path d="M128 86V44"/></g><rect x="64" y="104" width="40" height="34" fill="#c9b98f"/><circle cx="128" cy="121" r="7" fill="#c8383d"/></svg>',
+  tracksuit:'<svg viewBox="0 0 200 200"><path d="M70 34l30 16 30-16 42 24-16 56-18-8v74H62v-74l-18 8-16-56z" fill="#2b4f8f" stroke="#15284a" stroke-width="4"/><path d="M100 50v130" stroke="#d9d9d9" stroke-width="4"/><g stroke="#f2f2f2" stroke-width="4"><path d="M38 70l14 44M46 66l14 44M54 62l14 44"/></g></svg>',
+  hoodie:'<svg viewBox="0 0 200 200"><path d="M74 46q26-30 52 0l46 18-16 56-18-8v70H62v-70l-18 8-16-56z" fill="#2a2c2f" stroke="#111" stroke-width="4"/><path d="M80 48q20 26 40 0" fill="#1b1c1e"/><path d="M92 74v20M108 74v20" stroke="#888" stroke-width="3"/></svg>',
+  ushanka:'<svg viewBox="0 0 200 200"><ellipse cx="100" cy="96" rx="58" ry="40" fill="#6a543c"/><rect x="44" y="96" width="24" height="60" rx="10" fill="#5a4632"/><rect x="132" y="96" width="24" height="60" rx="10" fill="#5a4632"/><path d="M56 92q44-34 88 0" fill="none" stroke="#7a6248" stroke-width="18" stroke-linecap="round"/><circle cx="100" cy="86" r="8" fill="#b03a2e"/></svg>',
+  beanie:'<svg viewBox="0 0 200 200"><path d="M46 130q0-84 54-84t54 84z" fill="#8a2a2a"/><rect x="40" y="120" width="120" height="30" rx="8" fill="#6e2020"/><circle cx="100" cy="42" r="14" fill="#a83838"/><g stroke="#6e2020" stroke-width="3"><path d="M70 70v50M100 60v60M130 70v50"/></g></svg>',
+  vodka:'<svg viewBox="0 0 200 200"><rect x="88" y="20" width="24" height="34" fill="#c9302c"/><path d="M84 54h32l10 28v94q0 8-8 8H82q-8 0-8-8V82z" fill="#d8eaf0" opacity=".9" stroke="#8aa6b0" stroke-width="4"/><rect x="78" y="104" width="44" height="40" fill="#f4f1e8"/><text x="100" y="130" font-size="14" font-weight="700" text-anchor="middle" fill="#c9302c" font-family="sans-serif">ВОДКА</text></svg>',
   tin:'<svg viewBox="0 0 200 200"><ellipse cx="100" cy="150" rx="58" ry="18" fill="#5d6166"/><rect x="42" y="70" width="116" height="80" fill="#9aa0a6"/><ellipse cx="100" cy="70" rx="58" ry="18" fill="#c3c8cc" stroke="#6d7277" stroke-width="4"/><rect x="42" y="92" width="116" height="38" fill="#a8322c"/><text x="100" y="118" font-size="20" font-weight="700" text-anchor="middle" fill="#f1e8d4" font-family="sans-serif">ТУШЁНКА</text></svg>',
   cigs:'<svg viewBox="0 0 200 200"><rect x="56" y="58" width="88" height="112" rx="6" fill="#e6dfcc" stroke="#5a5142" stroke-width="4"/><rect x="56" y="58" width="88" height="34" fill="#b3262c"/><g fill="#f4efe3" stroke="#8a7a5a" stroke-width="2"><rect x="70" y="34" width="14" height="30"/><rect x="92" y="28" width="14" height="36"/><rect x="114" y="38" width="14" height="26"/></g><g fill="#c98b3c"><rect x="70" y="34" width="14" height="8"/><rect x="92" y="28" width="14" height="8"/><rect x="114" y="38" width="14" height="8"/></g></svg>',
   bandage:'<svg viewBox="0 0 200 200"><circle cx="100" cy="104" r="56" fill="#e8e4da" stroke="#9a948a" stroke-width="5"/><circle cx="100" cy="104" r="20" fill="#bdb6aa"/><path d="M150 120l34 40" stroke="#e8e4da" stroke-width="26" stroke-linecap="round"/><path d="M92 74h16v22h22v16h-22v22H92v-22H70V96h22z" fill="#b3262c" opacity=".85"/></svg>',
@@ -2973,7 +3251,7 @@ function pauseGame(name){
   if (name) setOn($('#pause').querySelector(`[data-act="${name}"]`));
 }
 show('title');
-window.__game = { houseSleep, eatTin, seize, get audio(){ return AC ? AC.state : 'none'; }, get trench(){ return S.trench; }, startTrench, endTrench, trenchShoot, hideUnder, crawlOut, BEDS, get tdr(){ return tdr; }, look, CAMS, BREAK, interactables, QUESTS, addQuest, openInv, closeInv, invClick, useHeld, selectSlot, advanceDlg, openSleepMenu, renderTasks, get dlg(){ return S.dlg; }, get cursor(){ return cursor; }, fire, get convo(){ return S.convo; }, wake, startSleep, sleepTick, labels, sim:(sec)=>{ for (let i = 0; i < sec * 20 && S.state === 'play'; i++) update(.05); }, keys, renderer, S, P, D:() => D, stashes, get mines(){ return mines; }, get guards(){ return guards; }, drones, tower, get items(){ return items; }, interact, startAttack, fail, INMATES, taskState, talkInmate, act, ready, eat };
+window.__game = { TOWERS, DOORS, openMap, closeMap, jumpBarrier, startWar, raiseAlert, get alert(){ return S.alert; }, applyLook, houseSleep, eatTin, seize, get audio(){ return AC ? AC.state : 'none'; }, get trench(){ return S.trench; }, startTrench, endTrench, trenchShoot, hideUnder, crawlOut, BEDS, get tdr(){ return tdr; }, look, CAMS, BREAK, interactables, QUESTS, addQuest, openInv, closeInv, invClick, useHeld, selectSlot, advanceDlg, openSleepMenu, renderTasks, get dlg(){ return S.dlg; }, get cursor(){ return cursor; }, fire, get convo(){ return S.convo; }, wake, startSleep, sleepTick, labels, sim:(sec)=>{ for (let i = 0; i < sec * 20 && S.state === 'play'; i++) update(.05); }, keys, renderer, S, P, D:() => D, stashes, get mines(){ return mines; }, get guards(){ return guards; }, drones, tower, get items(){ return items; }, interact, startAttack, fail, INMATES, taskState, talkInmate, act, ready, eat };
 
 }
 </script>
