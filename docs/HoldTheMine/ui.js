@@ -6,17 +6,17 @@ const UI = {
   init() {
     // hotbar
     const slot = (id, icon, name, price, key) => `<button class="slot" id="s_${id}" data-slot="${id}" title="${name}"><kbd data-key="${key}">${keyLabel(key)}</kbd><svg class="ico"><use href="#i-${icon}"/></svg><span class="nm">${name}</span><span class="pr">${price}</span></button>`;
-    $('#bar').innerHTML = `<div class="grp">${slot('barricade', 'barricade', 'Barricade', '$' + CFG.barricadeCost, 'b1')}${slot('soldier', 'soldier', 'Soldier', '$' + CFG.soldierCost, 'b2')}${slot('tower', 'tower', 'Tower', '$' + CFG.towerCost, 'b3')}</div><div class="sep"></div>
-      <div class="grp">${slot('food', 'bread', 'Order food', '$' + CFG.foodOrderCost, 'food')}${slot('miner', 'miner', 'Hire miner', '$' + CFG.minerCost, 'miner')}</div>`;
+    $('#bar').innerHTML = `<div class="grp">${slot('barricade', 'barricade', 'Barricade', '$' + CFG.barricadeCost, 'b1')}${slot('soldier', 'soldier', 'Soldier', '$' + CFG.soldierCost, 'b2')}${slot('tower', 'tower', 'Tower', '$' + CFG.towerCost, 'b3')}${slot('mine', 'newmine', 'Gold mine', '$' + CFG.smallMine.base, 'b4')}</div><div class="sep"></div>
+      <div class="grp">${slot('food', 'bread', 'Order food', '$' + CFG.foodOrderCost, 'food')}${slot('miner', 'miner', 'Hire miner', '$' + CFG.minerCost, 'miner')}${slot('medkit', 'medkit', 'Medkit', '$' + CFG.medkitCost, 'medkit')}</div>`;
     $('#bar').addEventListener('click', ev => {
       const b = ev.target.closest('[data-slot]'); if (!b) return; SFX.play('click');
       const s = b.dataset.slot;
       if (BUILD_TYPES.includes(s)) setBuild(G.build === s ? null : s);
-      else if (s === 'food') orderFood(); else if (s === 'miner') hireMiner();
+      else if (s === 'food') orderFood(); else if (s === 'miner') hireMiner(); else if (s === 'medkit') useMedkit();
     });
     $('#selCard').addEventListener('click', ev => {
       const b = ev.target.closest('[data-cmd]'); if (!b || !G.sel) return; SFX.play('click');
-      if (b.dataset.cmd === 'up') tryUpgrade(G.sel); else if (b.dataset.cmd === 'rel') releaseSoldier(G.sel); else if (b.dataset.cmd === 'hire') hireMiner(); else if (b.dataset.cmd === 'x') G.sel = null;
+      if (b.dataset.cmd === 'up') tryUpgrade(G.sel); else if (b.dataset.cmd === 'heal') healUnit(G.sel); else if (b.dataset.cmd === 'rel') releaseSoldier(G.sel); else if (b.dataset.cmd === 'hire') hireMiner(); else if (b.dataset.cmd === 'x') G.sel = null;
       this.selSig = '';
     });
     $('#squadList').addEventListener('click', ev => { const c = ev.target.closest('[data-id]'); if (!c) return; const e = ENTS.find(x => x.id === +c.dataset.id); if (e) { G.sel = e; SFX.play('click'); } });
@@ -24,7 +24,12 @@ const UI = {
     document.querySelectorAll('[data-book]').forEach(b => b.addEventListener('click', () => { SFX.init(); SFX.play('click'); this.book(b.closest('.screen'), b.dataset.book); }));
     this.applyScale();
   },
-  applyScale() { document.documentElement.style.setProperty('--ui', SETTINGS.ui); document.getElementById('hud').style.zoom = SETTINGS.ui; },
+  applyScale() {
+    const small = innerHeight < 560 || innerWidth < 760;
+    document.body.classList.toggle('compact', small); document.body.classList.toggle('touch', TOUCH);
+    const auto = small ? clamp(Math.min(innerWidth / 1280, innerHeight / 800) * 1.3, 0.62, 1) : innerWidth < 1100 ? 0.85 : 1;
+    document.documentElement.style.setProperty('--ui', SETTINGS.ui); document.getElementById('hud').style.zoom = SETTINGS.ui * auto;
+  },
   refreshKeys() {
     document.querySelectorAll('kbd[data-key]').forEach(k => { k.textContent = keyLabel(k.dataset.key); });
     const open = document.querySelector('.screen.on .book.on'); if (open) this.book(open.closest('.screen'), open.dataset.kind, true);
@@ -49,6 +54,11 @@ const UI = {
     b.innerHTML = `<div class="ribbon sc" style="font-size:48px;padding:14px 70px 18px">${title}</div><div class="plate" style="display:inline-block;margin-top:8px;padding:6px 18px;font:800 18px 'Alegreya Sans'">${sub}</div>`;
     b.style.opacity = 1; clearTimeout(this._bt); this._bt = setTimeout(() => b.style.opacity = 0, 2600);
   },
+  pickText(p) {
+    const el = document.createElement('div'); el.className = 'dmg'; el.style.color = p.type === 'coins' ? '#ffe089' : p.type === 'medkit' ? '#ff8a7a' : '#9be36d';
+    el.textContent = p.type === 'coins' ? `+$${p.value}` : p.type === 'medkit' ? '+35 HP' : '+8 food';
+    $('#float').appendChild(el); this.dmgs.push({ el, x: p.x, z: p.z, y: 2.2, t: 1.1 });
+  },
   dmgText(e, amt) {
     if (this.dmgs.length > 40) return;
     const el = document.createElement('div'); el.className = 'dmg'; el.textContent = Math.round(amt);
@@ -72,11 +82,11 @@ const UI = {
     $('#ammoFill').style.width = (rl * 100) + '%'; $('#ammoTxt').textContent = p.reloadUntil ? `Reloading…` : `${p.ammo} / ${CFG.playerMag}  ·  ${keyLabel('reload')} reload`;
     // wave
     const enemies = ENTS.filter(e => !e.dead && e.kind === 'enemy').length + G.spawnQueue.length;
-    $('#waveTitle').textContent = G.wave === 0 ? 'Prepare the camp' : `Wave ${G.wave} / ${CFG.totalWaves}`;
-    if (G.wave < CFG.totalWaves) {
+    $('#waveTitle').textContent = G.wave === 0 ? 'Prepare the camp' : `Wave ${G.wave}`;
+    {
       const sides = G.nextOrders ? sidesOf(G.nextOrders).join(' + ') : '';
       if (G.tutorial) $('#waveSub').innerHTML = `Tutorial · raids start when you finish`; else $('#waveSub').innerHTML = `Next raid in <b>${fmtTime(G.countdown)}</b> · from ${sides}` + (enemies ? ` · <b>${enemies}</b> raiders on the field` : '');
-    } else $('#waveSub').innerHTML = `Final wave · <b>${enemies}</b> raiders left`;
+    }
     // treasury
     $('#rMoney').textContent = '$' + G.money;
     $('#rGold').innerHTML = `${G.goldWaiting.toFixed(0)} <span class="s">($${Math.round(G.goldWaiting * CFG.goldValue)})</span>`;
@@ -88,10 +98,14 @@ const UI = {
     mf.style.width = m + '%'; mf.style.background = m < 25 ? 'linear-gradient(180deg,#ff6a5a,#b8312c)' : m < 50 ? 'linear-gradient(180deg,#ffcf5a,#d3901c)' : 'linear-gradient(180deg,#9be36d,#4e9a3e)';
     $('#moraleTxt').textContent = Math.round(m) + (m >= 75 ? ' · Inspired' : m >= 50 ? ' · Steady' : m >= 25 ? ' · Shaken' : ' · Breaking');
     $('#rMoraleS').textContent = `dig ×${digMult().toFixed(2)} · fire ×${fireMult().toFixed(2)}`;
-    $('#mineFill').style.width = (G.mine.hp / G.mine.max * 100) + '%'; $('#mineTxt').textContent = `${Math.ceil(G.mine.hp)} / ${G.mine.max}`;
-    $('#rMineS').textContent = `Level ${roman(G.mine.level)} · ${count('miner')}/${maxMiners()} miners`;
+    const ms = mines(), weakest = ms.reduce((w, m) => Math.min(w, m.hp / m.max), 1);
+    $('#mineFill').style.width = Math.min(100, count('miner') / Math.max(1, maxMiners()) * 100) + '%'; $('#mineTxt').textContent = `${count('miner')}/${maxMiners()} miners`;
+    $('#rMineS').textContent = `${ms.length} mine${ms.length > 1 ? 's' : ''}` + (weakest < 0.99 ? ` · weakest ${Math.round(weakest * 100)}%` : '');
+    $('#rMineS').style.color = weakest < 0.35 ? '#ff6a5a' : '';
+    const ms4 = $('#s_mine .pr'); if (ms4) ms4.textContent = '$' + mineCost();
+    $('#s_medkit').classList.toggle('off', G.money < CFG.medkitCost || p.hp >= p.max - 0.5);
     const tr = (t, inS, kind) => t ? (t.loading ? 'loading' : t.leaving ? 'leaving' : 'on the road') : `in ${fmtTime(inS)}`;
-    $('#tGold').textContent = `Gold truck: ${tr(G.goldTruck, G.goldTruckIn)}`; $('#tFood').textContent = `Food truck: ${tr(G.foodTruck, G.foodTruckIn)}`;
+    $('#tGold').textContent = `Truck: ${tr(G.truck, G.truckIn)}`; $('#tFood').textContent = G.pendingFood > 0 ? `Food ordered: ${G.pendingFood * CFG.foodPerOrder}` : 'No food ordered';
     $('#mmWrap').style.setProperty('--mmTop', ($('#res').offsetHeight + 28) + 'px');
     // hotbar state
     for (const s of BUILD_TYPES) { const el = $('#s_' + s); el.classList.toggle('on', G.build === s); el.classList.toggle('off', G.money < BUILD_COST[s]()); }
@@ -107,10 +121,10 @@ const UI = {
   floatsUpdate(dt) {
     const host = $('#float'), seen = new Set(), showAll = SETTINGS.bars === 'always';
     if (G.state === 'playing' || G.state === 'paused') for (const e of ENTS) {
-      if (e.dead || e.kind === 'mine' || e.kind === 'player' || e.hidden) continue;
+      if (e.dead || e.kind === 'player' || e.hidden) continue;
       const upg = e.level > 1, dmg = e.hp < e.max - 0.5, sel = e === G.sel || e === G.hover;
       if (!(showAll || dmg || sel || upg)) continue;
-      const top = e.kind === 'tower' ? e.mdl.topY(e.level) + 0.6 : e.kind === 'barricade' ? 2.1 : e.kind === 'truck' ? 3.4 : e.type === 'heavy' ? 2.95 : 2.65;
+      const top = e.drone ? e.alt + 0.9 : e.kind === 'mine' ? 9.5 : e.kind === 'tower' ? e.mdl.topY(e.level) + 0.6 : e.kind === 'barricade' ? 2.1 : e.kind === 'truck' ? 3.4 : e.type === 'heavy' ? 2.95 : 2.65;
       const p = this.project(e.x, top, e.z); if (p.behind) continue;
       let el = this.floats.get(e.id);
       if (!el) { el = document.createElement('div'); el.className = 'ub'; el.innerHTML = '<span class="lv"></span><div class="bar"><i></i></div>'; host.appendChild(el); this.floats.set(e.id, el); el._lv = el.firstChild; el._b = el.querySelector('.bar'); el._i = el.querySelector('i'); }
@@ -141,17 +155,19 @@ const UI = {
     arrows = host.querySelectorAll('.arrow'); for (let i = ai; i < arrows.length; i++) arrows[i].style.display = 'none';
   },
   minimap() {
-    const cv = $('#mm'), c = cv.getContext('2d'), W = cv.width, s = W / 2 / 96, cx = W / 2, cy = W / 2;
+    const cv = $('#mm'), c = cv.getContext('2d'), W = cv.width, s = W / 2 / (MAP.edge * 1.45), cx = W / 2, cy = W / 2;
     const P = (x, z) => [cx + (x - z) * Math.SQRT1_2 * s, cy - (x + z) * Math.SQRT1_2 * s];
     const poly = (pts, fill) => { c.beginPath(); pts.forEach(([x, z], i) => { const [a, b] = P(x, z); i ? c.lineTo(a, b) : c.moveTo(a, b); }); c.closePath(); c.fillStyle = fill; c.fill(); };
     c.clearRect(0, 0, W, W);
-    poly([[-66, -66], [66, -66], [66, 66], [-66, 66]], '#8C7356');
-    poly([[-66, -66], [-15, -66], [-15, 66], [-66, 66]], '#d9be83');
-    poly([[15, -66], [66, -66], [66, 66], [15, 66]], '#4a6a36');
+    const E = MAP.edge;
+    poly([[-E, -E], [E, -E], [E, E], [-E, E]], '#8C7356');
+    poly([[-E, -E], [-15, -E], [-15, E], [-E, E]], '#d9be83');
+    poly([[15, -E], [E, -E], [E, E], [15, E]], '#4a6a36');
     c.strokeStyle = '#4a4038'; c.lineWidth = 4; c.beginPath(); MAP.road.forEach((p, i) => { const [a, b] = P(p.x, p.z); i ? c.lineTo(a, b) : c.moveTo(a, b); }); c.stroke();
     c.fillStyle = '#2a5a24'; for (const t of WORLD.trees) { const [a, b] = P(t.x, t.z); c.fillRect(a - 1.5, b - 1.5, 3, 3); }
-    const m = MAP.mineRect; poly([[m.x0, m.z0], [m.x1, m.z0], [m.x1, m.z1], [m.x0, m.z1]], '#3a3028');
-    { const [a, b] = P(0, 8); c.fillStyle = '#ffc928'; c.beginPath(); c.arc(a, b, 4, 0, 7); c.fill(); }
+    for (const m of MINE_RECTS) poly([[m.x0, m.z0], [m.x1, m.z0], [m.x1, m.z1], [m.x0, m.z1]], '#3a3028');
+    for (const m of mines()) { const [a, b] = P(m.x, m.z); c.fillStyle = '#ffc928'; c.beginPath(); c.arc(a, b, m.main ? 4 : 3.2, 0, 7); c.fill(); c.strokeStyle = '#120f0b'; c.lineWidth = 1; c.stroke(); }
+    for (const p of G.pickups || []) { const [a, b] = P(p.x, p.z); c.fillStyle = '#fff3a6'; c.fillRect(a - 1.5, b - 1.5, 3, 3); }
     for (const o of MAP.ores) { const [a, b] = P(o.x, o.z); c.fillStyle = '#5c4a3a'; c.fillRect(a - 3, b - 3, 6, 6); }
     const dot = (e, col, r) => { const [a, b] = P(e.x, e.z); c.fillStyle = col; c.beginPath(); c.arc(a, b, r, 0, 7); c.fill(); c.strokeStyle = '#120f0b'; c.lineWidth = 1; c.stroke(); };
     for (const e of ENTS) {
@@ -160,7 +176,8 @@ const UI = {
       else if (e.kind === 'tower') { const [a, b] = P(e.x, e.z); c.fillStyle = '#7ed957'; c.fillRect(a - 3.5, b - 3.5, 7, 7); c.strokeStyle = '#120f0b'; c.strokeRect(a - 3.5, b - 3.5, 7, 7); }
       else if (e.kind === 'soldier') dot(e, e === G.sel ? '#ffe089' : '#7ed957', 3);
       else if (e.kind === 'miner') dot(e, '#f08a24', 2.3);
-      else if (e.kind === 'truck') dot(e, e.truckKind === 'gold' ? '#ffc928' : '#f2f2ee', 3.6);
+      else if (e.kind === 'truck') dot(e, '#ffc928', 3.6);
+      else if (e.kind === 'enemy' && e.drone) { const [a, b] = P(e.x, e.z); c.fillStyle = '#ff4a3a'; c.beginPath(); c.moveTo(a, b - 4); c.lineTo(a + 3.5, b + 3); c.lineTo(a - 3.5, b + 3); c.closePath(); c.fill(); }
       else if (e.kind === 'enemy' && !e.hidden) dot(e, '#ff4a3a', 2.8);
     }
     const p = G.player; if (p) { const [a, b] = P(p.x, p.z); c.save(); c.translate(a, b); c.rotate(p.ang - Math.PI / 4); c.fillStyle = '#4f8cff'; c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, -7); c.lineTo(5, 5); c.lineTo(-5, 5); c.closePath(); c.fill(); c.stroke(); c.restore(); }
@@ -180,7 +197,7 @@ const UI = {
     if (!e || e.dead) { card.classList.remove('on'); this.selSig = ''; return; }
     card.classList.add('on');
     const cost = upgradeCost(e), canUp = cost > 0 && G.money >= cost;
-    const sig = [e.id, e.level, e.mode, e.task, e.state, Math.round(e.hp), canUp, e.kind === 'mine' ? count('miner') : 0, G.money >= CFG.minerCost, SETTINGS.layout].join('|');
+    const sig = [e.id, e.level, e.mode, e.task, e.state, Math.round(e.hp), canUp, healCost(e), G.money >= healCost(e), e.kind === 'mine' ? count('miner') : 0, G.money >= CFG.minerCost, SETTINGS.layout].join('|');
     if (sig === this.selSig) return; this.selSig = sig;
     const pips = [1, 2, 3].map(l => `<span class="${l <= e.level ? 'on' : ''}">${roman(l)}</span>`).join('');
     let status = '', stats = [];
@@ -190,13 +207,14 @@ const UI = {
       case 'tower': status = e.target ? 'Engaging a raider' : 'Watching for raiders'; stats = [['Damage', e.dmg], ['Fire rate', rate(e.interval)], ['Range', e.range], ['Gunner', 'Hold']]; break;
       case 'miner': status = { toPile: 'Walking to the ore', dig: 'Digging', ret: e.carried > 0 ? `Carrying ${e.carried.toFixed(0)} gold` : 'Returning', hide: 'Taking cover' }[e.state]; stats = [['Dig speed', '×' + e.dig], ['Walk speed', e.walk], ['Gold / trip', (CFG.goldPerTrip * digMult()).toFixed(1)], ['Morale', '×' + digMult().toFixed(2)]]; break;
       case 'barricade': status = 'Stops raiders and absorbs their fire'; stats = [['Width', '×' + CFG.barricade.width[e.level - 1]], ['Blocks', 'Bullets']]; break;
-      case 'mine': status = 'Lose it and the camp falls'; stats = [['Dig speed', '×' + CFG.mine.dig[e.level - 1]], ['Miners', `${count('miner')}/${maxMiners()}`], ['Gold waiting', G.goldWaiting.toFixed(0)], ['Value', '$' + Math.round(G.goldWaiting * CFG.goldValue)]]; break;
+      case 'mine': status = `${minersAt(e)} miners working here · ${mines().length} mine${mines().length > 1 ? 's' : ''} in your village`; stats = [['Dig speed', '×' + mineDig(e)], ['Adds room for', mineSlots(e) + ' miners'], ['Gold waiting', G.goldWaiting.toFixed(0)], ['Value', '$' + Math.round(G.goldWaiting * CFG.goldValue)]]; break;
     }
     stats.unshift(['Health', `${Math.ceil(e.hp)}/${e.max}`]);
     const up = e.level >= 3 ? `<button class="btn" disabled>Max level</button>` : `<button class="btn" data-cmd="up" ${canUp ? '' : 'disabled'}>Upgrade $${cost} <kbd data-key="upgrade">${keyLabel('upgrade')}</kbd></button>`;
-    const extra = e.kind === 'soldier' && e.mode !== 'auto' ? `<button class="btn blue" data-cmd="rel">Release <kbd data-key="release">${keyLabel('release')}</kbd></button>` : e.kind === 'mine' ? `<button class="btn blue" data-cmd="hire" ${G.money >= CFG.minerCost && count('miner') < maxMiners() ? '' : 'disabled'}>Hire $${CFG.minerCost}</button>` : '';
+    const hc = healCost(e), heal = hc ? `<button class="btn red" data-cmd="heal" ${G.money >= hc ? '' : 'disabled'}>${isLiving(e) ? 'Heal' : 'Repair'} $${hc}</button>` : '';
+    const extra = heal + (e.kind === 'soldier' && e.mode !== 'auto' ? `<button class="btn blue" data-cmd="rel">Release <kbd data-key="release">${keyLabel('release')}</kbd></button>` : e.kind === 'mine' ? `<button class="btn blue" data-cmd="hire" ${G.money >= CFG.minerCost && minersAt(e) < mineSlots(e) ? '' : 'disabled'}>Hire $${CFG.minerCost}</button>` : '');
     const hint = e.kind === 'soldier' ? `<p style="margin:8px 0 0;font-size:13px;color:#6b4f2c">Shift+click the ground, or point and press <kbd data-key="order">${keyLabel('order')}</kbd>, to send him there. He holds that spot until released.</p>` : '';
-    card.innerHTML = `<h3>${DISPLAY[e.kind]}${e.kind === 'soldier' ? ' ' + e.num : ''}<span class="pips">${pips}</span></h3><div class="st">${status}</div>
+    card.innerHTML = `<h3>${nameOf(e)}<span class="pips">${pips}</span></h3><div class="st">${status}</div>
       <div class="stats">${stats.map(([k, v]) => `<span>${k} <b>${v}</b></span>`).join('')}</div>
       ${e.level < 3 ? `<div class="next"><b>Next level:</b> ${describeNext(e)}</div>` : ''}
       <div class="btns">${up}${extra}</div>${hint}`;
@@ -205,10 +223,10 @@ const UI = {
   clearOverlays() { const b = $('#banner'); if (b) b.style.opacity = 0; for (const d of this.dmgs) d.el.remove(); this.dmgs = []; this.threats = []; $('#alert').classList.remove('on'); },
   show(id) { if (id === 'end' || id === 'menu') this.clearOverlays(); document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); document.querySelectorAll('.book').forEach(b => b.classList.remove('on')); },
   showEnd(won, reason) {
-    $('#endTitle').textContent = won ? 'Victory' : 'The mine has fallen';
+    $('#endTitle').textContent = won ? 'Victory' : 'The village has fallen';
     $('#endTitle').style.background = won ? 'linear-gradient(180deg,#d9a441,#8a5a10)' : '';
-    $('#endWhy').textContent = won ? `Well done, ${PLAYER_NAME || 'Commander'}. All 10 raids repelled — the gold keeps flowing.` : `${PLAYER_NAME || 'Commander'}, ${reason.charAt(0).toLowerCase() + reason.slice(1)}`;
-    const st = [['Waves survived', won ? CFG.totalWaves : Math.max(0, G.wave - 1)], ['Raiders defeated', G.kills], ['Gold shipped', '$' + G.goldShipped], ['Time held', fmtTime(G.time)]];
+    $('#endWhy').textContent = won ? '' : `${PLAYER_NAME || 'Commander'}, ${reason.charAt(0).toLowerCase() + reason.slice(1)}`;
+    const st = [['Most mines at once', G.maxMines], ['Waves beaten', G.wavesBeaten], ['Raiders defeated', G.kills], ['Gold shipped', '$' + G.goldShipped], ['Mines built', G.minesBuilt], ['Time', fmtTime(G.time)]];
     $('#endStats').innerHTML = st.map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('');
     this.show('end'); document.getElementById('hud').hidden = true;
   },
@@ -219,11 +237,11 @@ const UI = {
     const K = a => `<kbd data-key="${a}">${keyLabel(a)}</kbd>`;
     const layoutSeg = `<span class="seg" data-set="layout"><button data-v="qwerty" class="${SETTINGS.layout === 'qwerty' ? 'on' : ''}">QWERTY</button><button data-v="azerty" class="${SETTINGS.layout === 'azerty' ? 'on' : ''}">AZERTY</button></span>`;
     if (kind === 'how') host.innerHTML = `<h2>How to play</h2>
-      <p><b>Goal:</b> survive ${CFG.totalWaves} raids. You lose if the gold mine is destroyed or you are killed.</p>
-      <h3>The gold economy</h3><ul><li>Miners dig ore and carry gold to the pile by the mine entrance.</li><li>Every minute a gold truck comes down the road, loads the pile and drives away. You are paid <b>when it leaves the map safely</b>, so escort it.</li><li>Money buys barricades, soldiers, towers, miners, food and upgrades.</li></ul>
-      <h3>Food and morale</h3><ul><li>Everyone eats. Order food, and it arrives on the next food truck.</li><li>One shared morale meter: high morale means faster digging and better shooting. If food runs out, morale crashes.</li></ul>
-      <h3>Raids</h3><ul><li>A new wave every minute, each harder. Waves alternate desert and forest, then come from both sides. Later waves also come up the road.</li><li>In the forest, raiders stay hidden until someone is close or they open fire.</li><li>Raiders stop at barricades and smash them. Ambushers go for the trucks. Raiders with machetes go for your miners.</li></ul>
-      <h3>Your squad</h3><ul><li>Left alone, each soldier patrols a small loop around the spot where you placed him and fights any raider he spots. When something is attacked, the one or two closest soldiers run to help, then go back to their posts.</li><li>Shift+click a soldier (or pick him in the squad list), then Shift+click the ground, or point and press ${keyLabel('order')}, to post him there. Release him and he patrols around that new spot.</li><li>Shift+click any building or unit to see its card and upgrade it (levels I → III).</li><li>Right click does the same as Shift+click if you have a mouse.</li></ul>`;
+      <p><b>Goal:</b> there is no end. Grow your mining village as big as you can: build new gold mines anywhere on the map (${keyLabel('b4')}), each one costing a bit more than the last, hire miners and defend it all. You lose if every mine is destroyed or you are killed.</p>
+      <h3>The gold economy</h3><ul><li>Miners dig ore and carry gold to the pile by the mine entrance.</li><li>Every 30 seconds a truck comes down the road. It drops off the food you ordered, loads the gold pile and drives away. You are paid <b>when it leaves the map safely</b>, so escort it.</li><li>Miners are one crew working for all your mines: each trip they go to the mine that needs them most. Every mine adds room for more miners; hire them with ${keyLabel('miner')}. A new mine comes with one new miner.</li><li>Money buys mines, barricades, soldiers, towers, miners, food, medkits, healing, repairs and upgrades.</li><li>Raiders sometimes drop gold, medkits or food crates. Walk over them to pick them up.</li></ul>
+      <h3>Food and morale</h3><ul><li>Everyone eats. Order food, and it arrives on the next truck.</li><li>One shared morale meter: high morale means faster digging and better shooting. If food runs out, morale crashes.</li></ul>
+      <h3>Raids</h3><ul><li>A new wave every minute, each harder. Waves alternate desert and forest, then come from both sides. Later waves also come up the road.</li><li>In the forest, raiders stay hidden until someone is close or they open fire.</li><li>Raiders stop at barricades and smash them. Ambushers go for the trucks. Raiders with machetes go for your miners.</li><li>From wave 4, drones fly over everything and drop bombs on miners and mines. Shoot them down.</li><li>Raiders get stronger slowly, wave after wave, forever: keep growing.</li></ul>
+      <h3>Your squad</h3><ul><li>Left alone, each soldier patrols a small loop around the spot where you placed him and fights any raider he spots. When something is attacked, the one or two closest soldiers run to help, then go back to their posts.</li><li>Shift+click a soldier (or pick him in the squad list), then Shift+click the ground, or point and press ${keyLabel('order')}, to post him there. Release him and he patrols around that new spot.</li><li>Shift+click any building or unit to see its card: upgrade it (levels I → III), heal it or repair it for money. ${keyLabel('medkit')} uses a medkit on yourself.</li><li>Right click does the same as Shift+click if you have a mouse.</li></ul>`;
     else if (kind === 'controls') host.innerHTML = `<h2>Controls</h2><div class="setrow"><span>Keyboard</span>${layoutSeg}</div>
       <div class="krow" style="margin-top:12px">
         <span>${K('up')}${K('left')}${K('down')}${K('right')}</span><span>Move</span>
@@ -232,7 +250,8 @@ const UI = {
         <span>${K('order')}</span><span>Send the selected soldier to the cursor</span>
         <span>${K('reload')}</span><span>Reload · rotate the building in build mode</span>
         <span>${K('build')}</span><span>Build mode; press again for the next building (barricade → soldier → tower)</span>
-        <span>${K('b1')}${K('b2')}${K('b3')}</span><span>Pick barricade, soldier or tower directly</span>
+        <span>${K('b1')}${K('b2')}${K('b3')}${K('b4')}</span><span>Pick barricade, soldier, tower or gold mine directly</span>
+        <span>${K('medkit')}</span><span>Use a medkit on yourself ($${CFG.medkitCost}, +${CFG.medkitHeal} health)</span>
         <span>${K('food')}</span><span>Order food</span>
         <span>${K('miner')}</span><span>Hire a miner</span>
         <span>${K('next')}</span><span>Select the next soldier</span>
@@ -245,7 +264,8 @@ const UI = {
       const seg = (k, opts) => `<span class="seg" data-set="${k}">${opts.map(([v, l]) => `<button data-v="${v}" class="${String(SETTINGS[k]) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</span>`;
       host.innerHTML = `<h2>Settings</h2>
         <div class="setrow"><span>Keyboard layout</span>${layoutSeg}</div>
-        <div class="setrow"><span>Volume</span><input type="range" min="0" max="1" step="0.05" value="${SETTINGS.volume}" data-range="volume" aria-label="Volume"></div>
+        <div class="setrow"><span>Sound effects</span><input type="range" min="0" max="1" step="0.05" value="${SETTINGS.volume}" data-range="volume" aria-label="Sound effects volume"></div>
+        <div class="setrow"><span>Music</span><input type="range" min="0" max="1" step="0.05" value="${SETTINGS.music}" data-range="music" aria-label="Music volume"></div>
         <div class="setrow"><span>Screen shake</span>${seg('shake', [[true, 'On'], [false, 'Off']])}</div>
         <div class="setrow"><span>Damage numbers</span>${seg('dmgNumbers', [[true, 'On'], [false, 'Off']])}</div>
         <div class="setrow"><span>Health bars</span>${seg('bars', [['damaged', 'When hurt'], ['always', 'Always']])}</div>
@@ -257,7 +277,7 @@ const UI = {
       if (k === 'ui') this.applyScale();
       this.refreshKeys(); this.book(screen, kind, true);
     }));
-    host.querySelectorAll('[data-range]').forEach(r => r.addEventListener('input', () => { SETTINGS[r.dataset.range] = +r.value; SFX.setVol(+r.value); saveSettings(); }));
+    host.querySelectorAll('[data-range]').forEach(r => r.addEventListener('input', () => { SETTINGS[r.dataset.range] = +r.value; if (r.dataset.range === 'music') { SFX.init(); MUSIC.setVol(+r.value); } else SFX.setVol(+r.value); saveSettings(); }));
   },
 };
 
@@ -269,15 +289,16 @@ const TUT = {
   steps() {
     const K = a => `<kbd data-key="${a}">${keyLabel(a)}</kbd>`;
     const soldier = () => ENTS.filter(e => !e.dead && e.kind === 'soldier').sort((a, b) => dist(a, G.player) - dist(b, G.player))[0];
+    const T = TOUCH;
     return [
-      { t: `Welcome, ${esc(PLAYER_NAME || 'Commander')}`, b: `You run this gold mine and fight for it. First, walk with ${K('up')} ${K('left')} ${K('down')} ${K('right')}. The camera follows you.`, done: () => dist(G.player, this.from) > 3.5 },
-      { t: 'Shoot', b: `Hold the <b>click</b> to fire at the gold aim circle. ${K('reload')} reloads. Fire a few shots.`, done: () => G.shots >= 5 },
-      { t: 'Select a soldier', b: `Hold <kbd>Shift</kbd> and click one of your green soldiers, or click him in the squad list on the left.`, done: () => G.sel && G.sel.kind === 'soldier', glow: '#squad', pin: soldier },
-      { t: 'Give him an order', b: `Point somewhere and press ${K('order')} (or Shift+click the ground). He walks there and holds that spot. ${K('release')} lets him patrol on his own again.`, done: () => ENTS.some(e => !e.dead && e.kind === 'soldier' && e.mode !== 'auto'), pin: () => G.sel },
-      { t: 'Build a barricade', b: `Press ${K('build')} for build mode (press again for the next building), then click near you to place a barricade. Raiders stop to smash them.`, done: () => count('barricade') > 0, glow: '#s_barricade' },
-      { t: 'Gold and food', b: `Miners carry gold to the pile; the gold truck pays you when it leaves the map safely. Everyone eats: press ${K('food')} to order food for the next food truck.`, done: () => G.pendingFood > 0 || G.food > CFG.startFood, glow: '#res' },
-      { t: 'Upgrades', b: `Press ${K('mine')} (or Shift+click it) to select the gold mine. Every unit and building has a card like this one, with upgrades from I to III.`, done: () => G.sel === G.mine, glow: '#selCard', pin: () => G.mine },
-      { t: 'Ready to hold the mine', b: `Raids come every minute from the desert, the forest and the road, each one harder. Survive 10 of them. <kbd>Esc</kbd> opens the pause menu and the controls.`, final: true },
+      { t: `Welcome, ${esc(PLAYER_NAME || 'Commander')}`, b: T ? 'You run this gold mine and fight for it. Drag the gold stick at the bottom left to walk around.' : `You run this gold mine and fight for it. First, walk with ${K('up')} ${K('left')} ${K('down')} ${K('right')}. The camera follows you.`, done: () => dist(G.player, this.from) > 3.5 },
+      { t: 'Shoot', b: T ? 'Hold the red <b>FIRE</b> button (bottom right). You aim at the nearest raider automatically, or straight ahead. Fire a few shots.' : `Hold the <b>click</b> to fire at the gold aim circle. ${K('reload')} reloads. Fire a few shots.`, done: () => G.shots >= 5, glow: T ? '#tFire' : null },
+      { t: 'Select a soldier', b: T ? 'Tap one of your green soldiers, or tap him in the squad list on the left.' : `Hold <kbd>Shift</kbd> and click one of your green soldiers, or click him in the squad list on the left.`, done: () => G.sel && G.sel.kind === 'soldier', glow: '#squad', pin: soldier },
+      { t: 'Give him an order', b: T ? 'Now tap the ground: he walks there and holds that spot.' : `Point somewhere and press ${K('order')} (or Shift+click the ground). He walks there and holds that spot. ${K('release')} lets him patrol on his own again.`, done: () => ENTS.some(e => !e.dead && e.kind === 'soldier' && e.mode !== 'auto'), pin: () => G.sel },
+      { t: 'Build a barricade', b: T ? 'Tap the <b>Barricade</b> button, then tap the ground near you. Raiders stop to smash barricades.' : `Press ${K('build')} for build mode (press again for the next building), then click near you to place a barricade. Raiders stop to smash them.`, done: () => count('barricade') > 0, glow: '#s_barricade' },
+      { t: 'Gold and food', b: `Miners carry gold to the pile; the truck pays you for it when it leaves the map safely. Everyone eats: ${T ? 'tap <b>Order food</b>' : `press ${K('food')}`} to order food for the next truck.`, done: () => G.pendingFood > 0 || (G.truck && G.truck.food > 0) || G.food > CFG.startFood, glow: '#res' },
+      { t: 'Upgrades and repairs', b: `${T ? 'Tap your gold mine' : `Press ${K('mine')} (or Shift+click it)`} to open its card. Every unit and building has one: upgrades from I to III, healing and repairs for money.`, done: () => G.sel && G.sel.kind === 'mine', glow: '#selCard', pin: () => G.mine },
+      { t: 'Build your village', b: `There is no limit: build as many gold mines as you can. Save up and ${T ? 'tap the <b>Gold mine</b> button' : `press ${K('b4')}`} to build one anywhere, then hire more miners; they work for all your mines. Raids come every minute and slowly get stronger; drones arrive from wave 4.${T ? '' : ' <kbd>Esc</kbd> opens the pause menu.'}`, final: true },
     ];
   },
   start() { this.i = 0; this.wait = 0; this.from = { x: G.player.x, z: G.player.z }; G.tutorial = true; document.body.classList.add('tutorial'); this.render(); },

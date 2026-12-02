@@ -66,9 +66,13 @@ const FX = {
     const m = new THREE.Mesh(BOXG, mat('#202020')); m.scale.setScalar(0.35); m.castShadow = true; R.scene.add(m);
     return { mesh: m, fx, fz, tx, tz, t: 0, flight, dmg, done: false };
   },
+  dropBomb(x, z, alt, flight, dmg, radius) {
+    const m = new THREE.Mesh(BOXG, mat('#202020')); m.scale.set(0.2, 0.32, 0.2); m.castShadow = true; R.scene.add(m);
+    return { mesh: m, fx: x, fz: z, tx: x, tz: z, t: 0, flight, dmg, radius, drop: alt, done: false };
+  },
   updateGrenade(g, dt) {
     g.t += dt; const k = Math.min(1, g.t / g.flight);
-    const x = lerp(g.fx, g.tx, k), z = lerp(g.fz, g.tz, k), y = 1.8 + Math.sin(k * Math.PI) * (2 + Math.hypot(g.tx - g.fx, g.tz - g.fz) * 0.25) - k * 1.6;
+    const x = lerp(g.fx, g.tx, k), z = lerp(g.fz, g.tz, k), y = g.drop ? lerp(g.drop, 0.2, k * k) : 1.8 + Math.sin(k * Math.PI) * (2 + Math.hypot(g.tx - g.fx, g.tz - g.fz) * 0.25) - k * 1.6;
     g.mesh.position.copy(toThree(x, y, z)); g.mesh.rotation.x += 7 * dt; g.mesh.rotation.y += 4 * dt;
     if (k >= 1) { R.scene.remove(g.mesh); g.done = true; return true; }
     return false;

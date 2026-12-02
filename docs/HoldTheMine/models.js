@@ -216,20 +216,70 @@ function buildMine() {
   return { root, heap, setLevel: l => showLevel(H, l) };
 }
 
-function buildTruck(kind) {
+// one truck does both jobs: brings the food in, takes the gold out
+function buildTruck() {
   const root = new THREE.Group(); const t = empty(root);
-  const body = kind === 'gold' ? 'TruckYellow' : 'TruckWhite';
+  const body = 'TruckYellow';
   box(t, 0, 0.75, 0, 2.3, 0.4, 5.2, 'Black'); box(t, 0, 1.6, 1.75, 2.2, 1.4, 1.5, body); box(t, 0, 1.9, 2.51, 1.9, 0.6, 0.05, 'Glass', null, false);
   box(t, 0, 1.15, -0.85, 2.3, 0.4, 3.4, body); box(t, -1.1, 1.6, -0.85, 0.1, 0.6, 3.4, body); box(t, 1.1, 1.6, -0.85, 0.1, 0.6, 3.4, body);
   for (const x of [-1.15, 1.15]) for (const z of [1.7, -0.6, -1.9]) box(t, x, 0.5, z, 0.35, 1, 1, 'Black');
-  const cargo = empty(t);
-  if (kind === 'gold') for (let i = 0; i < 6; i++) box(cargo, -0.5 + (i % 2), 1.5 + ((i / 4) | 0) * 0.35, -1.8 + (i % 3) * 0.9, 0.8, 0.3, 0.7, 'Gold');
-  else { box(cargo, 0, 2.0, -0.85, 2.2, 1.2, 3.3, 'Tarp'); for (let i = 0; i < 2; i++) box(cargo, -0.5 + i, 1.6, -2.75, 0.8, 0.6, 0.4, 'Crate'); }
-  cargo.visible = false;
-  return { root, cargo };
+  const gold = empty(t), food = empty(t);
+  for (let i = 0; i < 6; i++) box(gold, -0.5 + (i % 2), 1.5 + ((i / 4) | 0) * 0.35, -1.8 + (i % 3) * 0.9, 0.8, 0.3, 0.7, 'Gold');
+  box(food, 0, 2.0, -0.85, 2.2, 1.2, 3.3, 'Tarp'); for (let i = 0; i < 2; i++) box(food, -0.5 + i, 1.6, -2.75, 0.8, 0.6, 0.4, 'Crate');
+  gold.visible = food.visible = false;
+  return { root, gold, food };
 }
 
 // Ghost (placement preview): a translucent copy of the real model
 const GHOST_OK = new THREE.MeshBasicMaterial({ color: '#6dff7a', transparent: true, opacity: 0.45, depthWrite: false });
 const GHOST_BAD = new THREE.MeshBasicMaterial({ color: '#ff5a48', transparent: true, opacity: 0.45, depthWrite: false });
 function ghostify(obj, m) { obj.traverse(o => { if (o.isMesh) { o.material = m; o.castShadow = false; } }); }
+
+// A new gold mine the player builds (7 × 5 m footprint, entrance facing south), levels I–III
+function buildSmallMine() {
+  const root = new THREE.Group(); const m = empty(root); const H = levelGroups(m);
+  box(m, 0, 1.4, 0.3, 7, 2.8, 4.4, 'MineRock'); box(m, -0.6, 3.1, 0.6, 4.6, 1.2, 3.2, 'MineRock', [0, 10, 0]);
+  box(m, -3.1, 1.1, 0, 1.6, 2.2, 3, 'RockDark', [0, 18, 0]); box(m, 3.1, 1.2, 0.4, 1.8, 2.4, 3.2, 'RockDark', [0, -14, 0]);
+  box(m, 0, 1.1, -1.93, 2, 2.1, 0.1, 'Black'); box(m, -1.15, 1.15, -2.0, 0.28, 2.3, 0.28, 'Wood'); box(m, 1.15, 1.15, -2.0, 0.28, 2.3, 0.28, 'Wood');
+  box(m, 0, 2.35, -2.0, 2.7, 0.3, 0.35, 'Wood'); box(m, 0, 2.85, -2.05, 1.8, 0.5, 0.08, 'WoodDark'); box(m, 0, 2.85, -2.1, 1.3, 0.2, 0.04, 'Gold', null, false);
+  for (const [x, y] of [[-2.6, 1.2], [2.4, 1.8], [-1.9, 2.3], [2.8, 0.8]]) box(m, x, y, -1.94, 0.45, 0.22, 0.06, 'Gold', null, false);
+  for (let i = 0; i < 4; i++) box(m, i % 2 ? 0.45 : -0.45, 0.05, -2.7 - (i >> 1) * 1.3, 0.08, 0.08, 1.4, 'Metal', null, false);
+  // gold cart by the entrance
+  const cart = empty(m, 2.3, 0, -3.6); box(cart, 0, 0.45, 0, 1, 0.6, 1.3, 'Metal'); box(cart, 0, 0.82, 0, 0.8, 0.2, 1.1, 'Gold', null, false);
+  // level I: little wooden headframe
+  const h1 = empty(H[1], 1.6, 3.6, 1.2); for (const i of [-1, 1]) box(h1, i * 0.6, 1.1, 0, 0.2, 2.2, 0.2, 'Wood'); box(h1, 0, 2.2, 0, 1.5, 0.2, 0.25, 'Wood'); box(h1, 0, 2.55, 0, 0.1, 0.8, 0.8, 'Metal', [45, 0, 0]);
+  // level II: taller headframe + lamp post + tool shed
+  const h2 = empty(H[2], 1.6, 3.6, 1.2); for (const [x, z] of corners(0.75)) box(h2, x, 2, z, 0.22, 4, 0.22, 'Wood'); box(h2, 0, 4.1, 0, 2, 0.25, 1.7, 'WoodDark'); box(h2, 0, 4.8, 0, 0.15, 1.4, 1.4, 'Metal', [45, 0, 0]); box(h2, 0, 4.8, 0, 0.15, 1.4, 1.4, 'Metal');
+  const lp = empty(H[2], -3.2, 0, -3); box(lp, 0, 1.3, 0, 0.13, 2.6, 0.13, 'Black'); box(lp, 0, 2.7, 0, 0.3, 0.22, 0.3, 'Lamp', null, false);
+  const sh = empty(H[2], -4.6, 0, 1.6); box(sh, 0, 1, 0, 1.8, 2, 1.8, 'Wood'); box(sh, 0, 2.15, 0, 2.1, 0.25, 2.1, 'RoofRed');
+  // level III: steel headframe, silo and a second lamp
+  const h3 = empty(H[3], 1.6, 3.6, 1.2); for (const [x, z] of corners(0.85)) box(h3, x, 2.8, z, 0.26, 5.6, 0.26, 'SteelRed'); for (let k = 1; k <= 2; k++) box(h3, 0, k * 1.8, -0.85, 1.9, 0.16, 0.16, 'SteelDark');
+  box(h3, 0, 5.7, 0, 2.3, 0.3, 2, 'SteelDark'); box(h3, 0, 6.6, 0, 0.18, 1.8, 1.8, 'SteelDark', [45, 0, 0]); box(h3, 0, 6.6, 0, 0.18, 1.8, 1.8, 'SteelDark'); box(h3, 0, 7.7, 0, 0.3, 0.3, 0.3, 'Lamp', null, false);
+  const silo = empty(H[3], -4.6, 0, 1.4); box(silo, 0, 2.2, 0, 1.6, 4.4, 1.6, 'Metal'); box(silo, 0, 4.7, 0, 1.6, 0.6, 1.6, 'Metal', [0, 45, 0]);
+  for (const x of [-3.2, 3.6]) { const l = empty(H[3], x, 0, -3); box(l, 0, 1.3, 0, 0.13, 2.6, 0.13, 'Black'); box(l, 0, 2.7, 0, 0.3, 0.22, 0.3, 'Lamp', null, false); }
+  return { root, setLevel: l => showLevel(H, l) };
+}
+
+// Raider drone: small quadcopter with a red light and a bomb underneath
+function buildDrone() {
+  const root = new THREE.Group(); const body = empty(root, 0, 0, 0);
+  box(body, 0, 0, 0, 0.7, 0.22, 0.7, 'SteelDark'); box(body, 0, 0.14, 0, 0.36, 0.1, 0.36, 'Black');
+  box(body, 0, -0.05, 0.36, 0.14, 0.1, 0.06, '#ff2a1a', null, false);
+  const rotors = [];
+  for (const [x, z] of corners(0.62)) { box(body, x / 2, 0, z / 2, 0.12, 0.08, 0.9, 'Black', [0, x * z > 0 ? 45 : -45, 0]); const r = box(body, x, 0.12, z, 0.75, 0.03, 0.12, '#cfcfcf', null, false); rotors.push(r); box(body, x, 0.06, z, 0.12, 0.14, 0.12, 'Black', null, false); }
+  const bomb = box(body, 0, -0.28, 0, 0.18, 0.28, 0.18, 'Grenade');
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.55, 16), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.3, depthWrite: false }));
+  shadow.rotation.x = -Math.PI / 2; root.add(shadow);
+  return { root, body, rotors, bomb, shadow };
+}
+
+// Pick-ups dropped by raiders
+function buildPickup(type) {
+  const root = new THREE.Group(); const g = empty(root, 0, 0.6, 0);
+  if (type === 'coins') { for (let i = 0; i < 3; i++) box(g, (i - 1) * 0.12, i * 0.12, 0, 0.42, 0.1, 0.42, 'Gold', [0, i * 25, 0], false); }
+  else if (type === 'medkit') { box(g, 0, 0, 0, 0.6, 0.4, 0.45, '#f2f2ee', null, false); box(g, 0, 0, -0.235, 0.36, 0.1, 0.02, '#d8383a', null, false); box(g, 0, 0, -0.235, 0.1, 0.32, 0.02, '#d8383a', null, false); box(g, 0, 0.24, 0, 0.25, 0.08, 0.1, 'Black', null, false); }
+  else { box(g, 0, 0, 0, 0.6, 0.42, 0.5, 'Crate', null, false); box(g, 0, 0.24, 0, 0.5, 0.12, 0.3, '#e0a85a', null, false); }
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.6, 24), new THREE.MeshBasicMaterial({ color: type === 'coins' ? '#ffd34d' : type === 'medkit' ? '#ff6a5a' : '#9be36d', transparent: true, opacity: 0.7, depthWrite: false }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = 0.05; root.add(ring);
+  return { root, g, ring };
+}
