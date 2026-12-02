@@ -1046,15 +1046,17 @@ function makeChar(o){
   const cloth = fabMat, skin = plainMat;
   const pm = (geo, m, p, x, y, z, sh = false) => { const me = new THREE.Mesh(geo, m); me.position.set(x, y, z); me.castShadow = sh; me.receiveShadow = false; p.add(me); return me; };
   const limbG = (x, y) => { const p = new THREE.Group(); p.position.set(x, y, 0); body.add(p); return p; };
-  const legL = limbG(-.12, .98), legR = limbG(.12, .98);
-  [legL, legR].forEach(l => { pm(CG.upLeg, cloth(o.legs), l, 0, -.22, 0, true); pm(CG.loLeg, cloth(o.legs), l, 0, -.6, .01, true); const b = pm(CG.boot, plainMat(0x1d1b19), l, 0, -.88, .05, true); b.rotation.x = Math.PI / 2; });
+  const legL = limbG(-.12, .98), legR = limbG(.12, .98), knees = [];
+  [legL, legR].forEach(l => { pm(CG.upLeg, cloth(o.legs), l, 0, -.22, 0, true); const k = new THREE.Group(); k.position.y = -.44; l.add(k); knees.push(k); pm(CG.loLeg, cloth(o.legs), k, 0, -.16, .01, true); const b = pm(CG.boot, plainMat(0x1d1b19), k, 0, -.44, .05, true); b.rotation.x = Math.PI / 2; });
   const hips = pm(CG.hips, cloth(o.legs), body, 0, 1.0, 0, true); hips.scale.set(1, 1, .75);
-  const torso = pm(CG.torso, cloth(o.top), body, 0, 1.36, 0, true); torso.scale.set(1, 1, .7);
-  pm(CG.collar, cloth(o.top), body, 0, 1.74, 0);
-  const armL = limbG(-.3, 1.66), armR = limbG(.3, 1.66);
+  const up = new THREE.Group(); up.position.y = 1.0; body.add(up);
+  const torso = pm(CG.torso, cloth(o.top), up, 0, .36, 0, true); torso.scale.set(1, 1, .7);
+  pm(CG.collar, cloth(o.top), up, 0, .74, 0);
+  const upG = (x, y) => { const p = new THREE.Group(); p.position.set(x, y, 0); up.add(p); return p; };
+  const armL = upG(-.3, .66), armR = upG(.3, .66);
   [armL, armR].forEach((a, i) => { a.rotation.z = i ? -.06 : .06; pm(CG.upArm, cloth(o.top), a, 0, -.17, 0, true); pm(CG.loArm, cloth(o.top), a, 0, -.45, .01, true); pm(CG.hand, skin(o.skin), a, 0, -.63, .02); });
-  pm(CG.neck, skin(o.skin), body, 0, 1.8, 0);
-  const head = new THREE.Group(); head.position.y = 1.97; body.add(head);
+  pm(CG.neck, skin(o.skin), up, 0, .8, 0);
+  const head = new THREE.Group(); head.position.y = .97; up.add(head);
   const hd = pm(CG.head, skin(o.skin), head, 0, 0, 0, true); hd.scale.set(.95, 1.1, 1.02);
   [-1, 1].forEach(sd => { pm(CG.eye, plainMat(0x15110e), head, sd * .052, .025, .138); pm(CG.brow, plainMat(0x1b1410), head, sd * .052, .062, .14); pm(CG.ear, skin(o.skin), head, sd * .148, 0, 0); });
   const n = pm(CG.nose, skin(o.skin), head, 0, -.015, .155); n.rotation.x = Math.PI / 2;
@@ -1063,16 +1065,26 @@ function makeChar(o){
   if (o.hat === 'cap'){ pm(CG.cap, cloth(o.hatColor), head, 0, .12, 0); pm(CG.visor, cloth(o.hatColor), head, 0, .085, .03).rotation.y = 0; }
   if (o.hat === 'hood'){ const h = pm(CG.hood, cloth(o.hatColor), head, 0, -.04, -.02); h.rotation.x = -.35; h.scale.set(1, 1.05, 1.05); }
   if (o.hat === 'ushanka'){ pm(CG.ush, cloth(o.hatColor), head, 0, .13, 0); [-1, 1].forEach(sd => pm(CG.flap, cloth(o.hatColor), head, sd * .16, -.02, 0)); const f = pm(CG.flap, cloth(o.hatColor), head, 0, .09, .15); f.rotation.z = Math.PI / 2; pm(CG.eye, plainMat(0xb03a2e), head, 0, .15, .175).scale.setScalar(1.6); }
-  if (o.rifle){ const r = new THREE.Group(); r.position.set(.1, 1.4, -.2); r.rotation.set(.15, 0, .55); body.add(r); pm(CG.barrel, plainMat(0x1f2022), r, 0, .25, 0); pm(CG.stock, plainMat(0x5a3f28), r, 0, -.25, 0).rotation.x = Math.PI / 2; }
+  if (o.rifle){ const r = new THREE.Group(); r.position.set(.1, .4, -.2); r.rotation.set(.15, 0, .55); up.add(r); pm(CG.barrel, plainMat(0x1f2022), r, 0, .25, 0); pm(CG.stock, plainMat(0x5a3f28), r, 0, -.25, 0).rotation.x = Math.PI / 2; }
   g.scale.setScalar(.88);
-  return { g, body, legL, legR, armL, armR, head, torso, phase:0 };
+  return { g, body, up, legL, legR, kneeL:knees[0], kneeR:knees[1], armL, armR, head, torso, phase:0, cr:0 };
 }
 function animChar(c, speed, dt, crouch = false){
-  c.phase += dt * speed * 2.4;
-  const a = Math.min(1, speed / 3) * .75, s = Math.sin(c.phase) * a;
-  c.legL.rotation.x = s; c.legR.rotation.x = -s; c.armL.rotation.x = -s * .8; c.armR.rotation.x = s * .8;
-  c.body.scale.y = lerp(c.body.scale.y, crouch ? .7 : 1, Math.min(1, dt * 10));
-  c.body.position.y = Math.abs(Math.cos(c.phase)) * a * .06;
+  c.cr = lerp(c.cr || 0, crouch ? 1 : 0, Math.min(1, dt * 9));
+  const k = c.cr;
+  c.phase += dt * speed * (2.4 + k * 1.2);
+  const a = Math.min(1, speed / 3) * (.75 - k * .2), s = Math.sin(c.phase) * a;
+  // standing: the knee folds on the back swing; crouched: thighs forward, knees deeply bent
+  const bend = (ph) => Math.max(0, Math.sin(ph)) * a * 1.3;
+  c.legL.rotation.x = s * (1 - k * .2) - k * 1.05;
+  c.legR.rotation.x = -s * (1 - k * .2) - k * 1.05;
+  if (c.kneeL){ c.kneeL.rotation.x = bend(c.phase) + k * (1.6 - Math.max(0, -s) * .6); c.kneeR.rotation.x = bend(c.phase + Math.PI) + k * (1.6 - Math.max(0, s) * .6); }
+  const lean = k * .55 * (c.leanMul == null ? 1 : c.leanMul);
+  if (c.up){ c.up.rotation.x = lean + a * .06; c.head.rotation.x = -lean * .75; }
+  c.armL.rotation.x = -s * .8 - k * .45; c.armR.rotation.x = s * .8 - k * .45;
+  c.armL.rotation.z = .06 + k * .12; c.armR.rotation.z = -.06 - k * .12;
+  c.body.scale.y = 1;
+  c.body.position.y = Math.abs(Math.cos(c.phase)) * a * (.06 - k * .03) - k * .3;
 }
 
 /* ---------- player ---------- */
@@ -1991,7 +2003,7 @@ function collide(){
   for (const t of treesC){ const dx = P.x - t.x, dz = P.z - t.z, d = Math.hypot(dx, dz), m = r + t.r; if (d < m && d > 1e-4){ P.x = t.x + dx / d * m; P.z = t.z + dz / d * m; } }
 }
 function movePlayer(dt){
-  if (updateJump(dt)){ animChar(player, 2, dt); return; }
+  if (updateJump(dt)){ animChar(player, 0, dt, true); return; }
   let f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
   let s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
   const shiftAim = (keys.ShiftLeft || keys.ShiftRight) && heldType() === 'rifle';
@@ -2033,7 +2045,7 @@ function movePlayer(dt){
   let da = P.face - player.g.rotation.y; while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2;
   player.g.rotation.y += da * Math.min(1, dt * 12);
   if (P.under){ P.x = P.under.x; P.z = P.under.z; player.g.position.set(P.x, .06, P.z - .7); player.body.rotation.x = Math.PI / 2; player.g.rotation.y = 0; animChar(player, 0, dt); }
-  else { player.g.position.set(P.x, 0, P.z); animChar(player, sp, dt, P.crouch); }
+  else { player.g.position.set(P.x, 0, P.z); player.leanMul = P.aim ? .2 : 1; animChar(player, sp, dt, P.crouch); }
   const ht = heldType();
   if (ht === 'rifle'){ player.armR.rotation.x = P.aim ? -1.5 : -.55; player.armL.rotation.x = P.aim ? -1.4 : -.45; }
   else if (ht) player.armR.rotation.x = Math.min(player.armR.rotation.x, -.35);
@@ -2066,7 +2078,7 @@ function updateCamera(dt){
   if (P.under) S.pitch = Math.max(S.pitch, .55);
   const dist = P.aim ? 2.6 : P.under ? 3.6 : 5.2, cp = Math.cos(S.pitch), sh = P.aim ? .75 : .45;
   const rx = Math.cos(S.yaw), rz = -Math.sin(S.yaw);
-  camTarget.set(P.x + rx * sh, P.under ? 1 : P.crouch ? 1.25 : 1.65, P.z + rz * sh);
+  camTarget.set(P.x + rx * sh, P.under ? 1 : P.crouch ? 1.3 : 1.65, P.z + rz * sh);
   const ox = Math.sin(S.yaw) * cp, oy = Math.sin(S.pitch), oz = Math.cos(S.yaw) * cp;
   let k = 1; const insC = insideB();
   for (let s = .1; s <= 1; s += .05){
