@@ -138,7 +138,9 @@ ul.tasks li.done::before{background:var(--red);border-color:var(--red)}
 #inv span.c{border-color:var(--red)}
 #inv kbd{font-size:11px;line-height:17px;min-width:20px;padding:0 6px}
 #cross{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border:2px solid rgba(255,255,255,.85);border-radius:50%;display:none}
-#compass{position:absolute;left:22px;bottom:22px;width:96px;height:96px;border-radius:50%;background:rgba(0,0,0,.55);border:1px solid var(--line)}
+#compass{position:absolute;left:22px;bottom:22px;width:160px;height:160px;border-radius:50%;background:rgba(0,0,0,.55);border:1px solid var(--line);box-shadow:0 6px 22px rgba(0,0,0,.45)}
+#mmap{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}
+#dial b{text-shadow:0 0 3px #000,0 0 6px #000}#dial .n{font-size:17px}
 #dial{position:absolute;inset:6px;border-radius:50%;border:1px dashed rgba(255,255,255,.18)}
 #dial b{position:absolute;font:700 15px "Crimson Pro",Georgia,serif;width:20px;height:20px;line-height:20px;text-align:center;margin:-10px 0 0 -10px}
 #dial .n{left:50%;top:9px;color:var(--red)}#dial .e{left:calc(100% - 9px);top:50%;color:#8fc79a}#dial .s{left:50%;top:calc(100% - 9px)}#dial .w{left:9px;top:50%}
@@ -152,7 +154,7 @@ ul.tasks li.done::before{background:var(--red);border-color:var(--red)}
 #sleepov.on{opacity:.94}#sleepov h2{font-size:42px;text-transform:uppercase;letter-spacing:.08em}#sleepov span{color:var(--mute)}
 
 /* ===== v7: vitals, hotbar, tasks, dialogue box, inventory ===== */
-#meters{left:22px;bottom:132px;width:236px;gap:6px;padding:10px 12px 11px;background:linear-gradient(180deg,rgba(16,15,14,.82),rgba(8,8,9,.7));border:1px solid var(--line);box-shadow:0 6px 22px rgba(0,0,0,.45)}
+#meters{left:22px;bottom:196px;width:236px;gap:6px;padding:10px 12px 11px;background:linear-gradient(180deg,rgba(16,15,14,.82),rgba(8,8,9,.7));border:1px solid var(--line);box-shadow:0 6px 22px rgba(0,0,0,.45)}
 #compass{bottom:28px}
 .m{grid-template-columns:16px 56px 1fr;gap:8px;font-size:11px}
 .m em{display:grid;place-items:center;width:16px;height:16px}
@@ -271,7 +273,8 @@ body.playing canvas{cursor:none}
   .clock{right:66px;top:6px}.clock b{font-size:22px}.clock span{font-size:10px}
   #notes{right:10px;top:60px;width:min(250px,33vw);gap:5px}.note{grid-template-columns:26px 1fr;gap:7px}.note .c{width:26px;height:26px;font-size:13px}.note span{font-size:12px}.note small{font-size:9.5px}
   #meters{left:10px;bottom:86px;width:170px;padding:6px 8px;gap:3px}.m{grid-template-columns:13px 44px 1fr;gap:5px;font-size:9px}.m em,.m em svg{width:12px;height:12px}.m i{height:5px}
-  #compass{display:none}
+  #compass{left:auto;right:182px;top:6px;bottom:auto;width:88px;height:88px}#dial b{font-size:11px}
+  .touch #compass{right:auto;left:188px;top:auto;bottom:86px;width:76px;height:76px}
   #hotwrap{bottom:8px;gap:3px}.slot{width:40px;height:40px}.slot>b{font-size:13px}.slot>s{font-size:8px}#held{font-size:12px;min-height:16px}
   #dlg{bottom:62px;padding:14px 18px 14px;width:min(640px,70vw)}#dlg p{font-size:16px;min-height:2.6em}#dlg h5{font-size:11px;top:-12px}
   #subs{bottom:96px;font-size:15px}
@@ -288,7 +291,7 @@ body.playing canvas{cursor:none}
   .sleepcard p{font-size:14px}.itemwrap p{font-size:14px}.itemart{max-width:200px}
 }
 @media (max-width:640px) and (orientation:landscape){.scr{grid-template-columns:1fr}.side{justify-self:stretch}}
-@media(max-width:760px){.scr{grid-template-columns:1fr;padding:5vh 6vw}.side{justify-self:stretch}.itemwrap{grid-template-columns:1fr}#meters{left:22px;bottom:128px;width:160px}#prompt{left:50%;transform:translateX(-50%)}}
+@media(max-width:760px){.scr{grid-template-columns:1fr;padding:5vh 6vw}.side{justify-self:stretch}.itemwrap{grid-template-columns:1fr}#meters{left:22px;bottom:180px;width:160px}#prompt{left:50%;transform:translateX(-50%)}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
 </head>
@@ -314,7 +317,7 @@ body.playing canvas{cursor:none}
   <div id="trenchHud"></div><div id="tmarks"></div>
   <div id="dlg" hidden><h5 id="dlgName"></h5><p id="dlgText"></p><em>&#9660; E / click</em></div>
   <div id="cross"></div>
-  <div id="compass"><div id="dial"><b class="n">N</b><b class="e">E</b><b class="s">S</b><b class="w">W</b></div><i id="needle"></i></div>
+  <div id="compass"><canvas id="mmap"></canvas><div id="dial"><b class="n">N</b><b class="e">E</b><b class="s">S</b><b class="w">W</b></div><i id="needle"></i></div>
   <div id="meters">
     <div class="m" id="rHp"><em><svg viewBox="0 0 16 16"><path d="M8 14S1.5 9.6 1.5 5.4A3.3 3.3 0 0 1 8 4a3.3 3.3 0 0 1 6.5 1.4C14.5 9.6 8 14 8 14z" fill="#c8383d"/></svg></em><span>Health</span><i><b id="mHp"></b></i></div>
     <div class="m" id="rWarm"><em><svg viewBox="0 0 16 16"><path d="M8 1.5c1 3 4.5 4.6 4.5 8.2A4.5 4.5 0 0 1 3.5 9.7C3.5 7.4 5 6.2 5.6 4.6 6.4 6 7 6.6 7.6 6.8 7.4 5 7.6 3.2 8 1.5z" fill="#e08a45"/></svg></em><span>Warmth</span><i><b id="mWarm"></b></i></div>
@@ -923,12 +926,18 @@ function setOpen(b, open){
   if (!open && i < 0) walls.push(b.wall);
 }
 function openArmory(open){ setOpen(BREAK.find(b => b.id === 'armory'), open); }
+let BARRIER_WALL = null;
 const BX = 13.5;   // the barrier: everything east of it belongs to the guards
+const BGATES = [[-27.5, -25], [12.5, 15]];   // gates the guards walk through (locked for prisoners)
 { for (let z = ZN; z <= ZS + .01; z += 2.5){ box(.16, 1.45, .16, 0x4a4f45, BX, .72, z); }
-  [.35, .75, 1.15].forEach(y => box(.05, .05, ZS - ZN, 0x8b9196, BX, y, (ZN + ZS) / 2, scene, false));
-  for (let z = ZN + 1.25; z < ZS; z += 2.5){ const x = box(.03, .03, 2.6, 0x8b9196, BX, .75, z, scene, false); x.rotation.x = .38; const y = box(.03, .03, 2.6, 0x8b9196, BX, .75, z, scene, false); y.rotation.x = -.38; }
+  const inGate = z => BGATES.some(([a, b]) => z > a && z < b);
+  { let a = ZN; [...BGATES, [ZS, ZS]].forEach(([g0, g1]) => { const l = g0 - a; if (l > .1) [.35, .75, 1.15].forEach(y => box(.05, .05, l, 0x8b9196, BX, y, a + l / 2, scene, false)); a = g1; }); }
+  BGATES.forEach(([a, b]) => { const g = new THREE.Group(); g.position.set(BX, 0, a); scene.add(g); const L = b - a;
+    [.25, 1.3].forEach(y => box(.06, .06, L - .1, 0x5c6166, 0, y, L / 2, g, false)); for (let k = .3; k < L - .1; k += .45) box(.04, 1.1, .04, 0x5c6166, 0, .78, k, g, false);
+    box(.07, 1.1, .07, 0x5c6166, 0, .78, L - .08, g, false); const d = { p:g, ang:-1.35, cur:0, x:BX, z:(a + b) / 2, locked:() => true }; DOORS.push(d); });
+  for (let z = ZN + 1.25; z < ZS; z += 2.5){ if (inGate(z)) continue; const x = box(.03, .03, 2.6, 0x8b9196, BX, .75, z, scene, false); x.rotation.x = .38; const y = box(.03, .03, 2.6, 0x8b9196, BX, .75, z, scene, false); y.rotation.x = -.38; }
   for (let z = ZN + 6; z < ZS; z += 18){ const g = new THREE.Group(); g.position.set(BX - .12, 1, z); g.rotation.y = -Math.PI / 2; scene.add(g); box(.9, .55, .04, 0xf0e9d8, 0, 0, 0, g, false); box(.8, .12, .045, 0xc0251b, 0, .1, 0, g, false); box(.8, .06, .045, 0xc0251b, 0, -.12, 0, g, false); }
-  wall(BX - .1, BX + .1, ZN, ZS, 1.3); }
+  wall(BX - .1, BX + .1, ZN, ZS, 1.3); BARRIER_WALL = walls[walls.length - 1]; }
 /* ---------- restricted ground ---------- */
 const RZ = [
   { n:'the guard house', x0:11, x1:27, z0:20.5, z1:36 },
@@ -1991,6 +2000,109 @@ function fire(){
 function killDrone(d){ d.state = 'dead'; d.t = 35; d.g.visible = d.ring.visible = false; }
 
 /* ---------- movement & collision ---------- */
+/* ---------- NPC navigation: a coarse grid of the camp and A* paths around the walls ---------- */
+const NAV = { x0:-90, z0:-70, cs:.5, w:400, h:280, R:.32, sig:-1, grid:null, ver:0 };
+function navWalls(){
+  const doorWalls = new Set(BREAK.filter(b => b.id !== 'armory').map(b => b.wall));
+  const out = walls.filter(w => w !== BARRIER_WALL && !doorWalls.has(w));
+  let a = ZN; [...BGATES, [ZS, ZS]].forEach(([g0, g1]) => { if (g0 - a > .05) out.push({ x0:BX - .1, x1:BX + .1, z0:a, z1:g0 }); a = g1; });
+  return out;
+}
+function navBuild(){
+  const { x0, z0, cs, w, h, R } = NAV, g = NAV.grid || (NAV.grid = new Uint8Array(w * h));
+  g.fill(0);
+  const mark = (ax, az, bx, bz, test) => {
+    const i0 = Math.max(0, Math.floor((ax - x0) / cs)), i1 = Math.min(w - 1, Math.floor((bx - x0) / cs)), j0 = Math.max(0, Math.floor((az - z0) / cs)), j1 = Math.min(h - 1, Math.floor((bz - z0) / cs));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++){ const cx = x0 + (i + .5) * cs, cz = z0 + (j + .5) * cs; if (test(cx, cz)) g[j * w + i] = 1; }
+  };
+  NAV.walls = navWalls();
+  NAV.walls.forEach(r => mark(r.x0 - R, r.z0 - R, r.x1 + R, r.z1 + R, (x, z) => { const dx = x - clamp(x, r.x0, r.x1), dz = z - clamp(z, r.z0, r.z1); return dx * dx + dz * dz < R * R; }));
+  treesC.forEach(t => { const m = t.r + R; mark(t.x - m, t.z - m, t.x + m, t.z + m, (x, z) => Math.hypot(x - t.x, z - t.z) < m); });
+  NAV.ver++;
+}
+function navSync(){ const sig = walls.length * 7 + BREAK.reduce((a, b, i) => a + (b.open ? 1 << i : 0), 0); if (sig !== NAV.sig){ NAV.sig = sig; navBuild(); } }
+const navIdx = (x, z) => { const i = Math.floor((x - NAV.x0) / NAV.cs), j = Math.floor((z - NAV.z0) / NAV.cs); return i < 0 || j < 0 || i >= NAV.w || j >= NAV.h ? -1 : j * NAV.w + i; };
+const navFree = (x, z) => { const k = navIdx(x, z); return k >= 0 && !NAV.grid[k]; };
+function navClear(ax, az, bx, bz){
+  const d = Math.hypot(bx - ax, bz - az), n = Math.ceil(d / .2);
+  for (let k = 1; k <= n; k++){ const t = k / n; if (!navFree(ax + (bx - ax) * t, az + (bz - az) * t)) return false; }
+  return true;
+}
+function navNearest(x, z){
+  if (navFree(x, z)) return [x, z];
+  for (let r = 1; r < 16; r++) for (let a = 0; a < 16; a++){ const px = x + Math.cos(a / 16 * Math.PI * 2) * r * NAV.cs, pz = z + Math.sin(a / 16 * Math.PI * 2) * r * NAV.cs; if (navFree(px, pz)) return [px, pz]; }
+  return null;
+}
+function navPath(ax, az, bx, bz){
+  const { w, h, cs, x0, z0 } = NAV, G = NAV.grid;
+  const s0 = navNearest(ax, az), g0 = navNearest(bx, bz); if (!s0 || !g0) return null;
+  const s = navIdx(...s0), goal = navIdx(...g0); if (s < 0 || goal < 0) return null;
+  const gi = goal % w, gj = (goal / w) | 0;
+  if (!NAV.gs){ NAV.gs = new Float32Array(w * h); NAV.from = new Int32Array(w * h); NAV.seen = new Uint32Array(w * h); NAV.shut = new Uint32Array(w * h); NAV.stamp = 0; }
+  const st = ++NAV.stamp, gsA = NAV.gs, from = NAV.from, seen = NAV.seen, shut = NAV.shut;
+  const gs = { get: k => seen[k] === st ? gsA[k] : 1e9, set: (k, v, f) => { seen[k] = st; gsA[k] = v; from[k] = f; } };
+  const heap = [], push = (k, f) => { heap.push([f, k]); let c = heap.length - 1; while (c > 0){ const p = (c - 1) >> 1; if (heap[p][0] <= heap[c][0]) break; [heap[p], heap[c]] = [heap[c], heap[p]]; c = p; } };
+  const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length){ heap[0] = last; let c = 0; for (;;){ const l = c * 2 + 1, r = l + 1; let m = c; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === c) break; [heap[m], heap[c]] = [heap[c], heap[m]]; c = m; } } return top; };
+  const hh = k => { const dx = Math.abs(k % w - gi), dz = Math.abs(((k / w) | 0) - gj); return (Math.max(dx, dz) + .414 * Math.min(dx, dz)) * 1.6; };
+  gs.set(s, 0, -1); push(s, hh(s)); let n = 0, found = false;
+  const D8 = [[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
+  while (heap.length && n++ < 60000){
+    const [, k] = pop(); if (shut[k] === st) continue; shut[k] = st; if (k === goal){ found = true; break; }
+    const i = k % w, j = (k / w) | 0;
+    for (const [di, dj, c] of D8){
+      const ni = i + di, nj = j + dj; if (ni < 0 || nj < 0 || ni >= w || nj >= h) continue;
+      const nk = nj * w + ni; if (G[nk] || shut[nk] === st) continue;
+      if (di && dj && (G[j * w + ni] || G[nj * w + i])) continue;
+      const ng = gs.get(k) + c; if (ng < gs.get(nk)){ gs.set(nk, ng, k); push(nk, ng + hh(nk)); }
+    }
+  }
+  if (!found) return null;
+  const pts = []; for (let k = goal; k !== -1; k = from[k]) pts.push([x0 + (k % w + .5) * cs, z0 + (((k / w) | 0) + .5) * cs]);
+  pts.reverse(); pts[pts.length - 1] = g0;
+  // string pulling: keep only the corners
+  const out = []; let cur = [ax, az], i = 0;
+  while (i < pts.length - 1){ let j = i + 1; while (j + 1 < pts.length && navClear(cur[0], cur[1], pts[j + 1][0], pts[j + 1][1])) j++; out.push(pts[j]); cur = pts[j]; i = j; }
+  if (!out.length) out.push(g0);
+  return out;
+}
+// moves o (x, z) toward (tx, tz) around walls; returns the heading, or null once there
+function navStep(o, tx, tz, sp, dt){
+  navSync();
+  let nv = o.nav;
+  const goalMoved = !nv || Math.hypot(nv.tx - tx, nv.tz - tz) > 1.2, stale = nv && nv.ver !== NAV.ver;
+  if (goalMoved || stale || (nv.stuck > 1.2)){
+    if (nv && !stale && nv.stuck <= 1.2 && S.t - nv.t < .8 && nv.path){ nv.tx2 = tx; nv.tz2 = tz; }
+    else {
+      const direct = navClear(o.x, o.z, tx, tz);
+      nv = o.nav = { tx, tz, t:S.t, ver:NAV.ver, stuck:0, path:direct ? [[tx, tz]] : navPath(o.x, o.z, tx, tz) };
+      if (!nv.path){ const nn = navNearest(tx, tz); nv.path = nn ? [nn] : [[tx, tz]]; nv.blind = true; }
+    }
+  }
+  if (nv.tx2 !== undefined && nv.path.length === 1 && navClear(o.x, o.z, tx, tz)){ nv.path = [[tx, tz]]; }
+  let [wx, wz] = nv.path[0];
+  if (nv.path.length === 1 && !nv.blind && Math.hypot(nv.tx - tx, nv.tz - tz) < 1.2 && navClear(o.x, o.z, tx, tz)) [wx, wz] = [tx, tz];
+  let dx = wx - o.x, dz = wz - o.z, d = Math.hypot(dx, dz);
+  while (d < .25 && nv.path.length > 1){ nv.path.shift(); [wx, wz] = nv.path[0]; dx = wx - o.x; dz = wz - o.z; d = Math.hypot(dx, dz); }
+  if (d < .25) return null;
+  const st = Math.min(d, sp * dt), ox = o.x, oz = o.z;
+  o.x += dx / d * st; o.z += dz / d * st;
+  npcPush(o);
+  const moved = Math.hypot(o.x - ox, o.z - oz);
+  nv.stuck = moved < st * .3 ? nv.stuck + dt : 0;
+  if (nv.stuck > 3){ o.nav = null; return null; }   // give up on this goal: the caller treats it as reached
+  return Math.atan2(dz, dx);
+}
+function npcPush(o){
+  const r = .3;
+  for (const w of NAV.walls){
+    if (o.x < w.x0 - r || o.x > w.x1 + r || o.z < w.z0 - r || o.z > w.z1 + r) continue;
+    const cx = clamp(o.x, w.x0, w.x1), cz = clamp(o.z, w.z0, w.z1), dx = o.x - cx, dz = o.z - cz, d2 = dx * dx + dz * dz;
+    if (d2 < r * r){
+      if (d2 > 1e-6){ const d = Math.sqrt(d2); o.x = cx + dx / d * r; o.z = cz + dz / d * r; }
+      else { const q = [o.x - w.x0, w.x1 - o.x, o.z - w.z0, w.z1 - o.z], m = Math.min(...q); if (m === q[0]) o.x = w.x0 - r; else if (m === q[1]) o.x = w.x1 + r; else if (m === q[2]) o.z = w.z0 - r; else o.z = w.z1 + r; }
+    }
+  }
+}
 function collide(){
   const r = .4;
   for (const w of walls){
@@ -2188,8 +2300,7 @@ function updateGuards(dt){
         }
       }
       else if (g.ward){
-        if (!g.ward.door && !inRect(intA, g.x, g.z) && Math.hypot(g.x - DOOR_A[0], g.z - DOOR_A[1]) > .6){ tx = DOOR_A[0]; tz = DOOR_A[1]; }
-        else { g.ward.door = true; tx = WARD.x; tz = WARD.z - 1.1; }
+        tx = WARD.x; tz = WARD.z - 1.1; if (Math.hypot(g.x - tx, g.z - tz) < .9) g.ward.door = true;
         sp = 3;
       }
       else if (g.inv){ tx = g.inv.x; tz = g.inv.z; g.inv.t -= dt; if (g.inv.t <= 0) g.inv = null; sp = 3.6; }
@@ -2197,12 +2308,13 @@ function updateGuards(dt){
     }
     const mx = tx - g.x, mz = tz - g.z, md = Math.hypot(mx, mz);
     const busyG = g.inv || g.pur || g.ward || S.alert || S.war || shelling;
-    if (md > .3 && (g.wait <= 0 || busyG)){ g.x += mx / md * sp * dt; g.z += mz / md * sp * dt; g.a = Math.atan2(mz, mx); moving = true; }
+    const hd = md > .3 && (g.wait <= 0 || busyG) ? navStep(g, tx, tz, sp, dt) : null;
+    if (hd !== null){ g.a = hd; moving = true; }
     else if (g.ward && g.ward.door){ searchWardrobe(); g.ward = null; g.wait = 2; }
     else if (g.inv || g.pur || (S.alert && !g.still)){ g.a += dt * 1.4 * (gi % 2 ? 1 : -1); }
     else if (S.attack === 'assault'){ g.a = -Math.PI / 2; }
     else if (g.still){ g.a = g.baseA; }
-    else if (!S.attack && !S.war){ if (g.wait <= 0) g.wait = rand(1.5, 3.5); g.wait -= dt; if (g.wait <= 0) g.i = (g.i + 1) % g.path.length; }
+    else if (!S.attack && !S.war){ if (g.wait <= 0) g.wait = rand(1.5, 3.5); g.wait -= dt; if (g.wait <= 0){ g.i = (g.i + 1) % g.path.length; g.nav = null; } }
     if (faceP) g.a = Math.atan2(dz0, dx0);
     g.look = g.pur || g.ward || S.war || g.chasing ? 0 : moving ? Math.sin(S.t * .9 + gi) * .35 : Math.sin(S.t * .6 + gi * 2) * .9;
     const facing = g.a + g.look;
@@ -2463,16 +2575,14 @@ function updateNPCs(dt){
     const home = mode === 'trench' ? [-28 + i * 2.5, -32.2] : mode === 'escape' ? m.esc : mode === 'day' ? m.day : besideBed(m.bed, m.bar);
     if (mode === 'trench' || mode === 'under' || mode === 'sleep' || mode === 'escape'){ m.tx = home[0]; m.tz = home[1]; }
     else if (Math.hypot(m.tx - home[0], m.tz - home[1]) > 2.6){ m.tx = home[0]; m.tz = home[1]; }
-    let gx = m.tx, gz = m.tz;
-    const inT = inRect(intB, m.tx, m.tz), inM = inRect(intB, m.x, m.z);
-    if (inT === inM) m.door = false;
-    else if (!m.door && Math.hypot(m.x - DOOR_B[0], m.z - DOOR_B[1]) < .7) m.door = true;
-    if (inT !== inM && !m.door){ gx = DOOR_B[0]; gz = DOOR_B[1]; }
     const near = mode === 'day' && Math.hypot(P.x - m.x, P.z - m.z) < 3.2;
-    const dx = gx - m.x, dz = gz - m.z, d = Math.hypot(dx, dz);
-    let sp = 0;
-    if (!near && d > .3){ sp = danger || S.attack ? 4.2 : mode === 'escape' ? 1.2 : 1.4; m.x += dx / d * sp * dt; m.z += dz / d * sp * dt; m.c.g.rotation.y = Math.atan2(dx, dz); }
-    else if ((mode === 'sleep' || mode === 'under') && d <= .3){ m.pose = mode; pose(m.c, mode, m.bed); return; }
+    let d = Math.hypot(m.tx - m.x, m.tz - m.z), sp = 0;
+    if (!near && d > .3){
+      const want = danger || S.attack ? 4.2 : mode === 'escape' ? 1.2 : 1.4, hd = navStep(m, m.tx, m.tz, want, dt);
+      if (hd === null) d = 0; else { sp = want; m.c.g.rotation.y = Math.PI / 2 - hd; }
+    }
+    if ((mode === 'sleep' || mode === 'under') && d <= .3 && !near){ m.pose = mode; m.nav = null; pose(m.c, mode, m.bed); return; }
+    else if (sp){}
     else if (!near && mode === 'day'){ m.wait -= dt; if (m.wait <= 0){ m.tx = home[0] + rand(-1.4, 1.4); m.tz = home[1] + (inRect(intB, home[0], home[1]) ? rand(-.8, .8) : rand(-1.2, 1.2)); m.wait = rand(4, 10); } }
     if (near || (mode === 'escape' && Math.hypot(P.x - m.x, P.z - m.z) < 4)) m.c.g.rotation.y = Math.atan2(P.x - m.x, P.z - m.z);
     m.c.g.position.set(m.x, 0, m.z); animChar(m.c, sp, dt, (S.attack === 'assault' && d < .5) || mode === 'escape');
@@ -2607,11 +2717,9 @@ function updateEavesdrop(dt){
 }
 function updateDoors(dt){
   DOORS.forEach(d => {
-    let open = false;
-    if (!d.locked()){
-      const near = (x, z) => Math.abs(x - d.x) < 1.9 && Math.abs(z - d.z) < 1.9;
-      open = near(P.x, P.z) || near(ally.g.position.x, ally.g.position.z) || INMATES.some(m => !m.gone && !m.pose && near(m.x, m.z)) || guards.some(g => !g.dead && !g.hidden && near(g.x, g.z));
-    }
+    const near = (x, z) => Math.abs(x - d.x) < 1.9 && Math.abs(z - d.z) < 1.9;
+    let open = guards.some(g => !g.dead && !g.hidden && near(g.x, g.z));
+    if (!open && !d.locked()) open = near(P.x, P.z) || near(ally.g.position.x, ally.g.position.z) || INMATES.some(m => !m.gone && !m.pose && near(m.x, m.z));
     d.cur = lerp(d.cur, open ? d.ang : 0, Math.min(1, dt * 5)); d.p.rotation.y = d.cur;
   });
 }
@@ -2634,6 +2742,38 @@ function openMap(){
   $('#mapscr').hidden = false; document.body.classList.add('mapopen'); drawMap();
 }
 function closeMap(){ if (S.state !== 'map') return; $('#mapscr').hidden = true; document.body.classList.remove('mapopen'); S.state = 'play'; last = performance.now(); canvas.focus(); lockPointer(); }
+function drawMini(){
+  const cv = $('#mmap'), box = cv.getBoundingClientRect(); if (!box.width) return;
+  const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(box.width * dpr);
+  if (cv.width !== W){ cv.width = cv.height = W; }
+  const g = cv.getContext('2d'), c = W / 2, VIEW = 34, sc = c / VIEW;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, W);
+  g.save(); g.beginPath(); g.arc(c, c, c - dpr, 0, Math.PI * 2); g.clip();
+  g.fillStyle = 'rgba(28,30,30,.92)'; g.fillRect(0, 0, W, W);
+  g.translate(c, c); g.rotate(S.yaw); g.scale(sc, sc); g.translate(-P.x, -P.z);
+  const lw = 1 / sc;
+  g.fillStyle = '#5e6363'; g.fillRect(XW, ZN, F - XW, ZS - ZN);
+  g.fillStyle = 'rgba(160,40,40,.16)'; g.fillRect(BX, ZN, F - BX, ZS - ZN);
+  g.fillStyle = '#7b7466'; MUDS.forEach(m => g.fillRect(m.x - m.w / 2, m.z - m.d / 2, m.w, m.d));
+  g.fillStyle = '#29261f'; g.strokeStyle = '#a69a83'; g.lineWidth = lw * 1.2;
+  occluders.forEach(o => { g.fillRect(o.x0, o.z0, o.x1 - o.x0, o.z1 - o.z0); g.strokeRect(o.x0, o.z0, o.x1 - o.x0, o.z1 - o.z0); });
+  g.strokeStyle = '#cfd3d6'; g.lineWidth = lw * 1.5; g.strokeRect(XW, ZN, F - XW, ZS - ZN);
+  g.strokeStyle = '#d23a32'; g.lineWidth = lw * 2; g.setLineDash([lw * 5, lw * 3]); g.beginPath(); g.moveTo(BX, ZN); g.lineTo(BX, ZS); g.stroke(); g.setLineDash([]);
+  g.fillStyle = '#e8c860'; TOWERS.forEach(T => { g.beginPath(); g.arc(T.x, T.z, 1.2, 0, Math.PI * 2); g.fill(); });
+  // your bed, and guards you can actually see
+  g.fillStyle = '#9fc9a6'; g.beginPath(); g.arc(MYBED.x, MYBED.z, .9, 0, Math.PI * 2); g.fill();
+  guards.forEach(q => {
+    if (q.dead || q.hidden || q.down) return; const d = Math.hypot(q.x - P.x, q.z - P.z);
+    if (d > VIEW + 2 || (d > 4 && segBlocked(P.x, P.z, q.x, q.z))) return;
+    const hot = q.pur || q.chasing || S.war; g.fillStyle = hot ? (Math.sin(performance.now() / 120) > 0 ? '#ff4b3e' : '#ffd0c8') : '#e2574c';
+    g.beginPath(); g.arc(q.x, q.z, 1.1, 0, Math.PI * 2); g.fill();
+  });
+  g.restore();
+  // the player, always in the middle, looking up
+  g.setTransform(1, 0, 0, 1, 0, 0); g.translate(c, c);
+  const r = W * .055; g.fillStyle = '#f4efe4'; g.strokeStyle = '#111'; g.lineWidth = dpr;
+  g.beginPath(); g.moveTo(0, -r * 1.3); g.lineTo(r, r); g.lineTo(0, r * .45); g.lineTo(-r, r); g.closePath(); g.fill(); g.stroke();
+}
 function drawMap(){
   const cv = $('#mapc'), dpr = Math.min(2, devicePixelRatio || 1);
   const bx0 = XW - 6, bx1 = 98, bz0 = ZN - 10, bz1 = ZS + 8, W = Math.min(innerWidth * .94, 1500), H = Math.min(innerHeight * .84, W * (bz1 - bz0) / (bx1 - bx0));
@@ -2878,6 +3018,7 @@ function updateHUD(dt, seen, dr){
   const ph = promptFor(S.near); if (ph !== promptHTML){ $('#prompt').innerHTML = ph; promptHTML = ph; }
   $('#cross').style.display = heldType() === 'rifle' ? 'block' : 'none';
   { const rz = restricted(); const zt = S.chase ? 'Escape · they are after you' : S.war ? 'Every guard is shooting at you' : TOWERS.some(T => T.fire > 0) ? 'The tower is shooting at you' : S.alert ? 'They are searching for you · stay out of sight' : guards.some(g => g.pur) ? 'Guards are coming for you' : rz ? `Guards’ side · ${rz.n}` : ''; if ($('#zone').textContent !== zt) $('#zone').textContent = zt; }
+  drawMini();
   $('#dial').style.transform = `rotate(${S.yaw}rad)`; document.querySelectorAll('#dial b').forEach(b => b.style.transform = `rotate(${-S.yaw}rad)`);
   bannerT -= dt; if (bannerT <= 0) $('#banner').textContent = '';
   hintT -= dt; if (hintT <= 0 && $('#hint').innerHTML) $('#hint').innerHTML = '';
@@ -3263,7 +3404,7 @@ function pauseGame(name){
   if (name) setOn($('#pause').querySelector(`[data-act="${name}"]`));
 }
 show('title');
-window.__game = { TOWERS, DOORS, openMap, closeMap, jumpBarrier, startWar, raiseAlert, get alert(){ return S.alert; }, applyLook, houseSleep, eatTin, seize, get audio(){ return AC ? AC.state : 'none'; }, get trench(){ return S.trench; }, startTrench, endTrench, trenchShoot, hideUnder, crawlOut, BEDS, get tdr(){ return tdr; }, look, CAMS, BREAK, interactables, QUESTS, addQuest, openInv, closeInv, invClick, useHeld, selectSlot, advanceDlg, openSleepMenu, renderTasks, get dlg(){ return S.dlg; }, get cursor(){ return cursor; }, fire, get convo(){ return S.convo; }, wake, startSleep, sleepTick, labels, sim:(sec)=>{ for (let i = 0; i < sec * 20 && S.state === 'play'; i++) update(.05); }, keys, renderer, S, P, D:() => D, stashes, get mines(){ return mines; }, get guards(){ return guards; }, drones, tower, get items(){ return items; }, interact, startAttack, fail, INMATES, taskState, talkInmate, act, ready, eat };
+window.__game = { NAV, navPath, TOWERS, DOORS, openMap, closeMap, jumpBarrier, startWar, raiseAlert, get alert(){ return S.alert; }, applyLook, houseSleep, eatTin, seize, get audio(){ return AC ? AC.state : 'none'; }, get trench(){ return S.trench; }, startTrench, endTrench, trenchShoot, hideUnder, crawlOut, BEDS, get tdr(){ return tdr; }, look, CAMS, BREAK, interactables, QUESTS, addQuest, openInv, closeInv, invClick, useHeld, selectSlot, advanceDlg, openSleepMenu, renderTasks, get dlg(){ return S.dlg; }, get cursor(){ return cursor; }, fire, get convo(){ return S.convo; }, wake, startSleep, sleepTick, labels, sim:(sec)=>{ for (let i = 0; i < sec * 20 && S.state === 'play'; i++) update(.05); }, keys, renderer, S, P, D:() => D, stashes, get mines(){ return mines; }, get guards(){ return guards; }, drones, tower, get items(){ return items; }, interact, startAttack, fail, INMATES, taskState, talkInmate, act, ready, eat };
 
 }
 </script>
